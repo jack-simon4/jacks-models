@@ -80,13 +80,14 @@ def _safe(val, fallback: float) -> float:
 
 
 def fetch_pbp(year: int):
-    """Aggregate PBP into (off_df, def_df, games_per_team) or None."""
+    """Aggregate PBP into (off_df, def_df, games_per_team, pf_pg, pa_pg) or None."""
     print(f'[NFL] Fetching {year} play-by-play...')
     cols = [
         'posteam', 'defteam', 'game_id', 'season_type',
         'rush_attempt', 'rushing_yards',
         'pass_attempt', 'passing_yards', 'sack',
         'yards_gained',
+        'home_team', 'away_team', 'home_score', 'away_score',
     ]
     try:
         pbp = nfl.import_pbp_data([year], columns=cols)
@@ -130,7 +131,34 @@ def fetch_pbp(year: int):
         d_total_yds = ('yards_gained',  'sum'),
     ).join(games_d)
 
-    return off, def_, games_o
+    # Derive per-team scoring from PBP (more reliable than a separate schedule fetch).
+    # home_score/away_score are cumulative per-play; max per game = final score.
+    pf_pbp = pa_pbp = None
+    score_cols = {'home_team', 'away_team', 'home_score', 'away_score'}
+    if score_cols.issubset(pbp.columns):
+        sc = pbp[['game_id', 'home_team', 'away_team', 'home_score', 'away_score']].copy()
+        sc['home_score'] = pd.to_numeric(sc['home_score'], errors='coerce')
+        sc['away_score'] = pd.to_numeric(sc['away_score'], errors='coerce')
+        finals = sc.groupby('game_id').agg(
+            home_team  = ('home_team',  'first'),
+            away_team  = ('away_team',  'first'),
+            home_score = ('home_score', 'max'),
+            away_score = ('away_score', 'max'),
+        ).reset_index()
+        finals = finals[finals['home_score'] > 0]
+        if not finals.empty:
+            rows = []
+            for _, r in finals.iterrows():
+                rows.append({'team': r['home_team'], 'pf': r['home_score'], 'pa': r['away_score']})
+                rows.append({'team': r['away_team'], 'pf': r['away_score'], 'pa': r['home_score']})
+            sc_df    = pd.DataFrame(rows)
+            pf_pbp   = sc_df.groupby('team')['pf'].mean()
+            pa_pbp   = sc_df.groupby('team')['pa'].mean()
+            ppg_min  = pf_pbp.min()
+            ppg_max  = pf_pbp.max()
+            print(f'[NFL] {year} PBP scoring: {len(finals)} games, PPG {ppg_min:.1f}–{ppg_max:.1f}')
+
+    return off, def_, games_o, pf_pbp, pa_pbp
 
 
 def fetch_scoring(year: int):
@@ -206,15 +234,23 @@ def build():
             print('[NFL] No data available for either year. Aborting.')
             sys.exit(1)
 
-    off, def_, games_o_pbp = pbp_result
+    off, def_, games_o_pbp, pf_pbp, pa_pbp = pbp_result
 
-    # ── Step 2: Scoring — always try current season from schedule ─────────────
+    # ── Step 2: Scoring — try schedule first, PBP as final fallback ───────────
     # import_schedules([SEASON_YEAR]) works even when PBP isn't published yet.
     # This ensures projected scores update each week based on current-season PPG.
     pf_pg, pa_pg, games_o_sched = fetch_scoring(SEASON_YEAR)
     if pf_pg is None:
         # Current season has no completed games yet — fall back to prior season
         pf_pg, pa_pg, _ = fetch_scoring(PRIOR_YEAR)
+    if pf_pg is None and pf_pbp is not None:
+        # Schedule fetch unavailable — use scoring derived directly from PBP
+        print('[NFL] Schedule scoring unavailable — using PBP-derived scoring.')
+        pf_pg = pf_pbp
+        pa_pg = pa_pbp
+    if pf_pg is not None and not pf_pg.empty:
+        clean = pf_pg.dropna()
+        print(f'[NFL] Scoring source: PPG {clean.min():.1f}–{clean.max():.1f} across {len(clean)} teams.')
 
     # ── Step 3: games_played for blend weight ────────────────────────────────
     # When PBP data comes from the prior year, derive games_played from the
