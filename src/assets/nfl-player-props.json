@@ -96,18 +96,6 @@
     "gameTime": "2026-11-29T18:00:00Z"
   },
   {
-    "name": "Drake Maye",
-    "team": "New England Patriots",
-    "opponent": "Los Angeles Chargers",
-    "position": "QB",
-    "projYards": 240,
-    "projTDs": 1.45,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "New England Patriots @ Los Angeles Chargers",
-    "gameTime": "2026-11-29T21:05:00Z"
-  },
-  {
     "name": "Deshaun Watson",
     "team": "Cleveland Browns",
     "opponent": "Las Vegas Raiders",
@@ -118,6 +106,18 @@
     "statLabel": "Pass Yds",
     "matchup": "Las Vegas Raiders @ Cleveland Browns",
     "gameTime": "2026-11-30T01:20:00Z"
+  },
+  {
+    "name": "Drake Maye",
+    "team": "New England Patriots",
+    "opponent": "Los Angeles Chargers",
+    "position": "QB",
+    "projYards": 240,
+    "projTDs": 1.45,
+    "projRec": null,
+    "statLabel": "Pass Yds",
+    "matchup": "New England Patriots @ Los Angeles Chargers",
+    "gameTime": "2026-11-29T21:05:00Z"
   },
   {
     "name": "Bijan Robinson",
@@ -312,18 +312,6 @@
     "gameTime": "2026-11-29T18:00:00Z"
   },
   {
-    "name": "Tee Higgins",
-    "team": "Cincinnati Bengals",
-    "opponent": "New Orleans Saints",
-    "position": "WR",
-    "projYards": 71,
-    "projTDs": 0.28,
-    "projRec": 4.5,
-    "statLabel": "Rec Yds",
-    "matchup": "New Orleans Saints @ Cincinnati Bengals",
-    "gameTime": "2026-11-29T18:00:00Z"
-  },
-  {
     "name": "Nico Collins",
     "team": "Houston Texans",
     "opponent": "Baltimore Ravens",
@@ -333,6 +321,18 @@
     "projRec": 5.3,
     "statLabel": "Rec Yds",
     "matchup": "Baltimore Ravens @ Houston Texans",
+    "gameTime": "2026-11-29T18:00:00Z"
+  },
+  {
+    "name": "Tee Higgins",
+    "team": "Cincinnati Bengals",
+    "opponent": "New Orleans Saints",
+    "position": "WR",
+    "projYards": 71,
+    "projTDs": 0.28,
+    "projRec": 4.5,
+    "statLabel": "Rec Yds",
+    "matchup": "New Orleans Saints @ Cincinnati Bengals",
     "gameTime": "2026-11-29T18:00:00Z"
   },
   {
@@ -432,18 +432,6 @@
     "gameTime": "2026-11-29T21:25:00Z"
   },
   {
-    "name": "TJ Hockenson",
-    "team": "Minnesota Vikings",
-    "opponent": "Atlanta Falcons",
-    "position": "TE",
-    "projYards": 41,
-    "projTDs": 0.25,
-    "projRec": 4.4,
-    "statLabel": "Rec Yds",
-    "matchup": "Atlanta Falcons @ Minnesota Vikings",
-    "gameTime": "2026-11-29T18:00:00Z"
-  },
-  {
     "name": "Dalton Schultz",
     "team": "Houston Texans",
     "opponent": "Baltimore Ravens",
@@ -453,6 +441,18 @@
     "projRec": 3.9,
     "statLabel": "Rec Yds",
     "matchup": "Baltimore Ravens @ Houston Texans",
+    "gameTime": "2026-11-29T18:00:00Z"
+  },
+  {
+    "name": "TJ Hockenson",
+    "team": "Minnesota Vikings",
+    "opponent": "Atlanta Falcons",
+    "position": "TE",
+    "projYards": 41,
+    "projTDs": 0.25,
+    "projRec": 4.4,
+    "statLabel": "Rec Yds",
+    "matchup": "Atlanta Falcons @ Minnesota Vikings",
     "gameTime": "2026-11-29T18:00:00Z"
   },
   {
