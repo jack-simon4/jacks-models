@@ -379,7 +379,7 @@ def build():
 
     df = pd.DataFrame(rows)
     df.to_csv(OUTPUT, index=False)
-    print(f'[NFL] Wrote {len(rows)} teams → {OUTPUT}')
+    print(f'[NFL] Wrote {len(rows)} teams -> {OUTPUT}')
 
 
 def update_spreads_csv(year: int):
