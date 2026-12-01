@@ -2,6 +2,9 @@
 Fetch actual NFL game scores via nfl_data_py and update Firestore predictions.
 Runs Monday/Tuesday after Sunday/Monday games complete so the Results page
 shows real final scores alongside predicted scores.
+
+Uses PBP home_score/away_score columns (same approach as fetch_nfl_stats.py)
+because import_schedules() returns 404 for 2026 data.
 """
 
 import json
@@ -11,13 +14,13 @@ from datetime import date
 
 try:
     import nfl_data_py as nfl
+    import pandas as pd
 except ImportError:
     print('[NFL Results] nfl-data-py not installed; skipping.')
     sys.exit(0)
 
 SA_JSON = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 
-# Matches abbreviations used by nfl_data_py schedule to full team names in Firestore
 TEAM_NAMES = {
     'ARI': 'Arizona Cardinals',    'ATL': 'Atlanta Falcons',
     'BAL': 'Baltimore Ravens',     'BUF': 'Buffalo Bills',
@@ -38,6 +41,51 @@ TEAM_NAMES = {
 }
 
 
+def fetch_results(season: int) -> dict:
+    """Return {(home_full_name, away_full_name): (home_score, away_score)} for completed games."""
+    cols = [
+        'game_id', 'season_type',
+        'home_team', 'away_team',
+        'home_score', 'away_score',
+    ]
+    print(f'[NFL Results] Fetching {season} PBP for final scores...')
+    try:
+        pbp = nfl.import_pbp_data([season], columns=cols)
+    except Exception as exc:
+        print(f'[NFL Results] PBP fetch failed: {exc}')
+        return {}
+
+    pbp = pbp[pbp['season_type'] == 'REG'].copy()
+    if pbp.empty:
+        print('[NFL Results] No regular-season PBP rows.')
+        return {}
+
+    for c in ['home_score', 'away_score']:
+        pbp[c] = pd.to_numeric(pbp[c], errors='coerce')
+
+    # Final score = max per game (scores only increase in football)
+    finals = pbp.groupby('game_id').agg(
+        home_team  = ('home_team',  'first'),
+        away_team  = ('away_team',  'first'),
+        home_score = ('home_score', 'max'),
+        away_score = ('away_score', 'max'),
+    ).reset_index()
+
+    finals = finals[finals['home_score'] > 0]  # exclude unplayed games
+    if finals.empty:
+        print('[NFL Results] No completed games in PBP.')
+        return {}
+
+    results = {}
+    for _, row in finals.iterrows():
+        home_name = TEAM_NAMES.get(row['home_team'], row['home_team'])
+        away_name = TEAM_NAMES.get(row['away_team'], row['away_team'])
+        results[(home_name, away_name)] = (int(row['home_score']), int(row['away_score']))
+
+    print(f'[NFL Results] {len(results)} completed games found in PBP.')
+    return results
+
+
 def update_nfl_results():
     if not SA_JSON:
         print('[NFL Results] FIREBASE_SERVICE_ACCOUNT not set; skipping.')
@@ -46,31 +94,9 @@ def update_nfl_results():
     today  = date.today()
     season = today.year if today.month >= 8 else today.year - 1
 
-    try:
-        sched = nfl.import_schedules([season])
-    except Exception as exc:
-        print(f'[NFL Results] Schedule fetch failed: {exc}')
+    results = fetch_results(season)
+    if not results:
         return
-
-    # Regular season games with final scores
-    finished = sched[
-        (sched['game_type'] == 'REG') &
-        sched['home_score'].notna() &
-        sched['away_score'].notna()
-    ]
-
-    if finished.empty:
-        print('[NFL Results] No finished regular season games yet.')
-        return
-
-    # Build lookup: (home_full_name, away_full_name) → (home_score, away_score)
-    results = {}
-    for _, row in finished.iterrows():
-        home_name = TEAM_NAMES.get(row['home_team'], row['home_team'])
-        away_name = TEAM_NAMES.get(row['away_team'], row['away_team'])
-        results[(home_name, away_name)] = (int(row['home_score']), int(row['away_score']))
-
-    print(f'[NFL Results] {len(results)} finished games found in schedule.')
 
     try:
         import firebase_admin

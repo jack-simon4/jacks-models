@@ -227,8 +227,8 @@ def fetch_schedule_espn(weeks: list) -> list:
                         pass
                 games.append({
                     'id':         eid,
-                    'homeTeam':   (home_c.get('team') or {}).get('displayName', ''),
-                    'awayTeam':   (away_c.get('team') or {}).get('displayName', ''),
+                    'homeTeam':   (home_c.get('team') or {}).get('location', ''),
+                    'awayTeam':   (away_c.get('team') or {}).get('location', ''),
                     'startDate':  event.get('date', ''),
                     'homePoints': h_pts,
                     'awayPoints': a_pts,
