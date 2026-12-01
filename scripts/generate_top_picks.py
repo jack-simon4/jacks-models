@@ -418,7 +418,7 @@ def _archive_yesterday_picks():
         if existing_date and existing_date != today_iso:
             with open(YESTERDAY_OUTPUT, 'w', encoding='utf-8') as f:
                 json.dump(existing, f, indent=2)
-            print(f'[TopPicks] Archived {existing_date} picks → top-picks-yesterday.json')
+            print(f'[TopPicks] Archived {existing_date} picks -> top-picks-yesterday.json')
     except Exception as exc:
         print(f'[TopPicks] Could not archive yesterday picks: {exc}')
 

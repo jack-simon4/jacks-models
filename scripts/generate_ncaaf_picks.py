@@ -478,7 +478,7 @@ def generate_ncaaf_picks():
 
     with open(OUTPUT, 'w', encoding='utf-8') as f:
         json.dump(picks, f, indent=2)
-    print(f'[NCAAF] {len(picks)} picks saved → {OUTPUT}')
+    print(f'[NCAAF] {len(picks)} picks saved -> {OUTPUT}')
 
     save_to_firestore(firestore_data)
 

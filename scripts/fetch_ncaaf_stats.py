@@ -639,7 +639,7 @@ def build():
         'PlaysGame', 'dPlaysGame', 'HomeAdv',
     ]
     df.to_csv(OUTPUT, index=False)
-    print(f'[NCAAF] Wrote {len(rows)} teams → {OUTPUT}')
+    print(f'[NCAAF] Wrote {len(rows)} teams -> {OUTPUT}')
 
 
 if __name__ == '__main__':
