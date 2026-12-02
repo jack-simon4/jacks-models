@@ -30,6 +30,21 @@
     "rank": 2
   },
   {
+    "homeTeam": "Dallas Mavericks",
+    "awayTeam": "Orlando Magic",
+    "predictedHomeScore": 122.0,
+    "predictedAwayScore": 117.0,
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "pick": "Dallas Mavericks",
+    "winProb": 0.599,
+    "confidence": "Strong",
+    "vegasSpread": -1.5,
+    "spreadEdge": 6.5,
+    "gameTime": "2026-12-03T01:00Z",
+    "rank": 3
+  },
+  {
     "homeTeam": "Phoenix Suns",
     "awayTeam": "Los Angeles Clippers",
     "predictedHomeScore": 133.0,
@@ -42,21 +57,6 @@
     "vegasSpread": 6.5,
     "spreadEdge": 5.5,
     "gameTime": "2026-12-02T02:00Z",
-    "rank": 3
-  },
-  {
-    "homeTeam": "Chicago Bulls",
-    "awayTeam": "New York Knicks",
-    "predictedHomeScore": 126.0,
-    "predictedAwayScore": 129.0,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "New York Knicks",
-    "winProb": 0.56,
-    "confidence": "Lean",
-    "vegasSpread": -7.5,
-    "spreadEdge": 4.5,
-    "gameTime": "2026-12-02T01:00Z",
     "rank": 4
   },
   {
@@ -75,6 +75,21 @@
     "rank": 5
   },
   {
+    "homeTeam": "Boston Celtics",
+    "awayTeam": "Charlotte Hornets",
+    "predictedHomeScore": 122.0,
+    "predictedAwayScore": 105.0,
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "pick": "Boston Celtics",
+    "winProb": 0.796,
+    "confidence": "Lean",
+    "vegasSpread": 13.5,
+    "spreadEdge": 3.5,
+    "gameTime": "2026-12-03T00:30Z",
+    "rank": 6
+  },
+  {
     "homeTeam": "Detroit Pistons",
     "awayTeam": "Memphis Grizzlies",
     "predictedHomeScore": 124.0,
@@ -87,7 +102,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-03T00:00Z",
-    "rank": 6
+    "rank": 7
   },
   {
     "homeTeam": "Philadelphia 76ers",
@@ -102,37 +117,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-03T00:00Z",
-    "rank": 7
-  },
-  {
-    "homeTeam": "Boston Celtics",
-    "awayTeam": "Charlotte Hornets",
-    "predictedHomeScore": 122.0,
-    "predictedAwayScore": 105.0,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Boston Celtics",
-    "winProb": 0.796,
-    "confidence": "Elite",
-    "vegasSpread": null,
-    "spreadEdge": null,
-    "gameTime": "2026-12-03T00:30Z",
     "rank": 8
-  },
-  {
-    "homeTeam": "Dallas Mavericks",
-    "awayTeam": "Orlando Magic",
-    "predictedHomeScore": 122.0,
-    "predictedAwayScore": 117.0,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Dallas Mavericks",
-    "winProb": 0.599,
-    "confidence": "Lean",
-    "vegasSpread": null,
-    "spreadEdge": null,
-    "gameTime": "2026-12-03T01:00Z",
-    "rank": 9
   },
   {
     "homeTeam": "Milwaukee Bucks",
@@ -147,7 +132,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-03T01:00Z",
-    "rank": 10
+    "rank": 9
   },
   {
     "homeTeam": "New Orleans Pelicans",
@@ -162,22 +147,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-03T01:00Z",
-    "rank": 11
-  },
-  {
-    "homeTeam": "Oklahoma City Thunder",
-    "awayTeam": "Brooklyn Nets",
-    "predictedHomeScore": 135.0,
-    "predictedAwayScore": 121.0,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Oklahoma City Thunder",
-    "winProb": 0.754,
-    "confidence": "Elite",
-    "vegasSpread": null,
-    "spreadEdge": null,
-    "gameTime": "2026-12-03T01:00Z",
-    "rank": 12
+    "rank": 10
   },
   {
     "homeTeam": "Atlanta Hawks",
@@ -192,7 +162,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-03T01:00Z",
-    "rank": 13
+    "rank": 11
   },
   {
     "homeTeam": "San Antonio Spurs",
@@ -207,7 +177,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-03T01:00Z",
-    "rank": 14
+    "rank": 12
   },
   {
     "homeTeam": "Phoenix Suns",
@@ -222,7 +192,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-03T02:00Z",
-    "rank": 15
+    "rank": 13
   },
   {
     "homeTeam": "Los Angeles Clippers",
@@ -237,7 +207,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-03T03:30Z",
-    "rank": 16
+    "rank": 14
   },
   {
     "homeTeam": "Miami Heat",
@@ -252,7 +222,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-04T00:30Z",
-    "rank": 17
+    "rank": 15
   },
   {
     "homeTeam": "Chicago Bulls",
@@ -267,7 +237,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-04T01:00Z",
-    "rank": 18
+    "rank": 16
   },
   {
     "homeTeam": "Portland Trail Blazers",
@@ -282,6 +252,6 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-04T03:00Z",
-    "rank": 19
+    "rank": 17
   }
 ]

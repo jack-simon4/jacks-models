@@ -48,6 +48,18 @@
     "gameTime": "2026-11-29T18:00:00Z"
   },
   {
+    "name": "Bryce Young",
+    "team": "Carolina Panthers",
+    "opponent": "Tampa Bay Buccaneers",
+    "position": "QB",
+    "projYards": 259,
+    "projTDs": 1.58,
+    "projRec": null,
+    "statLabel": "Pass Yds",
+    "matchup": "Carolina Panthers @ Tampa Bay Buccaneers",
+    "gameTime": "2026-12-01T01:15:00Z"
+  },
+  {
     "name": "Geno Smith",
     "team": "New York Jets",
     "opponent": "Miami Dolphins",
@@ -58,18 +70,6 @@
     "statLabel": "Pass Yds",
     "matchup": "New York Jets @ Miami Dolphins",
     "gameTime": "2026-11-29T18:00:00Z"
-  },
-  {
-    "name": "Bryce Young",
-    "team": "Carolina Panthers",
-    "opponent": "Tampa Bay Buccaneers",
-    "position": "QB",
-    "projYards": 252,
-    "projTDs": 1.58,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Carolina Panthers @ Tampa Bay Buccaneers",
-    "gameTime": "2026-12-01T01:15:00Z"
   },
   {
     "name": "Bo Nix",
@@ -136,8 +136,8 @@
     "team": "Tampa Bay Buccaneers",
     "opponent": "Carolina Panthers",
     "position": "RB",
-    "projYards": 90,
-    "projTDs": 0.62,
+    "projYards": 94,
+    "projTDs": 0.6,
     "projRec": null,
     "statLabel": "Rush Yds",
     "matchup": "Carolina Panthers @ Tampa Bay Buccaneers",
@@ -156,6 +156,18 @@
     "gameTime": "2026-11-29T18:00:00Z"
   },
   {
+    "name": "Chuba Hubbard",
+    "team": "Carolina Panthers",
+    "opponent": "Tampa Bay Buccaneers",
+    "position": "RB",
+    "projYards": 79,
+    "projTDs": 0.54,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Carolina Panthers @ Tampa Bay Buccaneers",
+    "gameTime": "2026-12-01T01:15:00Z"
+  },
+  {
     "name": "Ollie Gordon",
     "team": "Miami Dolphins",
     "opponent": "New York Jets",
@@ -166,18 +178,6 @@
     "statLabel": "Rush Yds",
     "matchup": "New York Jets @ Miami Dolphins",
     "gameTime": "2026-11-29T18:00:00Z"
-  },
-  {
-    "name": "Chuba Hubbard",
-    "team": "Carolina Panthers",
-    "opponent": "Tampa Bay Buccaneers",
-    "position": "RB",
-    "projYards": 71,
-    "projTDs": 0.53,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Carolina Panthers @ Tampa Bay Buccaneers",
-    "gameTime": "2026-12-01T01:15:00Z"
   },
   {
     "name": "Braelon Allen",
@@ -281,7 +281,7 @@
     "opponent": "Tampa Bay Buccaneers",
     "position": "WR",
     "projYards": 78,
-    "projTDs": 0.42,
+    "projTDs": 0.41,
     "projRec": 5.9,
     "statLabel": "Rec Yds",
     "matchup": "Carolina Panthers @ Tampa Bay Buccaneers",
@@ -468,15 +468,15 @@
     "gameTime": "2026-11-29T18:00:00Z"
   },
   {
-    "name": "Darren Waller",
-    "team": "Carolina Panthers",
-    "opponent": "Tampa Bay Buccaneers",
+    "name": "Tyler Warren",
+    "team": "Indianapolis Colts",
+    "opponent": "New York Giants",
     "position": "TE",
-    "projYards": 39,
-    "projTDs": 0.2,
-    "projRec": 3.0,
+    "projYards": 37,
+    "projTDs": 0.32,
+    "projRec": 4.8,
     "statLabel": "Rec Yds",
-    "matchup": "Carolina Panthers @ Tampa Bay Buccaneers",
-    "gameTime": "2026-12-01T01:15:00Z"
+    "matchup": "New York Giants @ Indianapolis Colts",
+    "gameTime": "2026-11-29T18:00:00Z"
   }
 ]
