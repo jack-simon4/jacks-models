@@ -1,0 +1,239 @@
+name: Daily Sports Update
+
+# Single workflow that handles ALL sports in guaranteed order:
+#   Job 1 — update-stats:   fetch fresh data + update Firestore results
+#   Job 2 — picks-deploy:   generate picks + email + deploy  (needs: job 1)
+#
+# The `needs:` dependency means job 2 never starts before job 1 finishes,
+# eliminating the timing races that plagued the old per-sport schedule.
+#
+# Every external API step uses continue-on-error: true so a sport that is
+# in its off-season (or whose API is down) never blocks the other sports.
+
+on:
+  schedule:
+    - cron: '0 15 * * *'   # 10 AM ET (15:00 UTC) daily
+  workflow_dispatch:
+
+# ─────────────────────────────────────────────────────────────────────────────
+jobs:
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # JOB 1 — Fetch stats + update Firestore results for every sport
+  # ═══════════════════════════════════════════════════════════════════════════
+  update-stats:
+    name: Fetch Stats & Update Results
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      # ── NFL ─────────────────────────────────────────────────────────────────
+      - name: Fetch NFL team stats
+        continue-on-error: true
+        run: python scripts/fetch_nfl_stats.py
+
+      - name: Fetch NFL player stats (QBs / RBs / WRs)
+        continue-on-error: true
+        run: python scripts/fetch_nfl_players.py
+
+      - name: Update NFL actual results (Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/update_nfl_results.py
+
+      # ── NBA ─────────────────────────────────────────────────────────────────
+      - name: Fetch NBA team stats
+        continue-on-error: true
+        run: python scripts/fetch_nba_stats.py
+
+      # ── NHL ─────────────────────────────────────────────────────────────────
+      - name: Fetch NHL team + goalie stats
+        continue-on-error: true
+        run: python scripts/fetch_nhl_stats.py
+
+      - name: Update NHL actual results (Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/update_nhl_results.py
+
+      # ── NCAAM ───────────────────────────────────────────────────────────────
+      - name: Fetch NCAAM stats (Barttorvik)
+        continue-on-error: true
+        run: python scripts/fetch_ncaam_stats.py
+
+      # ── NCAAF ───────────────────────────────────────────────────────────────
+      - name: Fetch NCAAF stats (CFBD)
+        continue-on-error: true
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+        run: python scripts/fetch_ncaaf_stats.py
+
+      # ── Soccer / EPL ────────────────────────────────────────────────────────
+      - name: Fetch soccer / EPL stats
+        continue-on-error: true
+        env:
+          FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/fetch_euro_stats.py
+
+      # ── MLB (seasonal — no-ops gracefully in off-season) ───────────────────
+      - name: Update MLB stats
+        continue-on-error: true
+        run: python scripts/update_mlb.py
+
+      - name: Update MLB actual results (Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/update_results.py
+
+      # ── Commit all updated stat CSVs ─────────────────────────────────────────
+      - name: Commit updated stats
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          echo '{"date": "'$(date +'%B %-d, %Y')'"}' > src/assets/last-updated.json
+          git add src/assets/
+          if git diff --staged --quiet; then
+            echo "No stat changes — nothing to commit."
+          else
+            git commit -m "chore: auto-update stats $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main
+            git push
+          fi
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # JOB 2 — Generate picks for every sport, send email, build + deploy
+  # ═══════════════════════════════════════════════════════════════════════════
+  picks-and-deploy:
+    name: Generate Picks & Deploy
+    needs: update-stats          # always runs after job 1 finishes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pull the stat CSVs committed by job 1
+      - name: Pull latest stats from job 1
+        run: git pull origin main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      # ── Generate picks (each sport is independent; failures are non-fatal) ──
+
+      - name: Generate NBA picks + backfill results (Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/generate_nba_picks.py
+
+      - name: Generate NCAAM picks + backfill results (Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/generate_ncaam_picks.py
+
+      - name: Generate NHL picks + backfill results (Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/generate_nhl_picks.py
+
+      - name: Generate NCAAF picks + backfill results (Firestore)
+        continue-on-error: true
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/generate_ncaaf_picks.py
+
+      - name: Generate NFL picks + ATS edges (Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/generate_nfl_picks.py
+
+      - name: Generate NFL player props
+        continue-on-error: true
+        run: python scripts/generate_nfl_props.py
+
+      - name: Generate MLB top picks (Firestore — no-op in off-season)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/generate_top_picks.py
+
+      # ── Content + email ────────────────────────────────────────────────────
+
+      - name: Generate picks-data.ts for prerender
+        run: python scripts/generate_picks_content.py
+
+      - name: Generate social share cards
+        continue-on-error: true
+        run: python scripts/generate_social_cards.py
+
+      - name: Send daily email report
+        continue-on-error: true
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/send_daily_email.py
+
+      # ── Commit picks JSON + generated TS ──────────────────────────────────
+
+      - name: Commit picks and generated content
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add src/assets/ src/app/generated/
+          if git diff --staged --quiet; then
+            echo "No picks changes — nothing to commit."
+          else
+            git commit -m "chore: auto-update picks $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main
+            git push
+          fi
+
+      # ── Build + deploy ────────────────────────────────────────────────────
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Prerender and build
+        run: npm run prerender
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: '${{ secrets.GITHUB_TOKEN }}'
+          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}'
+          channelId: live
+          projectId: jesimon4-scoreboard
