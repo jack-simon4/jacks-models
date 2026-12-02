@@ -1,23 +1,18 @@
 """
-Fetch actual NFL game scores via nfl_data_py and update Firestore predictions.
-Runs Monday/Tuesday after Sunday/Monday games complete so the Results page
-shows real final scores alongside predicted scores.
-
-Uses PBP home_score/away_score columns (same approach as fetch_nfl_stats.py)
-because import_schedules() returns 404 for 2026 data.
+Fetch actual NFL game scores and update Firestore predictions.
+Tries nfl_data_py PBP first; falls back to ESPN scoreboard API.
 """
 
 import json
 import os
-import sys
-from datetime import date
+from datetime import date, timedelta
 
 try:
     import nfl_data_py as nfl
     import pandas as pd
+    HAS_NFL_DATA_PY = True
 except ImportError:
-    print('[NFL Results] nfl-data-py not installed; skipping.')
-    sys.exit(0)
+    HAS_NFL_DATA_PY = False
 
 SA_JSON = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 
@@ -40,14 +35,14 @@ TEAM_NAMES = {
     'TEN': 'Tennessee Titans',     'WAS': 'Washington Commanders',
 }
 
+ESPN_REMAP = {'WSH': 'WAS', 'JAC': 'JAX'}
 
-def fetch_results(season: int) -> dict:
-    """Return {(home_full_name, away_full_name): (home_score, away_score)} for completed games."""
-    cols = [
-        'game_id', 'season_type',
-        'home_team', 'away_team',
-        'home_score', 'away_score',
-    ]
+
+def fetch_results_pbp(season: int) -> dict:
+    """Return {(home_name, away_name): (home_score, away_score)} via nfl_data_py PBP."""
+    if not HAS_NFL_DATA_PY:
+        return {}
+    cols = ['game_id', 'season_type', 'home_team', 'away_team', 'home_score', 'away_score']
     print(f'[NFL Results] Fetching {season} PBP for final scores...')
     try:
         pbp = nfl.import_pbp_data([season], columns=cols)
@@ -57,13 +52,11 @@ def fetch_results(season: int) -> dict:
 
     pbp = pbp[pbp['season_type'] == 'REG'].copy()
     if pbp.empty:
-        print('[NFL Results] No regular-season PBP rows.')
         return {}
 
     for c in ['home_score', 'away_score']:
         pbp[c] = pd.to_numeric(pbp[c], errors='coerce')
 
-    # Final score = max per game (scores only increase in football)
     finals = pbp.groupby('game_id').agg(
         home_team  = ('home_team',  'first'),
         away_team  = ('away_team',  'first'),
@@ -71,9 +64,8 @@ def fetch_results(season: int) -> dict:
         away_score = ('away_score', 'max'),
     ).reset_index()
 
-    finals = finals[finals['home_score'] > 0]  # exclude unplayed games
+    finals = finals[finals['home_score'] > 0]
     if finals.empty:
-        print('[NFL Results] No completed games in PBP.')
         return {}
 
     results = {}
@@ -83,6 +75,62 @@ def fetch_results(season: int) -> dict:
         results[(home_name, away_name)] = (int(row['home_score']), int(row['away_score']))
 
     print(f'[NFL Results] {len(results)} completed games found in PBP.')
+    return results
+
+
+def fetch_results_espn() -> dict:
+    """Return {(home_name, away_name): (home_score, away_score)} via ESPN scoreboard for last 10 days."""
+    import requests
+    results = {}
+    today = date.today()
+    # Fetch two separate weeks: current week and 7 days back to catch MNF/previous week
+    dates_to_try = [
+        today.strftime('%Y%m%d'),
+        (today - timedelta(days=7)).strftime('%Y%m%d'),
+    ]
+    seen_events = set()
+    for d in dates_to_try:
+        try:
+            url = f'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates={d}'
+            resp = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0'})
+            resp.raise_for_status()
+            for event in resp.json().get('events', []):
+                eid = event.get('id')
+                if eid in seen_events:
+                    continue
+                seen_events.add(eid)
+                comp = event.get('competitions', [{}])[0]
+                if not comp.get('status', {}).get('type', {}).get('completed', False):
+                    continue
+                competitors = comp.get('competitors', [])
+                home_c = next((c for c in competitors if c.get('homeAway') == 'home'), None)
+                away_c = next((c for c in competitors if c.get('homeAway') == 'away'), None)
+                if not home_c or not away_c:
+                    continue
+                h_abbr = ESPN_REMAP.get(home_c['team']['abbreviation'], home_c['team']['abbreviation'])
+                a_abbr = ESPN_REMAP.get(away_c['team']['abbreviation'], away_c['team']['abbreviation'])
+                home_name = TEAM_NAMES.get(h_abbr, h_abbr)
+                away_name = TEAM_NAMES.get(a_abbr, a_abbr)
+                try:
+                    h_score = int(home_c.get('score', 0))
+                    a_score = int(away_c.get('score', 0))
+                except (ValueError, TypeError):
+                    continue
+                if h_score > 0 or a_score > 0:
+                    results[(home_name, away_name)] = (h_score, a_score)
+        except Exception as exc:
+            print(f'[NFL Results] ESPN fetch for {d} failed: {exc}')
+
+    print(f'[NFL Results] ESPN fallback: {len(results)} completed games found.')
+    return results
+
+
+def fetch_results(season: int) -> dict:
+    """Get completed NFL game scores, trying nfl_data_py then ESPN."""
+    results = fetch_results_pbp(season)
+    if not results:
+        print('[NFL Results] PBP returned no data — trying ESPN fallback.')
+        results = fetch_results_espn()
     return results
 
 

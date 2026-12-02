@@ -258,9 +258,9 @@ def main():
     team_goalies = load_goalies()
 
     now   = datetime.now(timezone.utc)
-    # Fetch today + next 2 days — NHL games often start at 23:00 UTC (7 PM ET),
-    # so grabbing 3 days ensures we catch all of today's slate regardless of UTC rollover.
-    dates = [(now + timedelta(days=d)).strftime('%Y-%m-%d') for d in range(3)]
+    # Fetch yesterday + today + next 2 days so completed games from the prior day
+    # get actual scores written even when the previous picks run failed or never ran.
+    dates = [(now + timedelta(days=d)).strftime('%Y-%m-%d') for d in range(-1, 3)]
 
     raw_games      = fetch_schedule(dates)
     picks          = []

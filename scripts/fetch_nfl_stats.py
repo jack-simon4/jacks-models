@@ -382,79 +382,123 @@ def build():
     print(f'[NFL] Wrote {len(rows)} teams -> {OUTPUT}')
 
 
+def _spreads_from_espn() -> list:
+    """Fetch upcoming NFL games from ESPN scoreboard as fallback."""
+    import requests
+    ESPN_REMAP = {'WSH': 'WAS', 'JAC': 'JAX'}
+    rows = []
+    try:
+        resp = requests.get(
+            'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',
+            timeout=15, headers={'User-Agent': 'Mozilla/5.0'}
+        )
+        resp.raise_for_status()
+        for event in resp.json().get('events', []):
+            comp = event.get('competitions', [{}])[0]
+            if comp.get('status', {}).get('type', {}).get('completed', False):
+                continue
+            competitors = comp.get('competitors', [])
+            home_c = next((c for c in competitors if c.get('homeAway') == 'home'), None)
+            away_c = next((c for c in competitors if c.get('homeAway') == 'away'), None)
+            if not home_c or not away_c:
+                continue
+            h_abbr = ESPN_REMAP.get(home_c['team']['abbreviation'], home_c['team']['abbreviation'])
+            a_abbr = ESPN_REMAP.get(away_c['team']['abbreviation'], away_c['team']['abbreviation'])
+            home_name = TEAM_NAMES.get(h_abbr, h_abbr)
+            away_name = TEAM_NAMES.get(a_abbr, a_abbr)
+            spread_val = 0.0
+            odds_list = comp.get('odds', [])
+            if odds_list:
+                try:
+                    spread_val = float(odds_list[0].get('spread') or 0)
+                except (ValueError, TypeError):
+                    spread_val = 0.0
+            game_time_utc = event.get('date', '')
+            rows.append({'Team': home_name, 'Spread':  spread_val, 'Opponent': away_name, 'GameTime': game_time_utc, 'IsHome': 'true'})
+            rows.append({'Team': away_name, 'Spread': -spread_val, 'Opponent': home_name, 'GameTime': game_time_utc, 'IsHome': 'false'})
+        print(f'[NFL] ESPN fallback: {len(rows) // 2} upcoming games.')
+    except Exception as exc:
+        print(f'[NFL] ESPN scoreboard fallback failed: {exc}')
+    return rows
+
+
 def update_spreads_csv(year: int):
-    """Populate NFL-Spreads.csv with this week's upcoming matchups from nfl_data_py."""
+    """Populate NFL-Spreads.csv with this week's upcoming matchups."""
+    rows = []
+
+    # Primary: nfl_data_py schedule
     try:
         sched = nfl.import_schedules([year])
+        today_dt = date.today()
+        reg = sched[
+            (sched['game_type'] == 'REG') &
+            sched['home_score'].isna()
+        ].copy()
+
+        if not reg.empty:
+            reg['gameday_dt'] = pd.to_datetime(reg['gameday'], errors='coerce').dt.date
+            reg = reg[reg['gameday_dt'].notna() & (reg['gameday_dt'] >= today_dt)]
+
+        if not reg.empty:
+            target_week = int(reg['week'].min())
+            this_week   = reg[reg['week'] == target_week]
+            print(f'[NFL] Building spreads for Week {target_week}: {len(this_week)} games.')
+
+            try:
+                from zoneinfo import ZoneInfo
+                ET  = ZoneInfo('America/New_York')
+                UTC = ZoneInfo('UTC')
+            except Exception:
+                ET = UTC = None
+
+            for _, game in this_week.iterrows():
+                home_abbr = str(game['home_team'])
+                away_abbr = str(game['away_team'])
+                home_name = TEAM_NAMES.get(home_abbr, home_abbr)
+                away_name = TEAM_NAMES.get(away_abbr, away_abbr)
+
+                gameday  = str(game.get('gameday', ''))
+                gametime = str(game.get('gametime', '') or '13:00')
+                if not gametime or gametime == 'nan':
+                    gametime = '13:00'
+
+                try:
+                    local_dt = datetime.strptime(f'{gameday} {gametime}', '%Y-%m-%d %H:%M')
+                    if ET and UTC:
+                        aware_dt      = local_dt.replace(tzinfo=ET)
+                        utc_dt        = aware_dt.astimezone(UTC)
+                    else:
+                        offset        = 4 if local_dt.month < 11 else 5
+                        utc_dt        = local_dt + timedelta(hours=offset)
+                    game_time_utc = utc_dt.strftime('%Y-%m-%dT%H:%M:00Z')
+                except Exception:
+                    game_time_utc = f'{gameday}T17:00:00Z'
+
+                try:
+                    spread_val = float(game.get('spread_line') or 0)
+                    if pd.isna(spread_val):
+                        spread_val = 0.0
+                except (TypeError, ValueError):
+                    spread_val = 0.0
+
+                rows.append({'Team': home_name, 'Spread':  spread_val, 'Opponent': away_name, 'GameTime': game_time_utc, 'IsHome': 'true'})
+                rows.append({'Team': away_name, 'Spread': -spread_val, 'Opponent': home_name, 'GameTime': game_time_utc, 'IsHome': 'false'})
+        else:
+            print('[NFL] No upcoming regular-season games in nfl_data_py schedule.')
     except Exception as exc:
         print(f'[NFL] Schedule fetch for spreads failed: {exc}')
-        return
 
-    today_dt = date.today()
-    reg = sched[
-        (sched['game_type'] == 'REG') &
-        sched['home_score'].isna()
-    ].copy()
-
-    if reg.empty:
-        print('[NFL] No upcoming regular-season games found.')
-        return
-
-    reg['gameday_dt'] = pd.to_datetime(reg['gameday'], errors='coerce').dt.date
-    reg = reg[reg['gameday_dt'].notna() & (reg['gameday_dt'] >= today_dt)]
-    if reg.empty:
-        print('[NFL] No upcoming games from today onward.')
-        return
-
-    target_week = int(reg['week'].min())
-    this_week   = reg[reg['week'] == target_week]
-    print(f'[NFL] Building spreads for Week {target_week}: {len(this_week)} games.')
-
-    try:
-        from zoneinfo import ZoneInfo
-        ET  = ZoneInfo('America/New_York')
-        UTC = ZoneInfo('UTC')
-    except Exception:
-        ET = UTC = None
-
-    rows = []
-    for _, game in this_week.iterrows():
-        home_abbr = str(game['home_team'])
-        away_abbr = str(game['away_team'])
-        home_name = TEAM_NAMES.get(home_abbr, home_abbr)
-        away_name = TEAM_NAMES.get(away_abbr, away_abbr)
-
-        gameday  = str(game.get('gameday', ''))
-        gametime = str(game.get('gametime', '') or '13:00')
-        if not gametime or gametime == 'nan':
-            gametime = '13:00'
-
-        try:
-            local_dt = datetime.strptime(f'{gameday} {gametime}', '%Y-%m-%d %H:%M')
-            if ET and UTC:
-                aware_dt      = local_dt.replace(tzinfo=ET)
-                utc_dt        = aware_dt.astimezone(UTC)
-            else:
-                offset        = 4 if local_dt.month < 11 else 5
-                utc_dt        = local_dt + timedelta(hours=offset)
-            game_time_utc = utc_dt.strftime('%Y-%m-%dT%H:%M:00Z')
-        except Exception:
-            game_time_utc = f'{gameday}T17:00:00Z'
-
-        try:
-            spread_val = float(game.get('spread_line') or 0)
-            if pd.isna(spread_val):
-                spread_val = 0.0
-        except (TypeError, ValueError):
-            spread_val = 0.0
-
-        rows.append({'Team': home_name, 'Spread':  spread_val, 'Opponent': away_name, 'GameTime': game_time_utc, 'IsHome': 'true'})
-        rows.append({'Team': away_name, 'Spread': -spread_val, 'Opponent': home_name, 'GameTime': game_time_utc, 'IsHome': 'false'})
+    # Fallback: ESPN scoreboard
+    if not rows:
+        print('[NFL] Falling back to ESPN scoreboard for NFL-Spreads.csv.')
+        rows = _spreads_from_espn()
 
     if rows:
         df_out = pd.DataFrame(rows, columns=['Team', 'Spread', 'Opponent', 'GameTime', 'IsHome'])
         df_out.to_csv(SPREADS_OUTPUT, index=False)
-        print(f'[NFL] NFL-Spreads.csv: {len(rows) // 2} games written (Week {target_week}).')
+        print(f'[NFL] NFL-Spreads.csv: {len(rows) // 2} games written.')
+    else:
+        print('[NFL] No upcoming games found — NFL-Spreads.csv not updated.')
 
 
 if __name__ == '__main__':
