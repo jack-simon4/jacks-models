@@ -60,21 +60,6 @@
     "confidence": "Elite"
   },
   {
-    "homeTeam": "Atlanta Falcons",
-    "awayTeam": "Detroit Lions",
-    "homePredicted": 24.9,
-    "awayPredicted": 29.23,
-    "predictedHomeScore": 24.9,
-    "predictedAwayScore": 29.23,
-    "pick": "Detroit Lions",
-    "winProb": 0.786,
-    "spread": 5.5,
-    "vegasSpread": 5.5,
-    "spreadEdge": -9.8,
-    "gameTime": "2026-12-06T18:00Z",
-    "confidence": "Elite"
-  },
-  {
     "homeTeam": "Arizona Cardinals",
     "awayTeam": "Philadelphia Eagles",
     "homePredicted": 20.37,
@@ -87,6 +72,21 @@
     "vegasSpread": 4.5,
     "spreadEdge": -8.9,
     "gameTime": "2026-12-06T21:05Z",
+    "confidence": "Elite"
+  },
+  {
+    "homeTeam": "Atlanta Falcons",
+    "awayTeam": "Detroit Lions",
+    "homePredicted": 24.9,
+    "awayPredicted": 29.23,
+    "predictedHomeScore": 24.9,
+    "predictedAwayScore": 29.23,
+    "pick": "Detroit Lions",
+    "winProb": 0.786,
+    "spread": 4.5,
+    "vegasSpread": 4.5,
+    "spreadEdge": -8.8,
+    "gameTime": "2026-12-06T18:00Z",
     "confidence": "Elite"
   },
   {
@@ -113,9 +113,9 @@
     "predictedAwayScore": 21.0,
     "pick": "Green Bay Packers",
     "winProb": 0.648,
-    "spread": 6.0,
-    "vegasSpread": 6.0,
-    "spreadEdge": -8.0,
+    "spread": 5.5,
+    "vegasSpread": 5.5,
+    "spreadEdge": -7.5,
     "gameTime": "2026-12-06T18:00Z",
     "confidence": "Elite"
   },
