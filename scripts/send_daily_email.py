@@ -94,11 +94,12 @@ def fetch_soccer_from_firestore(yesterday: str) -> list:
         cred = credentials.Certificate(json.loads(sa_json))
         app  = firebase_admin.initialize_app(cred, name='email_soccer')
         db   = fb_firestore.client(app)
-        docs = db.collection('games').where('sport', 'in', SOCCER_SPORTS).stream()
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        docs = db.collection('games').where(filter=FieldFilter('gameDate', '==', yesterday)).stream()
         games = []
         for d in docs:
             data = d.to_dict()
-            if data.get('gameDate') == yesterday and data.get('actualHomeScore') is not None:
+            if data.get('sport') in SOCCER_SPORTS and data.get('actualHomeScore') is not None:
                 data.setdefault('league', data.get('sport', ''))
                 games.append(data)
         firebase_admin.delete_app(app)
@@ -222,9 +223,13 @@ def fetch_mlb_from_firestore(yesterday_et: str) -> list:
         cred = credentials.Certificate(json.loads(sa_json))
         app  = firebase_admin.initialize_app(cred, name='email_mlb')
         db   = fb_firestore.client(app)
-        docs = db.collection('games').where('sport', '==', 'MLB').stream()
-        # Compare in ET so a 9 PM ET game (stored as next-day UTC) still matches the correct date
-        games = [d.to_dict() for d in docs if _et_date(d.to_dict().get('gameTime', '')) == yesterday_et]
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        # MLB gameDate stored as UTC — late games can roll into the next UTC date
+        tomorrow_utc = (datetime.strptime(yesterday_et, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+        docs = db.collection('games').where(filter=FieldFilter('gameDate', 'in', [yesterday_et, tomorrow_utc])).stream()
+        games = [d.to_dict() for d in docs
+                 if d.to_dict().get('sport') == 'MLB'
+                 and _et_date(d.to_dict().get('gameTime', '')) == yesterday_et]
         firebase_admin.delete_app(app)
         print(f'[Email] Firestore: {len(games)} MLB games for {yesterday_et} (ET)')
         return games
@@ -456,11 +461,12 @@ def fetch_nfl_from_firestore(target_dates: list) -> list:
         cred = credentials.Certificate(json.loads(sa_json))
         app  = firebase_admin.initialize_app(cred, name='email_nfl')
         db   = fb_firestore.client(app)
-        docs = db.collection('games').where('sport', '==', 'NFL').stream()
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        docs = db.collection('games').where(filter=FieldFilter('gameDate', 'in', target_dates[:10])).stream()
         games = []
         for d in docs:
             data = d.to_dict()
-            if data.get('gameDate') in target_dates and data.get('actualHomeScore') is not None:
+            if data.get('sport') == 'NFL' and data.get('actualHomeScore') is not None:
                 games.append(data)
         firebase_admin.delete_app(app)
         games.sort(key=lambda g: g.get('gameDate', '') + g.get('gameTime', ''))
@@ -543,11 +549,12 @@ def fetch_ncaaf_from_firestore(yesterday: str) -> list:
         cred = credentials.Certificate(json.loads(sa_json))
         app  = firebase_admin.initialize_app(cred, name='email_ncaaf')
         db   = fb_firestore.client(app)
-        docs = db.collection('games').where('sport', '==', 'NCAAF').stream()
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        docs = db.collection('games').where(filter=FieldFilter('gameDate', '==', yesterday)).stream()
         games = []
         for d in docs:
             data = d.to_dict()
-            if data.get('gameDate') == yesterday and data.get('actualHomeScore') is not None:
+            if data.get('sport') == 'NCAAF' and data.get('actualHomeScore') is not None:
                 games.append(data)
         firebase_admin.delete_app(app)
         games.sort(key=lambda g: g.get('gameTime', ''))
@@ -685,11 +692,12 @@ def fetch_nhl_from_firestore(yesterday: str) -> list:
         cred = credentials.Certificate(json.loads(sa_json))
         app  = firebase_admin.initialize_app(cred, name='email_nhl')
         db   = fb_firestore.client(app)
-        docs = db.collection('games').where('sport', '==', 'NHL').stream()
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        docs = db.collection('games').where(filter=FieldFilter('gameDate', '==', yesterday)).stream()
         games = []
         for d in docs:
             data = d.to_dict()
-            if data.get('gameDate') == yesterday and data.get('actualHomeScore') is not None:
+            if data.get('sport') == 'NHL' and data.get('actualHomeScore') is not None:
                 games.append(data)
         firebase_admin.delete_app(app)
         games.sort(key=lambda g: g.get('gameTime', ''))
@@ -824,11 +832,14 @@ def fetch_nba_from_firestore(yesterday_et: str) -> list:
         cred = credentials.Certificate(json.loads(sa_json))
         app  = firebase_admin.initialize_app(cred, name='email_nba')
         db   = fb_firestore.client(app)
-        docs = db.collection('games').where('sport', '==', 'NBA').stream()
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        # NBA gameDate stored as UTC — late games can roll into the next UTC date
+        tomorrow_utc = (datetime.strptime(yesterday_et, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+        docs = db.collection('games').where(filter=FieldFilter('gameDate', 'in', [yesterday_et, tomorrow_utc])).stream()
         games = []
         for d in docs:
             data = d.to_dict()
-            if _et_date(data.get('gameTime', '')) == yesterday_et and data.get('actualHomeScore') is not None:
+            if data.get('sport') == 'NBA' and _et_date(data.get('gameTime', '')) == yesterday_et and data.get('actualHomeScore') is not None:
                 games.append(data)
         firebase_admin.delete_app(app)
         games.sort(key=lambda g: g.get('gameTime', ''))

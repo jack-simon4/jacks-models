@@ -158,10 +158,13 @@ def update_nfl_results():
         app  = firebase_admin.initialize_app(cred, name='nfl_results')
         db   = fb_firestore.client(app)
 
-        pending = [
-            doc for doc in db.collection('games').where('sport', '==', 'NFL').stream()
-            if doc.to_dict().get('actualHomeScore') is None
-        ]
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        pending = list(
+            db.collection('games')
+                .where(filter=FieldFilter('sport', '==', 'NFL'))
+                .where(filter=FieldFilter('actualHomeScore', '==', None))
+                .stream()
+        )
         print(f'[NFL Results] {len(pending)} pending NFL games in Firestore.')
 
         updated = 0
