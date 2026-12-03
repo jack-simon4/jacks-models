@@ -5,6 +5,7 @@ Arizona Cardinals,Kendrick Bourne,WR,4.75,6.921,0.214,3.25
 Arizona Cardinals,Elijah Higgins,TE,2.0,6.917,0.09,1.58
 Atlanta Falcons,Drake London,WR,8.18,10.1,0.368,5.09
 Atlanta Falcons,Kyle Pitts,TE,4.27,6.149,0.192,2.91
+Atlanta Falcons,Jahan Dotson,WR,3.9,10.667,0.175,1.9
 Baltimore Ravens,Zay Flowers,WR,8.09,10.056,0.364,5.64
 Baltimore Ravens,Mark Andrews,TE,4.75,6.193,0.214,3.58
 Baltimore Ravens,Rashod Bateman,WR,3.58,9.372,0.161,2.08
@@ -32,6 +33,7 @@ Cleveland Browns,Jerry Jeudy,WR,3.64,8.8,0.164,2.27
 Dallas Cowboys,CeeDee Lamb,WR,11.92,8.685,0.536,7.92
 Dallas Cowboys,George Pickens,WR,9.0,8.556,0.405,5.64
 Dallas Cowboys,Ryan Flournoy,WR,4.58,8.673,0.206,3.25
+Dallas Cowboys,Jake Ferguson,TE,3.0,5.037,0.135,2.11
 Denver Broncos,Jaylen Waddle,WR,6.0,6.833,0.27,3.45
 Denver Broncos,Courtland Sutton,WR,5.09,4.821,0.229,2.36
 Denver Broncos,Evan Engram,TE,3.64,6.075,0.164,2.09
@@ -46,8 +48,10 @@ Green Bay Packers,Tucker Kraft,TE,5.55,6.459,0.25,3.64
 Houston Texans,Nico Collins,WR,7.56,9.382,0.34,5.11
 Houston Texans,Xavier Hutchinson,WR,5.45,6.15,0.245,2.82
 Houston Texans,Dalton Schultz,TE,5.0,7.491,0.225,3.64
+Houston Texans,Kayshon Boutte,WR,3.1,11.581,0.139,2.1
 Indianapolis Colts,Tyler Warren,TE,7.0,5.157,0.315,4.7
 Indianapolis Colts,Laquon Treadwell,WR,3.0,6.972,0.135,1.67
+Jacksonville Jaguars,Parker Washington,WR,8.1,9.235,0.364,4.4
 Jacksonville Jaguars,Jakobi Meyers,WR,5.55,9.066,0.25,3.55
 Jacksonville Jaguars,Brenton Strange,TE,4.36,9.146,0.196,3.64
 Jacksonville Jaguars,Brian Thomas,WR,2.82,5.516,0.127,1.36
@@ -73,6 +77,7 @@ Miami Dolphins,Greg Dulcich,TE,4.45,6.735,0.2,3.0
 Miami Dolphins,Chris Bell,WR,3.6,5.0,0.162,1.6
 Minnesota Vikings,Justin Jefferson,WR,8.6,7.291,0.387,5.5
 Minnesota Vikings,TJ Hockenson,TE,5.7,8.0,0.257,4.6
+Minnesota Vikings,Jordan Addison,WR,5.14,7.694,0.231,2.57
 Minnesota Vikings,Tai Felton,WR,2.27,4.64,0.102,1.09
 New England Patriots,Demario Douglas,WR,4.73,8.769,0.213,3.09
 New England Patriots,Hunter Henry,TE,4.09,9.356,0.184,3.55
@@ -80,6 +85,7 @@ New England Patriots,Mack Hollins,WR,5.0,9.286,0.225,3.71
 New England Patriots,Eli Raridon,TE,3.0,10.0,0.135,2.0
 New Orleans Saints,Chris Olave,WR,10.27,8.805,0.462,6.82
 New Orleans Saints,Devaughn Vele,WR,6.27,6.986,0.282,4.27
+New Orleans Saints,Juwan Johnson,TE,4.3,7.372,0.193,3.0
 New Orleans Saints,Noah Fant,TE,2.8,4.429,0.126,1.5
 New York Giants,Malik Nabers,WR,9.36,8.0,0.421,6.27
 New York Giants,Isaiah Likely,TE,7.73,7.529,0.348,5.18
