@@ -1,5 +1,21 @@
 [
   {
+    "gameId": 401869534,
+    "homeTeam": "Indiana",
+    "awayTeam": "UCLA",
+    "predictedHomeScore": 22.51,
+    "predictedAwayScore": 15.37,
+    "pick": "Indiana",
+    "winProb": 0.702,
+    "confidence": "Elite",
+    "vegasSpread": -14.0,
+    "spreadEdge": 21.1,
+    "gameTime": "2026-12-06T01:00:00.000Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 1
+  },
+  {
     "gameId": 401869532,
     "homeTeam": "UTSA",
     "awayTeam": "N Texas",
@@ -8,24 +24,8 @@
     "pick": "N Texas",
     "winProb": 0.625,
     "confidence": "Elite",
-    "vegasSpread": 7.0,
-    "spreadEdge": -11.3,
-    "gameTime": "2026-12-06T01:00:00.000Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 1
-  },
-  {
-    "gameId": 401869534,
-    "homeTeam": "UCLA",
-    "awayTeam": "Indiana",
-    "predictedHomeScore": 17.47,
-    "predictedAwayScore": 20.41,
-    "pick": "Indiana",
-    "winProb": 0.587,
-    "confidence": "Elite",
-    "vegasSpread": -14.0,
-    "spreadEdge": 11.1,
+    "vegasSpread": 6.5,
+    "spreadEdge": -10.8,
     "gameTime": "2026-12-06T01:00:00.000Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
@@ -48,6 +48,22 @@
     "rank": 3
   },
   {
+    "gameId": 401862844,
+    "homeTeam": "Army",
+    "awayTeam": "Navy",
+    "predictedHomeScore": 33.04,
+    "predictedAwayScore": 24.9,
+    "pick": "Army",
+    "winProb": 0.726,
+    "confidence": "Strong",
+    "vegasSpread": 1.5,
+    "spreadEdge": 6.6,
+    "gameTime": "2026-12-12T20:00:00.000Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 4
+  },
+  {
     "gameId": 401869542,
     "homeTeam": "Boise St",
     "awayTeam": "San Diego St",
@@ -55,13 +71,13 @@
     "predictedAwayScore": 22.79,
     "pick": "Boise St",
     "winProb": 0.946,
-    "confidence": "Elite",
-    "vegasSpread": 16.5,
-    "spreadEdge": 7.4,
+    "confidence": "Strong",
+    "vegasSpread": 17.5,
+    "spreadEdge": 6.4,
     "gameTime": "2026-12-05T01:00:00.000Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 4
+    "rank": 5
   },
   {
     "gameId": 401869546,
@@ -72,12 +88,12 @@
     "pick": "Georgia So",
     "winProb": 0.697,
     "confidence": "Strong",
-    "vegasSpread": 2.5,
-    "spreadEdge": 4.5,
+    "vegasSpread": 3.0,
+    "spreadEdge": 4.0,
     "gameTime": "2026-12-05T00:00:00.000Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 5
+    "rank": 6
   },
   {
     "gameId": 401858318,
@@ -88,12 +104,12 @@
     "pick": "Wake Forest",
     "winProb": 0.513,
     "confidence": "Lean",
-    "vegasSpread": 3.5,
-    "spreadEdge": -3.9,
+    "vegasSpread": 3.0,
+    "spreadEdge": -3.4,
     "gameTime": "2026-12-05T17:00:00.000Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 6
+    "rank": 7
   },
   {
     "gameId": 401869536,
@@ -109,6 +125,22 @@
     "gameTime": "2026-12-05T17:00:00.000Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 7
+    "rank": 8
+  },
+  {
+    "gameId": 401869545,
+    "homeTeam": "Georgia",
+    "awayTeam": "Texas",
+    "predictedHomeScore": 26.28,
+    "predictedAwayScore": 15.33,
+    "pick": "Georgia",
+    "winProb": 0.788,
+    "confidence": "Lean",
+    "vegasSpread": 8.5,
+    "spreadEdge": 2.5,
+    "gameTime": "2026-12-05T21:00:00.000Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 9
   }
 ]
