@@ -2,14 +2,12 @@ Team,Name,Position,TargetsGame,RecYdTarget,TDGame,RecGame
 Arizona Cardinals,Trey McBride,TE,10.17,6.197,0.457,7.75
 Arizona Cardinals,Michael Wilson,WR,9.78,6.205,0.44,5.67
 Arizona Cardinals,Kendrick Bourne,WR,4.75,6.921,0.214,3.25
-Arizona Cardinals,Elijah Higgins,TE,2.0,6.917,0.09,1.58
 Atlanta Falcons,Drake London,WR,8.18,10.1,0.368,5.09
 Atlanta Falcons,Kyle Pitts,TE,4.27,6.149,0.192,2.91
 Atlanta Falcons,Jahan Dotson,WR,3.9,10.667,0.175,1.9
 Baltimore Ravens,Zay Flowers,WR,8.09,10.056,0.364,5.64
 Baltimore Ravens,Mark Andrews,TE,4.75,6.193,0.214,3.58
 Baltimore Ravens,Rashod Bateman,WR,3.58,9.372,0.161,2.08
-Baltimore Ravens,JaKobi Lane,WR,3.12,6.0,0.141,1.5
 Buffalo Bills,Khalil Shakir,WR,5.45,9.533,0.245,3.73
 Buffalo Bills,DJ Moore,WR,6.0,8.907,0.27,3.67
 Buffalo Bills,Dalton Kincaid,TE,4.3,11.628,0.193,3.4
@@ -55,10 +53,10 @@ Jacksonville Jaguars,Parker Washington,WR,8.1,9.235,0.364,4.4
 Jacksonville Jaguars,Jakobi Meyers,WR,5.55,9.066,0.25,3.55
 Jacksonville Jaguars,Brenton Strange,TE,4.36,9.146,0.196,3.64
 Jacksonville Jaguars,Brian Thomas,WR,2.82,5.516,0.127,1.36
-Kansas City Chiefs,Travis Kelce,TE,5.82,10.266,0.262,4.09
-Kansas City Chiefs,Xavier Worthy,WR,5.18,5.544,0.233,3.18
-Kansas City Chiefs,Rashee Rice,WR,5.44,9.102,0.245,4.22
-Kansas City Chiefs,Noah Gray,TE,2.55,8.357,0.115,2.0
+Kansas City Chiefs,Travis Kelce,TE,5.92,9.451,0.266,4.0
+Kansas City Chiefs,Xavier Worthy,WR,5.08,6.082,0.229,3.17
+Kansas City Chiefs,Rashee Rice,WR,5.6,8.893,0.252,4.2
+Kansas City Chiefs,Noah Gray,TE,2.58,8.226,0.116,2.0
 Las Vegas Raiders,Brock Bowers,TE,9.0,9.389,0.405,6.25
 Las Vegas Raiders,Tre Tucker,WR,5.83,8.743,0.262,3.08
 Las Vegas Raiders,Michael Mayer,TE,4.83,8.293,0.217,3.92
@@ -68,9 +66,9 @@ Los Angeles Chargers,Ladd McConkey,WR,4.75,9.5,0.214,3.0
 Los Angeles Chargers,Quentin Johnston,WR,3.6,8.25,0.162,1.6
 Los Angeles Chargers,Oronde Gadsden,TE,2.82,5.774,0.127,1.82
 Los Angeles Rams,Puka Nacua,WR,13.29,7.688,0.598,10.0
+Los Angeles Rams,Tyler Higbee,TE,4.08,7.163,0.184,2.83
 Los Angeles Rams,Davante Adams,WR,8.17,9.796,0.367,5.0
-Los Angeles Rams,Tyler Higbee,TE,4.18,6.913,0.188,2.91
-Los Angeles Rams,Konata Mumpfield,WR,2.91,9.75,0.131,1.64
+Los Angeles Rams,Konata Mumpfield,WR,3.0,9.583,0.135,1.75
 Miami Dolphins,Malik Washington,WR,5.36,7.508,0.241,3.73
 Miami Dolphins,Caleb Douglas,WR,6.75,8.259,0.304,3.38
 Miami Dolphins,Greg Dulcich,TE,4.45,6.735,0.2,3.0
@@ -78,7 +76,6 @@ Miami Dolphins,Chris Bell,WR,3.6,5.0,0.162,1.6
 Minnesota Vikings,Justin Jefferson,WR,8.6,7.291,0.387,5.5
 Minnesota Vikings,TJ Hockenson,TE,5.7,8.0,0.257,4.6
 Minnesota Vikings,Jordan Addison,WR,5.14,7.694,0.231,2.57
-Minnesota Vikings,Tai Felton,WR,2.27,4.64,0.102,1.09
 New England Patriots,Demario Douglas,WR,4.73,8.769,0.213,3.09
 New England Patriots,Hunter Henry,TE,4.09,9.356,0.184,3.55
 New England Patriots,Mack Hollins,WR,5.0,9.286,0.225,3.71
