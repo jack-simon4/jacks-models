@@ -8,9 +8,9 @@
     "actualAwayScore": null,
     "pick": "Detroit Pistons",
     "winProb": 0.56,
-    "confidence": "Lean",
-    "vegasSpread": -2.5,
-    "spreadEdge": 5.5,
+    "confidence": "Strong",
+    "vegasSpread": -4.5,
+    "spreadEdge": 7.5,
     "gameTime": "2026-12-06T00:30Z",
     "rank": 1
   },

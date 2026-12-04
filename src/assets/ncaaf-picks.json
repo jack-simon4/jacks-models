@@ -32,6 +32,22 @@
     "rank": 2
   },
   {
+    "gameId": 401869534,
+    "homeTeam": "Indiana",
+    "awayTeam": "UCLA",
+    "predictedHomeScore": 22.51,
+    "predictedAwayScore": 15.37,
+    "pick": "Indiana",
+    "winProb": 0.702,
+    "confidence": "Strong",
+    "vegasSpread": 14.0,
+    "spreadEdge": -6.9,
+    "gameTime": "2026-12-06T01:00:00.000Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 3
+  },
+  {
     "gameId": 401862844,
     "homeTeam": "Army",
     "awayTeam": "Navy",
@@ -45,7 +61,7 @@
     "gameTime": "2026-12-12T20:00:00.000Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 3
+    "rank": 4
   },
   {
     "gameId": 401869542,
@@ -59,22 +75,6 @@
     "vegasSpread": 17.5,
     "spreadEdge": 6.4,
     "gameTime": "2026-12-05T01:00:00.000Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 4
-  },
-  {
-    "gameId": 401869534,
-    "homeTeam": "Indiana",
-    "awayTeam": "UCLA",
-    "predictedHomeScore": 22.51,
-    "predictedAwayScore": 15.37,
-    "pick": "Indiana",
-    "winProb": 0.702,
-    "confidence": "Strong",
-    "vegasSpread": 13.5,
-    "spreadEdge": -6.4,
-    "gameTime": "2026-12-06T01:00:00.000Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
     "rank": 5
