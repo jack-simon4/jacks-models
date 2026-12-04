@@ -78,15 +78,15 @@ def fetch_results_pbp(season: int) -> dict:
     return results
 
 
-def fetch_results_espn() -> dict:
-    """Return {(home_name, away_name): (home_score, away_score)} via ESPN scoreboard for last 10 days."""
+def fetch_espn_full_games() -> list:
+    """Return completed NFL games with full metadata from ESPN for the last ~2 weeks."""
     import requests
-    results = {}
+    games = []
     today = date.today()
-    # Fetch two separate weeks: current week and 7 days back to catch MNF/previous week
     dates_to_try = [
         today.strftime('%Y%m%d'),
         (today - timedelta(days=7)).strftime('%Y%m%d'),
+        (today - timedelta(days=14)).strftime('%Y%m%d'),
     ]
     seen_events = set()
     for d in dates_to_try:
@@ -116,22 +116,36 @@ def fetch_results_espn() -> dict:
                     a_score = int(away_c.get('score', 0))
                 except (ValueError, TypeError):
                     continue
-                if h_score > 0 or a_score > 0:
-                    results[(home_name, away_name)] = (h_score, a_score)
+                if h_score <= 0 and a_score <= 0:
+                    continue
+                vegas_spread = None
+                try:
+                    odds = comp.get('odds', [])
+                    if odds and odds[0].get('spread') is not None:
+                        vegas_spread = float(odds[0]['spread'])
+                except (ValueError, TypeError):
+                    pass
+                game_time = event.get('date', '')
+                games.append({
+                    'homeTeam':    home_name,
+                    'awayTeam':    away_name,
+                    'homeScore':   h_score,
+                    'awayScore':   a_score,
+                    'gameDate':    game_time[:10],
+                    'gameTime':    game_time,
+                    'vegasSpread': vegas_spread,
+                })
         except Exception as exc:
             print(f'[NFL Results] ESPN fetch for {d} failed: {exc}')
 
-    print(f'[NFL Results] ESPN fallback: {len(results)} completed games found.')
-    return results
+    print(f'[NFL Results] ESPN: {len(games)} completed games found.')
+    return games
 
 
-def fetch_results(season: int) -> dict:
-    """Get completed NFL game scores, trying nfl_data_py then ESPN."""
-    results = fetch_results_pbp(season)
-    if not results:
-        print('[NFL Results] PBP returned no data — trying ESPN fallback.')
-        results = fetch_results_espn()
-    return results
+def _doc_id(home: str, away: str, game_date: str) -> str:
+    h = home.replace(' ', '_').replace("'", '')
+    a = away.replace(' ', '_').replace("'", '')
+    return f'nfl_{h}_{a}_{game_date}'
 
 
 def update_nfl_results():
@@ -141,10 +155,6 @@ def update_nfl_results():
 
     today  = date.today()
     season = today.year if today.month >= 8 else today.year - 1
-
-    results = fetch_results(season)
-    if not results:
-        return
 
     try:
         import firebase_admin
@@ -157,7 +167,15 @@ def update_nfl_results():
         cred = credentials.Certificate(json.loads(SA_JSON))
         app  = firebase_admin.initialize_app(cred, name='nfl_results')
         db   = fb_firestore.client(app)
+    except Exception as exc:
+        print(f'[NFL Results] Firestore init error: {exc}')
+        return
 
+    updated = created = 0
+
+    # Try PBP first (complete season coverage)
+    pbp_results = fetch_results_pbp(season)
+    if pbp_results:
         from google.cloud.firestore_v1.base_query import FieldFilter
         pending = list(
             db.collection('games')
@@ -166,24 +184,58 @@ def update_nfl_results():
                 .stream()
         )
         print(f'[NFL Results] {len(pending)} pending NFL games in Firestore.')
-
-        updated = 0
         for doc in pending:
             data = doc.to_dict()
             key  = (data.get('homeTeam', ''), data.get('awayTeam', ''))
-            if key in results:
-                h_score, a_score = results[key]
-                doc.reference.update({
+            if key in pbp_results:
+                h, a = pbp_results[key]
+                doc.reference.update({'actualHomeScore': h, 'actualAwayScore': a})
+                print(f'  [Updated] {key[1]} @ {key[0]}: {a}-{h}')
+                updated += 1
+    else:
+        # ESPN fallback: update existing docs OR create missing ones
+        print('[NFL Results] PBP returned no data — trying ESPN fallback.')
+        espn_games = fetch_espn_full_games()
+        if not espn_games:
+            print('[NFL Results] No completed games found.')
+            firebase_admin.delete_app(app)
+            return
+
+        for g in espn_games:
+            home      = g['homeTeam']
+            away      = g['awayTeam']
+            h_score   = g['homeScore']
+            a_score   = g['awayScore']
+            doc_id    = _doc_id(home, away, g['gameDate'])
+            doc_ref   = db.collection('games').document(doc_id)
+            existing  = doc_ref.get()
+
+            if existing.exists:
+                if existing.to_dict().get('actualHomeScore') is None:
+                    doc_ref.update({'actualHomeScore': h_score, 'actualAwayScore': a_score})
+                    print(f'  [Updated] {away} @ {home}: {a_score}-{h_score}')
+                    updated += 1
+            else:
+                # Create a minimal doc for games never predicted (quota gap, etc.)
+                doc_ref.set({
+                    'sport':           'NFL',
+                    'homeTeam':        home,
+                    'awayTeam':        away,
                     'actualHomeScore': h_score,
                     'actualAwayScore': a_score,
+                    'gameDate':        g['gameDate'],
+                    'gameTime':        g['gameTime'],
+                    'vegasSpread':     g.get('vegasSpread'),
+                    'timestamp':       fb_firestore.SERVER_TIMESTAMP,
                 })
-                print(f'  [Updated] {key[1]} @ {key[0]}: {a_score}-{h_score}')
-                updated += 1
+                print(f'  [Created] {away} @ {home}: {a_score}-{h_score}')
+                created += 1
 
+    try:
         firebase_admin.delete_app(app)
-        print(f'[NFL Results] Done. Updated {updated} game(s).')
-    except Exception as exc:
-        print(f'[NFL Results] Firestore error: {exc}')
+    except Exception:
+        pass
+    print(f'[NFL Results] Done. Updated {updated}, created {created} game(s).')
 
 
 if __name__ == '__main__':

@@ -77,20 +77,54 @@ NAME_MAP = {
 }
 
 
+HEADERS = {
+    'User-Agent': (
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+        'AppleWebKit/537.36 (KHTML, like Gecko) '
+        'Chrome/120.0.0.0 Safari/537.36'
+    ),
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.5',
+    'Accept-Encoding': 'gzip, deflate, br',
+    'DNT': '1',
+    'Connection': 'keep-alive',
+    'Referer': 'https://barttorvik.com/',
+}
+
+
+def _make_session() -> requests.Session:
+    """Return a session pre-warmed with Barttorvik cookies."""
+    s = requests.Session()
+    s.headers.update(HEADERS)
+    try:
+        s.get('https://barttorvik.com/', timeout=15)
+        time.sleep(1)
+    except Exception:
+        pass
+    return s
+
+
 def fetch_csv(year: int) -> list[dict]:
-    url = f'https://barttorvik.com/{year}_team_results.csv'
-    for attempt in range(1, 4):
-        try:
-            r = requests.get(url, timeout=30, headers={'User-Agent': 'Mozilla/5.0'})
-            if r.status_code == 200 and r.text.strip().startswith('rank'):
-                rows = list(csv.DictReader(io.StringIO(r.text)))
-                print(f'[NCAAM Stats] Downloaded {len(rows)} teams from Barttorvik ({year})')
-                return rows
-            print(f'[NCAAM Stats] Unexpected response (attempt {attempt}): {r.text[:80]}')
-        except Exception as exc:
-            print(f'[NCAAM Stats] attempt {attempt}/3 failed: {exc}')
-        if attempt < 3:
-            time.sleep(5 * attempt)
+    """Try several Barttorvik URL patterns for the given season year."""
+    urls_to_try = [
+        f'https://barttorvik.com/{year}_team_results.csv',
+        f'https://barttorvik.com/{year}_team_stats.csv',
+        'https://barttorvik.com/team_results.csv',   # current-season alias (no year)
+    ]
+    session = _make_session()
+    for url in urls_to_try:
+        for attempt in range(1, 3):
+            try:
+                r = session.get(url, timeout=30)
+                if r.status_code == 200 and r.text.strip().startswith('rank'):
+                    rows = list(csv.DictReader(io.StringIO(r.text)))
+                    print(f'[NCAAM Stats] Downloaded {len(rows)} teams from {url}')
+                    return rows
+                print(f'[NCAAM Stats] Unexpected response from {url} (attempt {attempt}): {r.text[:80]}')
+            except Exception as exc:
+                print(f'[NCAAM Stats] {url} attempt {attempt} failed: {exc}')
+            if attempt < 2:
+                time.sleep(5)
     return []
 
 
@@ -100,8 +134,6 @@ def main():
 
     rows = fetch_csv(year)
     if not rows:
-        # Early in the season Barttorvik may not have published the new year's file yet.
-        # Fall back to the previous year's data so picks can still run.
         fallback = year - 1
         print(f'[NCAAM Stats] {year} not available — trying fallback year {fallback}')
         rows = fetch_csv(fallback)
