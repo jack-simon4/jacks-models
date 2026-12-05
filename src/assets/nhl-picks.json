@@ -64,22 +64,6 @@
     "rank": 4
   },
   {
-    "gameId": 2026020467,
-    "homeTeam": "Pittsburgh Penguins",
-    "awayTeam": "New Jersey Devils",
-    "homeGoalie": "Arturs Silovs",
-    "awayGoalie": "Connor Hellebuyck",
-    "predictedHomeScore": 2.69,
-    "predictedAwayScore": 4.01,
-    "pick": "New Jersey Devils",
-    "winProb": 0.716,
-    "confidence": "Elite",
-    "gameTime": "2026-12-05T20:00:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 5
-  },
-  {
     "gameId": 2026020517,
     "homeTeam": "Minnesota Wild",
     "awayTeam": "Winnipeg Jets",
@@ -93,7 +77,7 @@
     "gameTime": "2026-12-12T20:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 6
+    "rank": 5
   },
   {
     "gameId": 2026020485,
@@ -109,7 +93,7 @@
     "gameTime": "2026-12-08T02:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 7
+    "rank": 6
   },
   {
     "gameId": 2026020505,
@@ -125,7 +109,7 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 8
+    "rank": 7
   },
   {
     "gameId": 2026020490,
@@ -141,7 +125,7 @@
     "gameTime": "2026-12-09T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 9
+    "rank": 8
   },
   {
     "gameId": 2026020472,
@@ -157,7 +141,7 @@
     "gameTime": "2026-12-06T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 10
+    "rank": 9
   },
   {
     "gameId": 2026020527,
@@ -173,7 +157,7 @@
     "gameTime": "2026-12-13T18:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 11
+    "rank": 10
   },
   {
     "gameId": 2026020508,
@@ -189,7 +173,7 @@
     "gameTime": "2026-12-11T02:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 12
+    "rank": 11
   },
   {
     "gameId": 2026020479,
@@ -205,7 +189,7 @@
     "gameTime": "2026-12-07T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 13
+    "rank": 12
   },
   {
     "gameId": 2026020516,
@@ -221,7 +205,7 @@
     "gameTime": "2026-12-12T20:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 14
+    "rank": 13
   },
   {
     "gameId": 2026020482,
@@ -237,7 +221,7 @@
     "gameTime": "2026-12-07T18:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 15
+    "rank": 14
   },
   {
     "gameId": 2026020525,
@@ -253,7 +237,7 @@
     "gameTime": "2026-12-13T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 16
+    "rank": 15
   },
   {
     "gameId": 2026020483,
@@ -269,7 +253,7 @@
     "gameTime": "2026-12-08T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 17
+    "rank": 16
   },
   {
     "gameId": 2026020528,
@@ -285,7 +269,7 @@
     "gameTime": "2026-12-13T23:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 18
+    "rank": 17
   },
   {
     "gameId": 2026020503,
@@ -301,7 +285,7 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 19
+    "rank": 18
   },
   {
     "gameId": 2026020480,
@@ -317,7 +301,7 @@
     "gameTime": "2026-12-07T01:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 20
+    "rank": 19
   },
   {
     "gameId": 2026020496,
@@ -333,7 +317,7 @@
     "gameTime": "2026-12-10T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 21
+    "rank": 20
   },
   {
     "gameId": 2026020524,
@@ -349,7 +333,7 @@
     "gameTime": "2026-12-13T02:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 22
+    "rank": 21
   },
   {
     "gameId": 2026020491,
@@ -365,7 +349,7 @@
     "gameTime": "2026-12-09T01:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 23
+    "rank": 22
   },
   {
     "gameId": 2026020499,
@@ -381,7 +365,7 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 24
+    "rank": 23
   },
   {
     "gameId": 2026020486,
@@ -397,7 +381,7 @@
     "gameTime": "2026-12-09T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 25
+    "rank": 24
   },
   {
     "gameId": 2026020498,
@@ -413,7 +397,7 @@
     "gameTime": "2026-12-10T02:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 26
+    "rank": 25
   },
   {
     "gameId": 2026020513,
@@ -429,7 +413,7 @@
     "gameTime": "2026-12-12T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 27
+    "rank": 26
   },
   {
     "gameId": 2026020519,
@@ -445,7 +429,7 @@
     "gameTime": "2026-12-13T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 28
+    "rank": 27
   },
   {
     "gameId": 2026020468,
@@ -461,7 +445,7 @@
     "gameTime": "2026-12-05T20:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 29
+    "rank": 28
   },
   {
     "gameId": 2026020478,
@@ -477,7 +461,7 @@
     "gameTime": "2026-12-07T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 30
+    "rank": 29
   },
   {
     "gameId": 2026020509,
@@ -493,7 +477,7 @@
     "gameTime": "2026-12-11T02:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 31
+    "rank": 30
   },
   {
     "gameId": 2026020484,
@@ -509,7 +493,7 @@
     "gameTime": "2026-12-08T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 32
+    "rank": 31
   },
   {
     "gameId": 2026020522,
@@ -525,7 +509,7 @@
     "gameTime": "2026-12-13T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 33
+    "rank": 32
   },
   {
     "gameId": 2026020514,
@@ -541,7 +525,7 @@
     "gameTime": "2026-12-12T18:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 34
+    "rank": 33
   },
   {
     "gameId": 2026020470,
@@ -557,7 +541,7 @@
     "gameTime": "2026-12-06T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 35
+    "rank": 34
   },
   {
     "gameId": 2026020511,
@@ -573,7 +557,7 @@
     "gameTime": "2026-12-12T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 36
+    "rank": 35
   },
   {
     "gameId": 2026020495,
@@ -589,7 +573,7 @@
     "gameTime": "2026-12-09T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 37
+    "rank": 36
   },
   {
     "gameId": 2026020497,
@@ -605,7 +589,7 @@
     "gameTime": "2026-12-10T00:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 38
+    "rank": 37
   },
   {
     "gameId": 2026020515,
@@ -621,7 +605,7 @@
     "gameTime": "2026-12-12T18:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 39
+    "rank": 38
   },
   {
     "gameId": 2026020492,
@@ -637,7 +621,7 @@
     "gameTime": "2026-12-09T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 40
+    "rank": 39
   },
   {
     "gameId": 2026020518,
@@ -653,7 +637,7 @@
     "gameTime": "2026-12-13T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 41
+    "rank": 40
   },
   {
     "gameId": 2026020477,
@@ -669,7 +653,7 @@
     "gameTime": "2026-12-06T22:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 42
+    "rank": 41
   },
   {
     "gameId": 2026020476,
@@ -685,7 +669,7 @@
     "gameTime": "2026-12-06T20:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 43
+    "rank": 42
   },
   {
     "gameId": 2026020500,
@@ -701,6 +685,6 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 44
+    "rank": 43
   }
 ]
