@@ -4,7 +4,6 @@ Arizona Cardinals,Michael Wilson,WR,9.78,6.205,0.44,5.67
 Arizona Cardinals,Kendrick Bourne,WR,4.75,6.921,0.214,3.25
 Atlanta Falcons,Drake London,WR,8.18,10.1,0.368,5.09
 Atlanta Falcons,Kyle Pitts,TE,4.27,6.149,0.192,2.91
-Atlanta Falcons,Jahan Dotson,WR,3.9,10.667,0.175,1.9
 Baltimore Ravens,Zay Flowers,WR,8.09,10.056,0.364,5.64
 Baltimore Ravens,Mark Andrews,TE,4.75,6.193,0.214,3.58
 Baltimore Ravens,Rashod Bateman,WR,3.58,9.372,0.161,2.08
@@ -18,7 +17,6 @@ Carolina Panthers,Darren Waller,TE,4.09,8.422,0.184,2.64
 Carolina Panthers,Tommy Tremble,TE,3.45,6.579,0.155,2.45
 Chicago Bears,Luther Burden,WR,6.91,9.184,0.311,4.91
 Chicago Bears,Rome Odunze,WR,5.82,10.312,0.262,3.82
-Chicago Bears,Colston Loveland,TE,5.55,6.508,0.25,3.73
 Chicago Bears,Kalif Raymond,WR,4.55,6.48,0.205,3.27
 Cincinnati Bengals,JaMarr Chase,WR,9.18,9.149,0.413,6.36
 Cincinnati Bengals,Tee Higgins,WR,7.6,11.408,0.342,5.5
@@ -46,12 +44,9 @@ Green Bay Packers,Tucker Kraft,TE,5.55,6.459,0.25,3.64
 Houston Texans,Nico Collins,WR,7.56,9.382,0.34,5.11
 Houston Texans,Xavier Hutchinson,WR,5.45,6.15,0.245,2.82
 Houston Texans,Dalton Schultz,TE,5.0,7.491,0.225,3.64
-Houston Texans,Kayshon Boutte,WR,3.1,11.581,0.139,2.1
 Indianapolis Colts,Tyler Warren,TE,7.0,5.157,0.315,4.7
 Indianapolis Colts,Laquon Treadwell,WR,3.0,6.972,0.135,1.67
-Jacksonville Jaguars,Parker Washington,WR,8.1,9.235,0.364,4.4
 Jacksonville Jaguars,Jakobi Meyers,WR,5.55,9.066,0.25,3.55
-Jacksonville Jaguars,Brenton Strange,TE,4.36,9.146,0.196,3.64
 Jacksonville Jaguars,Brian Thomas,WR,2.82,5.516,0.127,1.36
 Kansas City Chiefs,Travis Kelce,TE,5.92,9.451,0.266,4.0
 Kansas City Chiefs,Xavier Worthy,WR,5.08,6.082,0.229,3.17
@@ -94,7 +89,6 @@ New York Jets,Kenyon Sadiq,TE,3.17,7.289,0.142,2.25
 New York Jets,Mason Taylor,TE,3.4,7.118,0.153,2.7
 Philadelphia Eagles,DeVonta Smith,WR,11.17,8.224,0.502,7.0
 Philadelphia Eagles,Makai Lemon,WR,5.73,5.81,0.258,3.91
-Philadelphia Eagles,Dallas Goedert,TE,5.0,7.889,0.225,3.67
 Philadelphia Eagles,Darius Cooper,WR,3.55,7.0,0.16,1.64
 Pittsburgh Steelers,DK Metcalf,WR,7.09,6.026,0.319,3.55
 Pittsburgh Steelers,Germie Bernard,WR,5.18,6.702,0.233,3.55
@@ -116,6 +110,5 @@ Tennessee Titans,WanDale Robinson,WR,6.0,5.037,0.27,4.22
 Tennessee Titans,Elic Ayomanor,WR,3.91,8.023,0.176,2.09
 Tennessee Titans,Gunnar Helm,TE,3.36,6.0,0.151,2.36
 Washington Commanders,Stefon Diggs,WR,7.2,6.903,0.324,4.7
-Washington Commanders,Antonio Williams,WR,5.09,8.571,0.229,3.73
 Washington Commanders,Chigoziem Okonkwo,TE,5.67,7.0,0.255,3.89
 Washington Commanders,Treylon Burks,WR,3.33,10.267,0.15,1.89
