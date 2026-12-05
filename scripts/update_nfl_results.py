@@ -82,19 +82,32 @@ def fetch_results_pbp(season: int) -> dict:
 
 
 def fetch_espn_full_games() -> list:
-    """Return completed NFL games with full metadata from ESPN for the last ~2 weeks."""
+    """Return completed NFL games with full metadata from ESPN for the last 3 weeks.
+    Queries by week number (not calendar date) because NFL plays Thu/Sun/Mon only.
+    """
     import requests
-    games = []
-    today = date.today()
-    dates_to_try = [
-        today.strftime('%Y%m%d'),
-        (today - timedelta(days=7)).strftime('%Y%m%d'),
-        (today - timedelta(days=14)).strftime('%Y%m%d'),
-    ]
+    games      = []
     seen_events = set()
-    for d in dates_to_try:
+    base_url   = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'
+
+    # Discover current week/year from ESPN's default scoreboard response
+    current_week = 14
+    season_year  = date.today().year if date.today().month > 7 else date.today().year - 1
+    try:
+        resp = requests.get(base_url, timeout=15, headers={'User-Agent': 'Mozilla/5.0'})
+        if resp.status_code == 200:
+            meta = resp.json()
+            current_week = meta.get('week', {}).get('number', current_week)
+            season_year  = meta.get('season', {}).get('year', season_year)
+    except Exception as exc:
+        print(f'[NFL Results] ESPN meta fetch failed: {exc}')
+
+    weeks_to_check = range(max(1, current_week - 2), current_week + 1)
+    print(f'[NFL Results] Checking weeks {list(weeks_to_check)} of {season_year}...')
+
+    for week_num in weeks_to_check:
+        url = f'{base_url}?week={week_num}&seasontype=2&year={season_year}'
         try:
-            url = f'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates={d}'
             resp = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0'})
             resp.raise_for_status()
             for event in resp.json().get('events', []):
@@ -139,7 +152,7 @@ def fetch_espn_full_games() -> list:
                     'vegasSpread': vegas_spread,
                 })
         except Exception as exc:
-            print(f'[NFL Results] ESPN fetch for {d} failed: {exc}')
+            print(f'[NFL Results] ESPN fetch for week {week_num} failed: {exc}')
 
     print(f'[NFL Results] ESPN: {len(games)} completed games found.')
     return games

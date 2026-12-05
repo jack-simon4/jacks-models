@@ -130,16 +130,25 @@ def update_ncaaf_results():
         print(f'[NCAAF Results] Firestore init error: {exc}')
         return
 
-    # Batch-read all candidate docs at once
+    # Batch-read all candidate docs at once (retry on 429 — quota may be saturated
+    # by earlier results scripts running in the same job)
     pairs    = [(f'ncaaf_{g["gameId"]}', g) for g in games]
     doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
     existing = {}
-    try:
-        for snap in db.get_all(doc_refs):
-            existing[snap.id] = snap
-    except Exception as exc:
-        print(f'[NCAAF Results] Batch read error: {exc}')
+    for attempt in range(1, 4):
+        try:
+            for snap in db.get_all(doc_refs):
+                existing[snap.id] = snap
+            break
+        except Exception as exc:
+            if '429' in str(exc) and attempt < 3:
+                wait = 30 * attempt
+                print(f'[NCAAF Results] 429 on batch read — retrying in {wait}s...')
+                time.sleep(wait)
+            else:
+                print(f'[NCAAF Results] Batch read error: {exc}')
+                break
 
     batch     = db.batch()
     batch_ops = 0

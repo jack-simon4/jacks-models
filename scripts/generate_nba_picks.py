@@ -252,7 +252,12 @@ def save_to_firestore(picks_data: list):
             if existing.exists:
                 existing_data = existing.to_dict()
                 if actual_home is not None and existing_data.get('actualHomeScore') is None:
-                    doc_ref.update({'actualHomeScore': actual_home, 'actualAwayScore': actual_away})
+                    score_update = {'actualHomeScore': actual_home, 'actualAwayScore': actual_away}
+                    if existing_data.get('vegasSpread') is None and p.get('vegasSpread') is not None:
+                        score_update['vegasSpread'] = p['vegasSpread']
+                        if p.get('spreadEdge') is not None:
+                            score_update['spreadEdge'] = p['spreadEdge']
+                    doc_ref.update(score_update)
                     updated += 1
                 elif existing_data.get('actualHomeScore') is None and not prediction_locked:
                     doc_ref.update({
