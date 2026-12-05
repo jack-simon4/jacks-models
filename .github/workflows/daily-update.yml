@@ -58,6 +58,12 @@ jobs:
         continue-on-error: true
         run: python scripts/fetch_nba_stats.py
 
+      - name: Update NBA actual results (Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/update_nba_results.py
+
       # ── NHL ─────────────────────────────────────────────────────────────────
       - name: Fetch NHL team + goalie stats
         continue-on-error: true
@@ -73,6 +79,12 @@ jobs:
       - name: Fetch NCAAM stats (Barttorvik)
         continue-on-error: true
         run: python scripts/fetch_ncaam_stats.py
+
+      - name: Update NCAAM actual results (Firestore)
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/update_ncaam_results.py
 
       # ── NCAAF ───────────────────────────────────────────────────────────────
       - name: Fetch NCAAF stats (CFBD)
