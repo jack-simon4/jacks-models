@@ -544,22 +544,6 @@
     "rank": 34
   },
   {
-    "gameId": 2026020465,
-    "homeTeam": "Montr\u00e9al Canadiens",
-    "awayTeam": "Florida Panthers",
-    "homeGoalie": "Jacob Fowler",
-    "awayGoalie": "Jacob Markstrom",
-    "predictedHomeScore": 2.58,
-    "predictedAwayScore": 2.97,
-    "pick": "Florida Panthers",
-    "winProb": 0.568,
-    "confidence": "Lean",
-    "gameTime": "2026-12-05T18:00:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 35
-  },
-  {
     "gameId": 2026020470,
     "homeTeam": "New York Rangers",
     "awayTeam": "Colorado Avalanche",
@@ -573,7 +557,7 @@
     "gameTime": "2026-12-06T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 36
+    "rank": 35
   },
   {
     "gameId": 2026020511,
@@ -589,7 +573,7 @@
     "gameTime": "2026-12-12T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 37
+    "rank": 36
   },
   {
     "gameId": 2026020495,
@@ -605,7 +589,7 @@
     "gameTime": "2026-12-09T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 38
+    "rank": 37
   },
   {
     "gameId": 2026020497,
@@ -621,7 +605,7 @@
     "gameTime": "2026-12-10T00:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 39
+    "rank": 38
   },
   {
     "gameId": 2026020515,
@@ -637,7 +621,7 @@
     "gameTime": "2026-12-12T18:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 40
+    "rank": 39
   },
   {
     "gameId": 2026020492,
@@ -653,7 +637,7 @@
     "gameTime": "2026-12-09T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 41
+    "rank": 40
   },
   {
     "gameId": 2026020518,
@@ -669,7 +653,7 @@
     "gameTime": "2026-12-13T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 42
+    "rank": 41
   },
   {
     "gameId": 2026020477,
@@ -685,7 +669,7 @@
     "gameTime": "2026-12-06T22:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 43
+    "rank": 42
   },
   {
     "gameId": 2026020476,
@@ -701,7 +685,7 @@
     "gameTime": "2026-12-06T20:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 44
+    "rank": 43
   },
   {
     "gameId": 2026020500,
@@ -717,6 +701,6 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 45
+    "rank": 44
   }
 ]
