@@ -2,49 +2,54 @@
 Fetch actual NBA game scores from ESPN and update Firestore predictions.
 Runs daily in job 1 (update-stats) so results appear independently of picks generation.
 
-Checks the last 3 days' completed games, then:
-  - Updates existing docs that have no actual score yet.
-  - Creates minimal docs for completed games never predicted (quota-gap coverage).
+Uses batch reads (get_all) + WriteBatch so the entire update is 2 API calls
+regardless of how many games there are, avoiding 429 quota errors.
 """
 
 import json
 import os
+import time
 import requests
-from datetime import date, timedelta, timezone, datetime
+from datetime import date, timedelta
 
 SA_JSON = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 
 ABBREV_TO_NAME = {
-    'ATL': 'Atlanta Hawks',       'BOS': 'Boston Celtics',
-    'BKN': 'Brooklyn Nets',       'CHA': 'Charlotte Hornets',
-    'CHI': 'Chicago Bulls',       'CLE': 'Cleveland Cavaliers',
-    'DAL': 'Dallas Mavericks',    'DEN': 'Denver Nuggets',
-    'DET': 'Detroit Pistons',     'GS':  'Golden State Warriors',
-    'GSW': 'Golden State Warriors','HOU': 'Houston Rockets',
-    'IND': 'Indiana Pacers',      'LAC': 'Los Angeles Clippers',
-    'LAL': 'Los Angeles Lakers',  'MEM': 'Memphis Grizzlies',
-    'MIA': 'Miami Heat',          'MIL': 'Milwaukee Bucks',
-    'MIN': 'Minnesota Timberwolves','NO': 'New Orleans Pelicans',
-    'NOP': 'New Orleans Pelicans','NY':  'New York Knicks',
-    'NYK': 'New York Knicks',     'OKC': 'Oklahoma City Thunder',
-    'ORL': 'Orlando Magic',       'PHI': 'Philadelphia 76ers',
-    'PHX': 'Phoenix Suns',        'POR': 'Portland Trail Blazers',
-    'SAC': 'Sacramento Kings',    'SA':  'San Antonio Spurs',
-    'SAS': 'San Antonio Spurs',   'TOR': 'Toronto Raptors',
-    'UTA': 'Utah Jazz',           'UTAH':'Utah Jazz',
-    'WAS': 'Washington Wizards',  'WSH': 'Washington Wizards',
+    'ATL': 'Atlanta Hawks',          'BOS': 'Boston Celtics',
+    'BKN': 'Brooklyn Nets',          'CHA': 'Charlotte Hornets',
+    'CHI': 'Chicago Bulls',          'CLE': 'Cleveland Cavaliers',
+    'DAL': 'Dallas Mavericks',       'DEN': 'Denver Nuggets',
+    'DET': 'Detroit Pistons',        'GS':  'Golden State Warriors',
+    'GSW': 'Golden State Warriors',  'HOU': 'Houston Rockets',
+    'IND': 'Indiana Pacers',         'LAC': 'Los Angeles Clippers',
+    'LAL': 'Los Angeles Lakers',     'MEM': 'Memphis Grizzlies',
+    'MIA': 'Miami Heat',             'MIL': 'Milwaukee Bucks',
+    'MIN': 'Minnesota Timberwolves', 'NO':  'New Orleans Pelicans',
+    'NOP': 'New Orleans Pelicans',   'NY':  'New York Knicks',
+    'NYK': 'New York Knicks',        'OKC': 'Oklahoma City Thunder',
+    'ORL': 'Orlando Magic',          'PHI': 'Philadelphia 76ers',
+    'PHX': 'Phoenix Suns',           'POR': 'Portland Trail Blazers',
+    'SAC': 'Sacramento Kings',       'SA':  'San Antonio Spurs',
+    'SAS': 'San Antonio Spurs',      'TOR': 'Toronto Raptors',
+    'UTA': 'Utah Jazz',              'UTAH':'Utah Jazz',
+    'WAS': 'Washington Wizards',     'WSH': 'Washington Wizards',
 }
 
 
+def _doc_id(home: str, away: str, game_date: str) -> str:
+    h = home.replace(' ', '_').replace("'", '')
+    a = away.replace(' ', '_').replace("'", '')
+    return f'nba_{h}_{a}_{game_date}'
+
+
 def fetch_completed_games() -> list:
-    """Return completed NBA games from ESPN for the last 3 days."""
     games = []
     today = date.today()
-    seen = set()
-    for offset in range(1, 4):   # yesterday, 2 days ago, 3 days ago
+    seen  = set()
+    for offset in range(1, 4):
         d = (today - timedelta(days=offset)).strftime('%Y%m%d')
         try:
-            url = f'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={d}'
+            url  = f'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={d}'
             resp = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0'})
             resp.raise_for_status()
             for event in resp.json().get('events', []):
@@ -60,8 +65,8 @@ def fetch_completed_games() -> list:
                 away_c = next((c for c in competitors if c.get('homeAway') == 'away'), None)
                 if not home_c or not away_c:
                     continue
-                h_abbr = (home_c.get('team') or {}).get('abbreviation', '')
-                a_abbr = (away_c.get('team') or {}).get('abbreviation', '')
+                h_abbr    = (home_c.get('team') or {}).get('abbreviation', '')
+                a_abbr    = (away_c.get('team') or {}).get('abbreviation', '')
                 home_name = ABBREV_TO_NAME.get(h_abbr)
                 away_name = ABBREV_TO_NAME.get(a_abbr)
                 if not home_name or not away_name:
@@ -87,7 +92,7 @@ def fetch_completed_games() -> list:
                     'awayTeam':    away_name,
                     'homeScore':   h_score,
                     'awayScore':   a_score,
-                    'gameDate':    game_time[:10],   # UTC date
+                    'gameDate':    game_time[:10],
                     'gameTime':    game_time,
                     'vegasSpread': vegas_spread,
                 })
@@ -96,6 +101,20 @@ def fetch_completed_games() -> list:
 
     print(f'[NBA Results] {len(games)} completed games found in last 3 days.')
     return games
+
+
+def _commit_with_retry(batch, label='batch'):
+    for attempt in range(1, 4):
+        try:
+            batch.commit()
+            return
+        except Exception as exc:
+            if '429' in str(exc) and attempt < 3:
+                wait = 10 * attempt
+                print(f'[{label}] 429 on commit — retrying in {wait}s...')
+                time.sleep(wait)
+            else:
+                raise
 
 
 def update_nba_results():
@@ -123,40 +142,58 @@ def update_nba_results():
         print(f'[NBA Results] Firestore init error: {exc}')
         return
 
-    updated = created = 0
-    for g in games:
-        home    = g['homeTeam']
-        away    = g['awayTeam']
-        h_norm  = home.replace(' ', '_').replace("'", '')
-        a_norm  = away.replace(' ', '_').replace("'", '')
-        doc_id  = f'nba_{h_norm}_{a_norm}_{g["gameDate"]}'
+    # Build (doc_id, game) pairs and batch-read all docs at once
+    pairs    = [(_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in games]
+    doc_refs = [db.collection('games').document(did) for did, _ in pairs]
+
+    existing = {}
+    try:
+        for snap in db.get_all(doc_refs):
+            existing[snap.id] = snap
+    except Exception as exc:
+        print(f'[NBA Results] Batch read error: {exc}')
+
+    # Queue all writes in a single WriteBatch
+    batch      = db.batch()
+    batch_ops  = 0
+    updated    = created = 0
+
+    for doc_id, g in pairs:
         doc_ref = db.collection('games').document(doc_id)
-        try:
-            existing = doc_ref.get()
-            if existing.exists:
-                if existing.to_dict().get('actualHomeScore') is None:
-                    doc_ref.update({
-                        'actualHomeScore': g['homeScore'],
-                        'actualAwayScore': g['awayScore'],
-                    })
-                    print(f'  [Updated] {away} @ {home}: {g["awayScore"]}-{g["homeScore"]}')
-                    updated += 1
-            else:
-                doc_ref.set({
-                    'sport':           'NBA',
-                    'homeTeam':        home,
-                    'awayTeam':        away,
+        snap    = existing.get(doc_id)
+
+        if snap and snap.exists:
+            if snap.to_dict().get('actualHomeScore') is None:
+                batch.update(doc_ref, {
                     'actualHomeScore': g['homeScore'],
                     'actualAwayScore': g['awayScore'],
-                    'gameDate':        g['gameDate'],
-                    'gameTime':        g['gameTime'],
-                    'vegasSpread':     g.get('vegasSpread'),
-                    'timestamp':       fb_firestore.SERVER_TIMESTAMP,
                 })
-                print(f'  [Created] {away} @ {home}: {g["awayScore"]}-{g["homeScore"]}')
-                created += 1
-        except Exception as exc:
-            print(f'  [Error] {away} @ {home}: {exc}')
+                batch_ops += 1
+                updated   += 1
+                print(f'  [Updated] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
+        else:
+            batch.set(doc_ref, {
+                'sport':           'NBA',
+                'homeTeam':        g['homeTeam'],
+                'awayTeam':        g['awayTeam'],
+                'actualHomeScore': g['homeScore'],
+                'actualAwayScore': g['awayScore'],
+                'gameDate':        g['gameDate'],
+                'gameTime':        g['gameTime'],
+                'vegasSpread':     g.get('vegasSpread'),
+                'timestamp':       fb_firestore.SERVER_TIMESTAMP,
+            })
+            batch_ops += 1
+            created   += 1
+            print(f'  [Created] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
+
+        if batch_ops >= 500:
+            _commit_with_retry(batch, 'NBA Results')
+            batch     = db.batch()
+            batch_ops = 0
+
+    if batch_ops > 0:
+        _commit_with_retry(batch, 'NBA Results')
 
     try:
         firebase_admin.delete_app(app)

@@ -6,6 +6,7 @@ on the Results page.
 
 import json
 import os
+import time
 import requests
 from datetime import datetime, timedelta, timezone
 
@@ -69,18 +70,38 @@ def update_nhl_results():
         )
         print(f'[NHL Results] {len(pending)} pending NHL games in Firestore.')
 
-        updated = 0
+        batch     = db.batch()
+        batch_ops = 0
+        updated   = 0
         for doc in pending:
             data = doc.to_dict()
             gid  = data.get('gameId')
             if gid in score_lookup:
                 h_score, a_score = score_lookup[gid]
-                doc.reference.update({
+                batch.update(doc.reference, {
                     'actualHomeScore': h_score,
                     'actualAwayScore': a_score,
                 })
+                batch_ops += 1
+                updated   += 1
                 print(f'  [Updated] {data.get("awayTeam")} @ {data.get("homeTeam")}: {a_score}-{h_score}')
-                updated += 1
+                if batch_ops >= 500:
+                    batch.commit()
+                    batch     = db.batch()
+                    batch_ops = 0
+
+        if batch_ops > 0:
+            for attempt in range(1, 4):
+                try:
+                    batch.commit()
+                    break
+                except Exception as exc:
+                    if '429' in str(exc) and attempt < 3:
+                        wait = 10 * attempt
+                        print(f'[NHL Results] 429 on commit — retrying in {wait}s...')
+                        time.sleep(wait)
+                    else:
+                        raise
 
         firebase_admin.delete_app(app)
         print(f'[NHL Results] Done. Updated {updated} game(s).')

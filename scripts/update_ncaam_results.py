@@ -2,14 +2,18 @@
 Fetch actual NCAA Men's Basketball game scores from ESPN and update Firestore.
 Runs daily in job 1 (update-stats) so results appear independently of picks generation.
 
-Uses the same ESPN_TO_CSV team-name mapping and doc_id format as generate_ncaam_picks.py
-so it updates the exact same Firestore documents.
+Uses batch reads (get_all) + WriteBatch so the entire update is 2 API calls
+regardless of how many games there are, avoiding 429 quota errors.
+
+doc_id format matches generate_ncaam_picks.py exactly:
+  ncaam_{h_norm}_{a_norm}_{UTC_date}
+  where norm = name.replace(' ', '_').replace("'", '').replace('.', '')
 """
 
 import json
 import os
-import requests
 import time
+import requests
 from datetime import date, timedelta
 
 SA_JSON = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
@@ -107,13 +111,18 @@ def resolve_name(espn_short: str) -> str:
     return ESPN_TO_CSV.get(espn_short, espn_short)
 
 
+def _doc_id(home: str, away: str, date_str: str) -> str:
+    h = home.replace(' ', '_').replace("'", '').replace('.', '')
+    a = away.replace(' ', '_').replace("'", '').replace('.', '')
+    return f'ncaam_{h}_{a}_{date_str}'
+
+
 def fetch_completed_games() -> list:
-    """Return completed NCAAM games from ESPN for the last 3 days."""
     games = []
     today = date.today()
     seen  = set()
     for offset in range(1, 4):
-        d = (today - timedelta(days=offset)).strftime('%Y%m%d')
+        d   = (today - timedelta(days=offset)).strftime('%Y%m%d')
         url = (f'https://site.api.espn.com/apis/site/v2/sports/basketball'
                f'/mens-college-basketball/scoreboard?dates={d}&groups=50&limit=300')
         try:
@@ -132,10 +141,8 @@ def fetch_completed_games() -> list:
                 away_c = next((c for c in competitors if c.get('homeAway') == 'away'), None)
                 if not home_c or not away_c:
                     continue
-                home_espn = (home_c.get('team') or {}).get('shortDisplayName', '')
-                away_espn = (away_c.get('team') or {}).get('shortDisplayName', '')
-                home_name = resolve_name(home_espn)
-                away_name = resolve_name(away_espn)
+                home_name = resolve_name((home_c.get('team') or {}).get('shortDisplayName', ''))
+                away_name = resolve_name((away_c.get('team') or {}).get('shortDisplayName', ''))
                 try:
                     h_score = int(home_c.get('score', 0))
                     a_score = int(away_c.get('score', 0))
@@ -150,7 +157,7 @@ def fetch_completed_games() -> list:
                     'homeScore': h_score,
                     'awayScore': a_score,
                     'gameTime':  game_time,
-                    'gameDate':  game_time[:10],   # UTC date — matches picks doc_id
+                    'gameDate':  game_time[:10],
                 })
             time.sleep(0.3)
         except Exception as exc:
@@ -160,10 +167,18 @@ def fetch_completed_games() -> list:
     return games
 
 
-def _doc_id(home: str, away: str, date_str: str) -> str:
-    h = home.replace(' ', '_').replace("'", '').replace('.', '')
-    a = away.replace(' ', '_').replace("'", '').replace('.', '')
-    return f'ncaam_{h}_{a}_{date_str}'
+def _commit_with_retry(batch, label='batch'):
+    for attempt in range(1, 4):
+        try:
+            batch.commit()
+            return
+        except Exception as exc:
+            if '429' in str(exc) and attempt < 3:
+                wait = 10 * attempt
+                print(f'[{label}] 429 on commit — retrying in {wait}s...')
+                time.sleep(wait)
+            else:
+                raise
 
 
 def update_ncaam_results():
@@ -191,37 +206,55 @@ def update_ncaam_results():
         print(f'[NCAAM Results] Firestore init error: {exc}')
         return
 
-    updated = created = 0
-    for g in games:
-        home    = g['homeTeam']
-        away    = g['awayTeam']
-        doc_id  = _doc_id(home, away, g['gameDate'])
+    # Build (doc_id, game) pairs and batch-read all docs at once
+    pairs    = [(_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in games]
+    doc_refs = [db.collection('games').document(did) for did, _ in pairs]
+
+    existing = {}
+    try:
+        for snap in db.get_all(doc_refs):
+            existing[snap.id] = snap
+    except Exception as exc:
+        print(f'[NCAAM Results] Batch read error: {exc}')
+
+    # Queue all writes in a single WriteBatch (max 500 ops per commit)
+    batch     = db.batch()
+    batch_ops = 0
+    updated   = created = 0
+
+    for doc_id, g in pairs:
         doc_ref = db.collection('games').document(doc_id)
-        try:
-            existing = doc_ref.get()
-            if existing.exists:
-                if existing.to_dict().get('actualHomeScore') is None:
-                    doc_ref.update({
-                        'actualHomeScore': g['homeScore'],
-                        'actualAwayScore': g['awayScore'],
-                    })
-                    print(f'  [Updated] {away} @ {home}: {g["awayScore"]}-{g["homeScore"]}')
-                    updated += 1
-            else:
-                doc_ref.set({
-                    'sport':           'NCAAM',
-                    'homeTeam':        home,
-                    'awayTeam':        away,
+        snap    = existing.get(doc_id)
+
+        if snap and snap.exists:
+            if snap.to_dict().get('actualHomeScore') is None:
+                batch.update(doc_ref, {
                     'actualHomeScore': g['homeScore'],
                     'actualAwayScore': g['awayScore'],
-                    'gameDate':        g['gameDate'],
-                    'gameTime':        g['gameTime'],
-                    'timestamp':       fb_firestore.SERVER_TIMESTAMP,
                 })
-                print(f'  [Created] {away} @ {home}: {g["awayScore"]}-{g["homeScore"]}')
-                created += 1
-        except Exception as exc:
-            print(f'  [Error] {away} @ {home}: {exc}')
+                batch_ops += 1
+                updated   += 1
+        else:
+            batch.set(doc_ref, {
+                'sport':           'NCAAM',
+                'homeTeam':        g['homeTeam'],
+                'awayTeam':        g['awayTeam'],
+                'actualHomeScore': g['homeScore'],
+                'actualAwayScore': g['awayScore'],
+                'gameDate':        g['gameDate'],
+                'gameTime':        g['gameTime'],
+                'timestamp':       fb_firestore.SERVER_TIMESTAMP,
+            })
+            batch_ops += 1
+            created   += 1
+
+        if batch_ops >= 500:
+            _commit_with_retry(batch, 'NCAAM Results')
+            batch     = db.batch()
+            batch_ops = 0
+
+    if batch_ops > 0:
+        _commit_with_retry(batch, 'NCAAM Results')
 
     try:
         firebase_admin.delete_app(app)
