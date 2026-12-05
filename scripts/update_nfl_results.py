@@ -1,10 +1,13 @@
 """
 Fetch actual NFL game scores and update Firestore predictions.
 Tries nfl_data_py PBP first; falls back to ESPN scoreboard API.
+
+Uses WriteBatch for all Firestore writes to avoid 429 quota errors.
 """
 
 import json
 import os
+import time
 from datetime import date, timedelta
 
 try:
@@ -148,6 +151,20 @@ def _doc_id(home: str, away: str, game_date: str) -> str:
     return f'nfl_{h}_{a}_{game_date}'
 
 
+def _commit_with_retry(batch, label='batch'):
+    for attempt in range(1, 4):
+        try:
+            batch.commit()
+            return
+        except Exception as exc:
+            if '429' in str(exc) and attempt < 3:
+                wait = 10 * attempt
+                print(f'[{label}] 429 on commit — retrying in {wait}s...')
+                time.sleep(wait)
+            else:
+                raise
+
+
 def update_nfl_results():
     if not SA_JSON:
         print('[NFL Results] FIREBASE_SERVICE_ACCOUNT not set; skipping.')
@@ -173,7 +190,6 @@ def update_nfl_results():
 
     updated = created = 0
 
-    # Try PBP first (complete season coverage)
     pbp_results = fetch_results_pbp(season)
     if pbp_results:
         from google.cloud.firestore_v1.base_query import FieldFilter
@@ -184,16 +200,27 @@ def update_nfl_results():
                 .stream()
         )
         print(f'[NFL Results] {len(pending)} pending NFL games in Firestore.')
+
+        batch     = db.batch()
+        batch_ops = 0
         for doc in pending:
             data = doc.to_dict()
             key  = (data.get('homeTeam', ''), data.get('awayTeam', ''))
             if key in pbp_results:
                 h, a = pbp_results[key]
-                doc.reference.update({'actualHomeScore': h, 'actualAwayScore': a})
+                batch.update(doc.reference, {'actualHomeScore': h, 'actualAwayScore': a})
                 print(f'  [Updated] {key[1]} @ {key[0]}: {a}-{h}')
-                updated += 1
+                batch_ops += 1
+                updated   += 1
+                if batch_ops >= 500:
+                    _commit_with_retry(batch, 'NFL Results')
+                    batch     = db.batch()
+                    batch_ops = 0
+
+        if batch_ops > 0:
+            _commit_with_retry(batch, 'NFL Results')
     else:
-        # ESPN fallback: update existing docs OR create missing ones
+        # ESPN fallback: batch read + batch write
         print('[NFL Results] PBP returned no data — trying ESPN fallback.')
         espn_games = fetch_espn_full_games()
         if not espn_games:
@@ -201,35 +228,53 @@ def update_nfl_results():
             firebase_admin.delete_app(app)
             return
 
-        for g in espn_games:
-            home      = g['homeTeam']
-            away      = g['awayTeam']
-            h_score   = g['homeScore']
-            a_score   = g['awayScore']
-            doc_id    = _doc_id(home, away, g['gameDate'])
-            doc_ref   = db.collection('games').document(doc_id)
-            existing  = doc_ref.get()
+        pairs    = [(_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in espn_games]
+        doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
-            if existing.exists:
-                if existing.to_dict().get('actualHomeScore') is None:
-                    doc_ref.update({'actualHomeScore': h_score, 'actualAwayScore': a_score})
-                    print(f'  [Updated] {away} @ {home}: {a_score}-{h_score}')
-                    updated += 1
+        existing = {}
+        try:
+            for snap in db.get_all(doc_refs):
+                existing[snap.id] = snap
+        except Exception as exc:
+            print(f'[NFL Results] Batch read error: {exc}')
+
+        batch     = db.batch()
+        batch_ops = 0
+        for doc_id, g in pairs:
+            doc_ref = db.collection('games').document(doc_id)
+            snap    = existing.get(doc_id)
+            if snap and snap.exists:
+                if snap.to_dict().get('actualHomeScore') is None:
+                    batch.update(doc_ref, {
+                        'actualHomeScore': g['homeScore'],
+                        'actualAwayScore': g['awayScore'],
+                    })
+                    print(f'  [Updated] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
+                    batch_ops += 1
+                    updated   += 1
             else:
-                # Create a minimal doc for games never predicted (quota gap, etc.)
-                doc_ref.set({
+                batch.set(doc_ref, {
                     'sport':           'NFL',
-                    'homeTeam':        home,
-                    'awayTeam':        away,
-                    'actualHomeScore': h_score,
-                    'actualAwayScore': a_score,
+                    'homeTeam':        g['homeTeam'],
+                    'awayTeam':        g['awayTeam'],
+                    'actualHomeScore': g['homeScore'],
+                    'actualAwayScore': g['awayScore'],
                     'gameDate':        g['gameDate'],
                     'gameTime':        g['gameTime'],
                     'vegasSpread':     g.get('vegasSpread'),
                     'timestamp':       fb_firestore.SERVER_TIMESTAMP,
                 })
-                print(f'  [Created] {away} @ {home}: {a_score}-{h_score}')
-                created += 1
+                print(f'  [Created] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
+                batch_ops += 1
+                created   += 1
+
+            if batch_ops >= 500:
+                _commit_with_retry(batch, 'NFL Results')
+                batch     = db.batch()
+                batch_ops = 0
+
+        if batch_ops > 0:
+            _commit_with_retry(batch, 'NFL Results')
 
     try:
         firebase_admin.delete_app(app)

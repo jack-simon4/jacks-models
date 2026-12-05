@@ -93,6 +93,13 @@ jobs:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
         run: python scripts/fetch_ncaaf_stats.py
 
+      - name: Update NCAAF actual results (Firestore)
+        continue-on-error: true
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/update_ncaaf_results.py
+
       # ── Soccer / EPL ────────────────────────────────────────────────────────
       - name: Fetch soccer / EPL stats
         continue-on-error: true
