@@ -192,18 +192,6 @@
     "gameTime": "2026-12-06T18:00Z"
   },
   {
-    "name": "Bhayshul Tuten",
-    "team": "Jacksonville Jaguars",
-    "opponent": "Chicago Bears",
-    "position": "RB",
-    "projYards": 71,
-    "projTDs": 0.58,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Jacksonville Jaguars @ Chicago Bears",
-    "gameTime": "2026-12-06T18:00Z"
-  },
-  {
     "name": "Christian McCaffrey",
     "team": "San Francisco 49ers",
     "opponent": "New York Giants",
@@ -238,6 +226,18 @@
     "statLabel": "Rush Yds",
     "matchup": "Cincinnati Bengals @ Cleveland Browns",
     "gameTime": "2026-12-06T18:00Z"
+  },
+  {
+    "name": "Jaylen Warren",
+    "team": "Pittsburgh Steelers",
+    "opponent": "Houston Texans",
+    "position": "RB",
+    "projYards": 59,
+    "projTDs": 0.38,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Houston Texans @ Pittsburgh Steelers",
+    "gameTime": "2026-12-07T01:20Z"
   },
   {
     "name": "Jaxon Smith-Njigba",
@@ -292,9 +292,9 @@
     "team": "New Orleans Saints",
     "opponent": "Green Bay Packers",
     "position": "WR",
-    "projYards": 82,
-    "projTDs": 0.42,
-    "projRec": 6.2,
+    "projYards": 80,
+    "projTDs": 0.41,
+    "projRec": 6.0,
     "statLabel": "Rec Yds",
     "matchup": "Green Bay Packers @ New Orleans Saints",
     "gameTime": "2026-12-06T18:00Z"
@@ -384,18 +384,6 @@
     "gameTime": "2026-12-06T18:00Z"
   },
   {
-    "name": "Trey McBride",
-    "team": "Arizona Cardinals",
-    "opponent": "Philadelphia Eagles",
-    "position": "TE",
-    "projYards": 55,
-    "projTDs": 0.4,
-    "projRec": 6.8,
-    "statLabel": "Rec Yds",
-    "matchup": "Philadelphia Eagles @ Arizona Cardinals",
-    "gameTime": "2026-12-06T21:05Z"
-  },
-  {
     "name": "Harold Fannin",
     "team": "Cleveland Browns",
     "opponent": "Cincinnati Bengals",
@@ -406,6 +394,18 @@
     "statLabel": "Rec Yds",
     "matchup": "Cincinnati Bengals @ Cleveland Browns",
     "gameTime": "2026-12-06T18:00Z"
+  },
+  {
+    "name": "Trey McBride",
+    "team": "Arizona Cardinals",
+    "opponent": "Philadelphia Eagles",
+    "position": "TE",
+    "projYards": 55,
+    "projTDs": 0.4,
+    "projRec": 6.8,
+    "statLabel": "Rec Yds",
+    "matchup": "Philadelphia Eagles @ Arizona Cardinals",
+    "gameTime": "2026-12-06T21:05Z"
   },
   {
     "name": "Sam LaPorta",
@@ -444,18 +444,6 @@
     "gameTime": "2026-12-06T21:25Z"
   },
   {
-    "name": "Dallas Goedert",
-    "team": "Philadelphia Eagles",
-    "opponent": "Arizona Cardinals",
-    "position": "TE",
-    "projYards": 42,
-    "projTDs": 0.24,
-    "projRec": 3.9,
-    "statLabel": "Rec Yds",
-    "matchup": "Philadelphia Eagles @ Arizona Cardinals",
-    "gameTime": "2026-12-06T21:05Z"
-  },
-  {
     "name": "Chigoziem Okonkwo",
     "team": "Washington Commanders",
     "opponent": "Tennessee Titans",
@@ -478,5 +466,17 @@
     "statLabel": "Rec Yds",
     "matchup": "Houston Texans @ Pittsburgh Steelers",
     "gameTime": "2026-12-07T01:20Z"
+  },
+  {
+    "name": "Tucker Kraft",
+    "team": "Green Bay Packers",
+    "opponent": "New Orleans Saints",
+    "position": "TE",
+    "projYards": 31,
+    "projTDs": 0.22,
+    "projRec": 3.1,
+    "statLabel": "Rec Yds",
+    "matchup": "Green Bay Packers @ New Orleans Saints",
+    "gameTime": "2026-12-06T18:00Z"
   }
 ]
