@@ -75,6 +75,17 @@ export class HomeComponent implements OnInit, OnDestroy {
     return spreadEdge > 0 ? homeTeam : awayTeam;
   }
 
+  /** Returns the spread as shown from the ATS pick team's perspective, e.g. "+14.5" or "-5.5". */
+  spreadForAtsPick(pick: UnifiedPick): string {
+    if (pick.vegasSpread == null) return '';
+    const team = pick.atsPick ?? pick.pick;
+    const isHome = team === pick.homeTeam;
+    // vegasSpread positive = home favored; negate for home team's displayed line
+    const teamSpread = isHome ? -pick.vegasSpread : pick.vegasSpread;
+    const sign = teamSpread >= 0 ? '+' : '';
+    return `${sign}${teamSpread.toFixed(1)}`;
+  }
+
   private normalizeMlb(p: any): UnifiedPick {
     return {
       rank: 0,

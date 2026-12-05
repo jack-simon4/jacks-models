@@ -42,15 +42,25 @@
         </span>
         <span class="matchup">{{ pick.matchup }}</span>
       </div>
-      <div class="pick-line">
-        <span class="pick-team">{{ pick.pick }}</span>
-        <span class="pick-prob">&nbsp;{{ (pick.winProb * 100).toFixed(0) }}%</span>
-        <span *ngIf="pick.odds" class="pick-odds">&nbsp;{{ pick.odds }}</span>
-      </div>
-      <div *ngIf="pick.spreadEdge != null" class="spread-edge">
-        Edge: +{{ pick.spreadEdge < 0 ? (-pick.spreadEdge).toFixed(1) : pick.spreadEdge.toFixed(1) }} pts
-        <span class="ats-toward" *ngIf="pick.atsPick">— {{ pick.atsPick }}</span>
-      </div>
+      <!-- Spread available (NFL, NBA, NCAAF, NCAAM, MLB): show ATS pick + line -->
+      <ng-container *ngIf="pick.vegasSpread != null">
+        <div class="pick-line">
+          <span class="pick-team">{{ pick.atsPick || pick.pick }}</span>
+          <span class="pick-spread">&nbsp;{{ spreadForAtsPick(pick) }}</span>
+        </div>
+        <div class="spread-edge">
+          Edge: +{{ pick.spreadEdge! < 0 ? (-pick.spreadEdge!).toFixed(1) : pick.spreadEdge!.toFixed(1) }} pts
+        </div>
+      </ng-container>
+
+      <!-- No spread (NHL, Soccer): show ML winner + win probability -->
+      <ng-container *ngIf="pick.vegasSpread == null">
+        <div class="pick-line">
+          <span class="pick-team">{{ pick.pick }}</span>
+          <span class="pick-prob">&nbsp;{{ (pick.winProb * 100).toFixed(0) }}%</span>
+          <span *ngIf="pick.odds" class="pick-odds">&nbsp;{{ pick.odds }}</span>
+        </div>
+      </ng-container>
       <div class="predicted-score">{{ pick.predictedScore }}</div>
     </div>
     <div class="confidence">{{ pick.confidence }}</div>
