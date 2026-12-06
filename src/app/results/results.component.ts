@@ -63,9 +63,7 @@ export class ResultsComponent implements OnInit, OnDestroy {
 
   get recordedGames(): Game[] {
     return this.games
-      .filter(g =>
-        g.actualHomeScore    != null && g.actualAwayScore    != null &&
-        g.predictedHomeScore != null && g.predictedAwayScore != null)
+      .filter(g => g.actualHomeScore != null && g.actualAwayScore != null)
       .sort((a, b) => {
         const ta = a.gameTime ? new Date(a.gameTime).getTime() : (a.timestamp as any)?.getTime() ?? 0;
         const tb = b.gameTime ? new Date(b.gameTime).getTime() : (b.timestamp as any)?.getTime() ?? 0;

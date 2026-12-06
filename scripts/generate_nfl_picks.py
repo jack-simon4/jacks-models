@@ -222,20 +222,26 @@ def save_to_firestore(picks: list):
             existing = doc_ref.get()
 
             if existing.exists:
-                # Refresh prediction if game hasn't been played yet so the
-                # Results page always shows the most up-to-date model output.
-                if existing.to_dict().get('actualHomeScore') is None:
-                    doc_ref.update({
-                        'predictedHomeScore': p['predictedHomeScore'],
-                        'predictedAwayScore': p['predictedAwayScore'],
-                        'pick':               p.get('pick', ''),
-                        'winProb':            p.get('winProb', 0),
-                        'spread':             p.get('spread', 0),
-                        'vegasSpread':        p.get('vegasSpread', p.get('spread', 0)),
-                        'spreadEdge':         p.get('spreadEdge'),
-                        'confidence':         p.get('confidence', ''),
-                    })
+                existing_data = existing.to_dict()
+                pred_update = {
+                    'predictedHomeScore': p['predictedHomeScore'],
+                    'predictedAwayScore': p['predictedAwayScore'],
+                    'pick':               p.get('pick', ''),
+                    'winProb':            p.get('winProb', 0),
+                    'spread':             p.get('spread', 0),
+                    'vegasSpread':        p.get('vegasSpread', p.get('spread', 0)),
+                    'spreadEdge':         p.get('spreadEdge'),
+                    'confidence':         p.get('confidence', ''),
+                }
+                if existing_data.get('actualHomeScore') is None:
+                    # Game not yet played — refresh prediction
+                    doc_ref.update(pred_update)
                     print(f'  [Updated] {away} @ {home}: {p["predictedAwayScore"]} – {p["predictedHomeScore"]}')
+                    updated += 1
+                elif existing_data.get('predictedHomeScore') is None:
+                    # Completed game missing prediction (results script ran first) — backfill
+                    doc_ref.update(pred_update)
+                    print(f'  [Backfill] {away} @ {home}')
                     updated += 1
                 else:
                     skipped += 1

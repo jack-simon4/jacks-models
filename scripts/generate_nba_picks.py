@@ -251,6 +251,15 @@ def save_to_firestore(picks_data: list):
 
             if existing.exists:
                 existing_data = existing.to_dict()
+                pred_fields = {
+                    'predictedHomeScore': p['predictedHomeScore'],
+                    'predictedAwayScore': p['predictedAwayScore'],
+                    'pick':               p.get('pick', ''),
+                    'winProb':            p.get('winProb', 0),
+                    'confidence':         p.get('confidence', ''),
+                    'vegasSpread':        p.get('vegasSpread'),
+                    'spreadEdge':         p.get('spreadEdge'),
+                }
                 if actual_home is not None and existing_data.get('actualHomeScore') is None:
                     score_update = {'actualHomeScore': actual_home, 'actualAwayScore': actual_away}
                     if existing_data.get('vegasSpread') is None and p.get('vegasSpread') is not None:
@@ -260,15 +269,11 @@ def save_to_firestore(picks_data: list):
                     doc_ref.update(score_update)
                     updated += 1
                 elif existing_data.get('actualHomeScore') is None and not prediction_locked:
-                    doc_ref.update({
-                        'predictedHomeScore': p['predictedHomeScore'],
-                        'predictedAwayScore': p['predictedAwayScore'],
-                        'pick':               p.get('pick', ''),
-                        'winProb':            p.get('winProb', 0),
-                        'confidence':         p.get('confidence', ''),
-                        'vegasSpread':        p.get('vegasSpread'),
-                        'spreadEdge':         p.get('spreadEdge'),
-                    })
+                    doc_ref.update(pred_fields)
+                    updated += 1
+                elif existing_data.get('predictedHomeScore') is None:
+                    # Completed game missing prediction (results script ran first) — backfill
+                    doc_ref.update(pred_fields)
                     updated += 1
                 else:
                     skipped += 1
