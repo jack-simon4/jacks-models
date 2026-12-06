@@ -138,7 +138,7 @@ def fetch_espn_full_games() -> list:
                 try:
                     odds = comp.get('odds', [])
                     if odds and odds[0].get('spread') is not None:
-                        vegas_spread = float(odds[0]['spread'])
+                        vegas_spread = round(-float(odds[0]['spread']), 1)  # negate: positive = home favored
                 except (ValueError, TypeError):
                     pass
                 game_time = event.get('date', '')
