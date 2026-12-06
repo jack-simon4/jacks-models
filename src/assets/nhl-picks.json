@@ -576,22 +576,6 @@
     "rank": 36
   },
   {
-    "gameId": 2026020477,
-    "homeTeam": "St. Louis Blues",
-    "awayTeam": "Nashville Predators",
-    "homeGoalie": "Joel Hofer",
-    "awayGoalie": "Matt Murray",
-    "predictedHomeScore": 3.26,
-    "predictedAwayScore": 2.92,
-    "pick": "St. Louis Blues",
-    "winProb": 0.559,
-    "confidence": "Lean",
-    "gameTime": "2026-12-06T22:00:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 37
-  },
-  {
     "gameId": 2026020493,
     "homeTeam": "Calgary Flames",
     "awayTeam": "Nashville Predators",
@@ -605,7 +589,7 @@
     "gameTime": "2026-12-09T01:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 38
+    "rank": 37
   },
   {
     "gameId": 2026020515,
@@ -621,7 +605,7 @@
     "gameTime": "2026-12-12T18:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 39
+    "rank": 38
   },
   {
     "gameId": 2026020518,
@@ -637,7 +621,7 @@
     "gameTime": "2026-12-13T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 40
+    "rank": 39
   },
   {
     "gameId": 2026020487,
@@ -653,6 +637,6 @@
     "gameTime": "2026-12-09T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 41
+    "rank": 40
   }
 ]
