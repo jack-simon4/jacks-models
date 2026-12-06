@@ -9,8 +9,8 @@
     "pick": "Minnesota Timberwolves",
     "winProb": 0.832,
     "confidence": "Elite",
-    "vegasSpread": 7.5,
-    "spreadEdge": 12.5,
+    "vegasSpread": 5.5,
+    "spreadEdge": 14.5,
     "gameTime": "2026-12-07T00:00Z",
     "rank": 1
   },
@@ -45,21 +45,6 @@
     "rank": 3
   },
   {
-    "homeTeam": "Atlanta Hawks",
-    "awayTeam": "Boston Celtics",
-    "predictedHomeScore": 117.0,
-    "predictedAwayScore": 124.0,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Boston Celtics",
-    "winProb": 0.636,
-    "confidence": "Lean",
-    "vegasSpread": -3.5,
-    "spreadEdge": -3.5,
-    "gameTime": "2026-12-09T00:00Z",
-    "rank": 4
-  },
-  {
     "homeTeam": "Toronto Raptors",
     "awayTeam": "Charlotte Hornets",
     "predictedHomeScore": 124.0,
@@ -72,7 +57,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-08T00:30Z",
-    "rank": 5
+    "rank": 4
   },
   {
     "homeTeam": "Chicago Bulls",
@@ -87,6 +72,6 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-08T01:00Z",
-    "rank": 6
+    "rank": 5
   }
 ]

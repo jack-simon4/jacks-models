@@ -160,22 +160,6 @@
     "rank": 10
   },
   {
-    "gameId": 2026020516,
-    "homeTeam": "Tampa Bay Lightning",
-    "awayTeam": "Pittsburgh Penguins",
-    "homeGoalie": "Andrei Vasilevskiy",
-    "awayGoalie": "Arturs Silovs",
-    "predictedHomeScore": 3.63,
-    "predictedAwayScore": 2.76,
-    "pick": "Tampa Bay Lightning",
-    "winProb": 0.648,
-    "confidence": "Strong",
-    "gameTime": "2026-12-12T20:30:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 11
-  },
-  {
     "gameId": 2026020532,
     "homeTeam": "Philadelphia Flyers",
     "awayTeam": "Florida Panthers",
@@ -189,7 +173,7 @@
     "gameTime": "2026-12-15T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 12
+    "rank": 11
   },
   {
     "gameId": 2026020534,
@@ -205,23 +189,7 @@
     "gameTime": "2026-12-15T02:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 13
-  },
-  {
-    "gameId": 2026020503,
-    "homeTeam": "Florida Panthers",
-    "awayTeam": "Pittsburgh Penguins",
-    "homeGoalie": "Jacob Markstrom",
-    "awayGoalie": "Arturs Silovs",
-    "predictedHomeScore": 3.62,
-    "predictedAwayScore": 2.84,
-    "pick": "Florida Panthers",
-    "winProb": 0.633,
-    "confidence": "Strong",
-    "gameTime": "2026-12-11T00:00:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 14
+    "rank": 12
   },
   {
     "gameId": 2026020483,
@@ -237,39 +205,7 @@
     "gameTime": "2026-12-08T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 15
-  },
-  {
-    "gameId": 2026020498,
-    "homeTeam": "Los Angeles Kings",
-    "awayTeam": "San Jose Sharks",
-    "homeGoalie": "Anton Forsberg",
-    "awayGoalie": "Yaroslav Askarov",
-    "predictedHomeScore": 3.47,
-    "predictedAwayScore": 2.77,
-    "pick": "Los Angeles Kings",
-    "winProb": 0.62,
-    "confidence": "Strong",
-    "gameTime": "2026-12-10T02:30:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 16
-  },
-  {
-    "gameId": 2026020513,
-    "homeTeam": "San Jose Sharks",
-    "awayTeam": "Los Angeles Kings",
-    "homeGoalie": "Yaroslav Askarov",
-    "awayGoalie": "Anton Forsberg",
-    "predictedHomeScore": 2.77,
-    "predictedAwayScore": 3.47,
-    "pick": "Los Angeles Kings",
-    "winProb": 0.62,
-    "confidence": "Strong",
-    "gameTime": "2026-12-12T03:00:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 17
+    "rank": 13
   },
   {
     "gameId": 2026020528,
@@ -285,7 +221,7 @@
     "gameTime": "2026-12-13T23:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 18
+    "rank": 14
   },
   {
     "gameId": 2026020480,
@@ -301,7 +237,39 @@
     "gameTime": "2026-12-07T01:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 19
+    "rank": 15
+  },
+  {
+    "gameId": 2026020498,
+    "homeTeam": "Los Angeles Kings",
+    "awayTeam": "San Jose Sharks",
+    "homeGoalie": "Anton Forsberg",
+    "awayGoalie": "Yaroslav Askarov",
+    "predictedHomeScore": 3.46,
+    "predictedAwayScore": 2.77,
+    "pick": "Los Angeles Kings",
+    "winProb": 0.618,
+    "confidence": "Strong",
+    "gameTime": "2026-12-10T02:30:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 16
+  },
+  {
+    "gameId": 2026020513,
+    "homeTeam": "San Jose Sharks",
+    "awayTeam": "Los Angeles Kings",
+    "homeGoalie": "Yaroslav Askarov",
+    "awayGoalie": "Anton Forsberg",
+    "predictedHomeScore": 2.77,
+    "predictedAwayScore": 3.46,
+    "pick": "Los Angeles Kings",
+    "winProb": 0.618,
+    "confidence": "Strong",
+    "gameTime": "2026-12-12T03:00:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 17
   },
   {
     "gameId": 2026020491,
@@ -317,7 +285,7 @@
     "gameTime": "2026-12-09T01:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 20
+    "rank": 18
   },
   {
     "gameId": 2026020496,
@@ -333,7 +301,7 @@
     "gameTime": "2026-12-10T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 21
+    "rank": 19
   },
   {
     "gameId": 2026020509,
@@ -349,7 +317,7 @@
     "gameTime": "2026-12-11T02:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 22
+    "rank": 20
   },
   {
     "gameId": 2026020499,
@@ -365,7 +333,7 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 23
+    "rank": 21
   },
   {
     "gameId": 2026020519,
@@ -381,7 +349,7 @@
     "gameTime": "2026-12-13T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 24
+    "rank": 22
   },
   {
     "gameId": 2026020531,
@@ -397,7 +365,23 @@
     "gameTime": "2026-12-14T19:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 25
+    "rank": 23
+  },
+  {
+    "gameId": 2026020516,
+    "homeTeam": "Tampa Bay Lightning",
+    "awayTeam": "Pittsburgh Penguins",
+    "homeGoalie": "Andrei Vasilevskiy",
+    "awayGoalie": "Sergei Murashov",
+    "predictedHomeScore": 3.37,
+    "predictedAwayScore": 2.78,
+    "pick": "Tampa Bay Lightning",
+    "winProb": 0.602,
+    "confidence": "Strong",
+    "gameTime": "2026-12-12T20:30:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 24
   },
   {
     "gameId": 2026020486,
@@ -413,7 +397,7 @@
     "gameTime": "2026-12-09T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 26
+    "rank": 25
   },
   {
     "gameId": 2026020484,
@@ -429,7 +413,7 @@
     "gameTime": "2026-12-08T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 27
+    "rank": 26
   },
   {
     "gameId": 2026020524,
@@ -445,7 +429,7 @@
     "gameTime": "2026-12-13T02:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 28
+    "rank": 27
   },
   {
     "gameId": 2026020533,
@@ -461,7 +445,7 @@
     "gameTime": "2026-12-15T00:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 29
+    "rank": 28
   },
   {
     "gameId": 2026020478,
@@ -475,6 +459,22 @@
     "winProb": 0.59,
     "confidence": "Lean",
     "gameTime": "2026-12-07T00:00:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 29
+  },
+  {
+    "gameId": 2026020503,
+    "homeTeam": "Florida Panthers",
+    "awayTeam": "Pittsburgh Penguins",
+    "homeGoalie": "Jacob Markstrom",
+    "awayGoalie": "Sergei Murashov",
+    "predictedHomeScore": 3.36,
+    "predictedAwayScore": 2.85,
+    "pick": "Florida Panthers",
+    "winProb": 0.588,
+    "confidence": "Lean",
+    "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
     "rank": 30
@@ -528,6 +528,22 @@
     "rank": 33
   },
   {
+    "gameId": 2026020535,
+    "homeTeam": "San Jose Sharks",
+    "awayTeam": "Vancouver Canucks",
+    "homeGoalie": "Yaroslav Askarov",
+    "awayGoalie": "Leevi Merilainen",
+    "predictedHomeScore": 3.46,
+    "predictedAwayScore": 3.09,
+    "pick": "San Jose Sharks",
+    "winProb": 0.564,
+    "confidence": "Lean",
+    "gameTime": "2026-12-15T03:00:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 34
+  },
+  {
     "gameId": 2026020495,
     "homeTeam": "San Jose Sharks",
     "awayTeam": "Seattle Kraken",
@@ -541,7 +557,7 @@
     "gameTime": "2026-12-09T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 34
+    "rank": 35
   },
   {
     "gameId": 2026020522,
@@ -555,22 +571,6 @@
     "winProb": 0.563,
     "confidence": "Lean",
     "gameTime": "2026-12-13T00:00:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 35
-  },
-  {
-    "gameId": 2026020535,
-    "homeTeam": "San Jose Sharks",
-    "awayTeam": "Vancouver Canucks",
-    "homeGoalie": "Yaroslav Askarov",
-    "awayGoalie": "Leevi Merilainen",
-    "predictedHomeScore": 3.45,
-    "predictedAwayScore": 3.1,
-    "pick": "San Jose Sharks",
-    "winProb": 0.561,
-    "confidence": "Lean",
-    "gameTime": "2026-12-15T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
     "rank": 36
