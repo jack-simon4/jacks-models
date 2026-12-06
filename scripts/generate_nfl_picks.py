@@ -334,7 +334,7 @@ def main():
             'pick':               pick,
             'winProb':            pick_wp,
             'spread':             m['spread'],
-            'vegasSpread':        m['spread'],
+            'vegasSpread':        -m['spread'],  # negate to match ESPN convention: positive = home favored
             'spreadEdge':         spread_edge,
             'gameTime':           m['gameTime'],
             'confidence':         confidence,

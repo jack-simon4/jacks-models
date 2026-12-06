@@ -136,19 +136,23 @@ def update_ncaaf_results():
     doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
     existing = {}
-    for attempt in range(1, 4):
-        try:
-            for snap in db.get_all(doc_refs):
-                existing[snap.id] = snap
-            break
-        except Exception as exc:
-            if '429' in str(exc) and attempt < 3:
-                wait = 30 * attempt
-                print(f'[NCAAF Results] 429 on batch read — retrying in {wait}s...')
-                time.sleep(wait)
-            else:
-                print(f'[NCAAF Results] Batch read error: {exc}')
+    chunk_size = 25
+    for i in range(0, len(doc_refs), chunk_size):
+        chunk = doc_refs[i:i + chunk_size]
+        for attempt in range(1, 4):
+            try:
+                for snap in db.get_all(chunk):
+                    existing[snap.id] = snap
                 break
+            except Exception as exc:
+                if '429' in str(exc) and attempt < 3:
+                    wait = 30 * attempt
+                    print(f'[NCAAF Results] 429 on batch read — retrying in {wait}s...')
+                    time.sleep(wait)
+                else:
+                    print(f'[NCAAF Results] Batch read error: {exc}')
+                    break
+        time.sleep(0.5)
 
     batch     = db.batch()
     batch_ops = 0

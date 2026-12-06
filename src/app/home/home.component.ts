@@ -80,7 +80,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (pick.vegasSpread == null) return '';
     const team = pick.atsPick ?? pick.pick;
     const isHome = team === pick.homeTeam;
-    // vegasSpread positive = home favored; negate for home team's displayed line
+    // vegasSpread positive = home favored (ESPN convention, used by all pick scripts)
     const teamSpread = isHome ? -pick.vegasSpread : pick.vegasSpread;
     const sign = teamSpread >= 0 ? '+' : '';
     return `${sign}${teamSpread.toFixed(1)}`;
