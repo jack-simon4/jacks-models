@@ -1,27 +1,27 @@
 Team,Spread,Opponent,GameTime,IsHome
-Atlanta Falcons,6.5,Detroit Lions,2026-12-06T18:00Z,true
-Detroit Lions,-6.5,Atlanta Falcons,2026-12-06T18:00Z,false
-Chicago Bears,-3.0,Jacksonville Jaguars,2026-12-06T18:00Z,true
-Jacksonville Jaguars,3.0,Chicago Bears,2026-12-06T18:00Z,false
-Cleveland Browns,7.0,Cincinnati Bengals,2026-12-06T18:00Z,true
-Cincinnati Bengals,-7.0,Cleveland Browns,2026-12-06T18:00Z,false
-Tennessee Titans,3.5,Washington Commanders,2026-12-06T18:00Z,true
-Washington Commanders,-3.5,Tennessee Titans,2026-12-06T18:00Z,false
-New Orleans Saints,5.5,Green Bay Packers,2026-12-06T18:00Z,true
-Green Bay Packers,-5.5,New Orleans Saints,2026-12-06T18:00Z,false
-New York Giants,7.0,San Francisco 49ers,2026-12-06T18:00Z,true
-San Francisco 49ers,-7.0,New York Giants,2026-12-06T18:00Z,false
-Tampa Bay Buccaneers,-6.0,Los Angeles Chargers,2026-12-06T18:00Z,true
-Los Angeles Chargers,6.0,Tampa Bay Buccaneers,2026-12-06T18:00Z,false
+Atlanta Falcons,0.0,Detroit Lions,2026-12-06T18:00Z,true
+Detroit Lions,-0.0,Atlanta Falcons,2026-12-06T18:00Z,false
+Chicago Bears,0.0,Jacksonville Jaguars,2026-12-06T18:00Z,true
+Jacksonville Jaguars,-0.0,Chicago Bears,2026-12-06T18:00Z,false
+Cleveland Browns,0.0,Cincinnati Bengals,2026-12-06T18:00Z,true
+Cincinnati Bengals,-0.0,Cleveland Browns,2026-12-06T18:00Z,false
+Tennessee Titans,0.0,Washington Commanders,2026-12-06T18:00Z,true
+Washington Commanders,-0.0,Tennessee Titans,2026-12-06T18:00Z,false
+New Orleans Saints,0.0,Green Bay Packers,2026-12-06T18:00Z,true
+Green Bay Packers,-0.0,New Orleans Saints,2026-12-06T18:00Z,false
+New York Giants,0.0,San Francisco 49ers,2026-12-06T18:00Z,true
+San Francisco 49ers,-0.0,New York Giants,2026-12-06T18:00Z,false
+Tampa Bay Buccaneers,0.0,Los Angeles Chargers,2026-12-06T18:00Z,true
+Los Angeles Chargers,-0.0,Tampa Bay Buccaneers,2026-12-06T18:00Z,false
 Denver Broncos,-16.5,Miami Dolphins,2026-12-06T21:05Z,true
 Miami Dolphins,16.5,Denver Broncos,2026-12-06T21:05Z,false
 Arizona Cardinals,3.5,Philadelphia Eagles,2026-12-06T21:05Z,true
 Philadelphia Eagles,-3.5,Arizona Cardinals,2026-12-06T21:05Z,false
-Minnesota Vikings,-7.0,Carolina Panthers,2026-12-06T21:25Z,true
-Carolina Panthers,7.0,Minnesota Vikings,2026-12-06T21:25Z,false
+Minnesota Vikings,-6.5,Carolina Panthers,2026-12-06T21:25Z,true
+Carolina Panthers,6.5,Minnesota Vikings,2026-12-06T21:25Z,false
 New England Patriots,8.5,Buffalo Bills,2026-12-06T21:25Z,true
 Buffalo Bills,-8.5,New England Patriots,2026-12-06T21:25Z,false
-Pittsburgh Steelers,1.5,Houston Texans,2026-12-07T01:20Z,true
-Houston Texans,-1.5,Pittsburgh Steelers,2026-12-07T01:20Z,false
+Pittsburgh Steelers,2.5,Houston Texans,2026-12-07T01:20Z,true
+Houston Texans,-2.5,Pittsburgh Steelers,2026-12-07T01:20Z,false
 Seattle Seahawks,-7.0,Dallas Cowboys,2026-12-08T01:15Z,true
 Dallas Cowboys,7.0,Seattle Seahawks,2026-12-08T01:15Z,false
