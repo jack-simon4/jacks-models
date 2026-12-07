@@ -10,7 +10,7 @@
     "winProb": 0.989,
     "spread": -7.0,
     "vegasSpread": 7.0,
-    "spreadEdge": 22.0,
+    "spreadEdge": 8.0,
     "gameTime": "2026-12-08T01:15Z",
     "confidence": "Elite"
   },
@@ -25,8 +25,8 @@
     "winProb": 0.735,
     "spread": 2.5,
     "vegasSpread": -2.5,
-    "spreadEdge": -5.9,
+    "spreadEdge": -0.9,
     "gameTime": "2026-12-07T01:20Z",
-    "confidence": "Strong"
+    "confidence": ""
   }
 ]

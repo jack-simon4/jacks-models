@@ -325,8 +325,9 @@ def main():
         pick  = home_name if diff > 0 else away_name
         pick_wp = wp if pick == home_name else round(1 - wp, 3)
 
-        # Spread edge: model home margin minus Vegas home margin (+ = model likes home more)
-        spread_edge = round(diff - m['spread'], 1)
+        # Spread edge: model home margin minus Vegas expected margin (+ = model likes home more)
+        # m['spread'] is CSV convention (negative = home favorite), so negate it to get expected margin
+        spread_edge = round(diff - (-m['spread']), 1)
         abs_edge    = abs(spread_edge)
         confidence  = 'Elite' if abs_edge >= 7 else ('Strong' if abs_edge >= 4 else ('Lean' if abs_edge >= 2 else ''))
 
