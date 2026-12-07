@@ -276,7 +276,7 @@ def update_nfl_results():
                     'gameTime':        g['gameTime'],
                     'vegasSpread':     g.get('vegasSpread'),
                     'timestamp':       fb_firestore.SERVER_TIMESTAMP,
-                })
+                }, merge=True)
                 print(f'  [Created] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
                 batch_ops += 1
                 created   += 1

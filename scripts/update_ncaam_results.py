@@ -211,11 +211,23 @@ def update_ncaam_results():
     doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
     existing = {}
-    try:
-        for snap in db.get_all(doc_refs):
-            existing[snap.id] = snap
-    except Exception as exc:
-        print(f'[NCAAM Results] Batch read error: {exc}')
+    chunk_size = 25
+    for i in range(0, len(doc_refs), chunk_size):
+        chunk = doc_refs[i:i + chunk_size]
+        for attempt in range(1, 4):
+            try:
+                for snap in db.get_all(chunk):
+                    existing[snap.id] = snap
+                break
+            except Exception as exc:
+                if '429' in str(exc) and attempt < 3:
+                    wait = 30 * attempt
+                    print(f'[NCAAM Results] 429 on batch read — retrying in {wait}s...')
+                    time.sleep(wait)
+                else:
+                    print(f'[NCAAM Results] Batch read error: {exc}')
+                    break
+        time.sleep(0.3)
 
     # Queue all writes in a single WriteBatch (max 500 ops per commit)
     batch     = db.batch()
@@ -244,7 +256,7 @@ def update_ncaam_results():
                 'gameDate':        g['gameDate'],
                 'gameTime':        g['gameTime'],
                 'timestamp':       fb_firestore.SERVER_TIMESTAMP,
-            })
+            }, merge=True)
             batch_ops += 1
             created   += 1
 
