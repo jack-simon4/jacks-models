@@ -15,21 +15,6 @@
     "confidence": "Elite"
   },
   {
-    "homeTeam": "Denver Broncos",
-    "awayTeam": "Miami Dolphins",
-    "homePredicted": 25.7,
-    "awayPredicted": 16.4,
-    "predictedHomeScore": 25.7,
-    "predictedAwayScore": 16.4,
-    "pick": "Denver Broncos",
-    "winProb": 0.942,
-    "spread": 0.0,
-    "vegasSpread": -0.0,
-    "spreadEdge": 9.3,
-    "gameTime": "2026-12-06T21:05Z",
-    "confidence": "Elite"
-  },
-  {
     "homeTeam": "Pittsburgh Steelers",
     "awayTeam": "Houston Texans",
     "homePredicted": 20.55,
@@ -43,50 +28,5 @@
     "spreadEdge": -5.9,
     "gameTime": "2026-12-07T01:20Z",
     "confidence": "Strong"
-  },
-  {
-    "homeTeam": "Minnesota Vikings",
-    "awayTeam": "Carolina Panthers",
-    "homePredicted": 22.57,
-    "awayPredicted": 17.51,
-    "predictedHomeScore": 22.57,
-    "predictedAwayScore": 17.51,
-    "pick": "Minnesota Vikings",
-    "winProb": 0.82,
-    "spread": 0.0,
-    "vegasSpread": -0.0,
-    "spreadEdge": 5.1,
-    "gameTime": "2026-12-06T21:25Z",
-    "confidence": "Strong"
-  },
-  {
-    "homeTeam": "Arizona Cardinals",
-    "awayTeam": "Philadelphia Eagles",
-    "homePredicted": 20.64,
-    "awayPredicted": 24.81,
-    "predictedHomeScore": 20.64,
-    "predictedAwayScore": 24.81,
-    "pick": "Philadelphia Eagles",
-    "winProb": 0.777,
-    "spread": 0.0,
-    "vegasSpread": -0.0,
-    "spreadEdge": -4.2,
-    "gameTime": "2026-12-06T21:05Z",
-    "confidence": "Strong"
-  },
-  {
-    "homeTeam": "New England Patriots",
-    "awayTeam": "Buffalo Bills",
-    "homePredicted": 26.87,
-    "awayPredicted": 23.05,
-    "predictedHomeScore": 26.87,
-    "predictedAwayScore": 23.05,
-    "pick": "New England Patriots",
-    "winProb": 0.759,
-    "spread": 0.0,
-    "vegasSpread": -0.0,
-    "spreadEdge": 3.8,
-    "gameTime": "2026-12-06T21:25Z",
-    "confidence": "Lean"
   }
 ]

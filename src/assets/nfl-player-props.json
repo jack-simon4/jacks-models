@@ -24,18 +24,6 @@
     "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Gardner Minshew",
-    "team": "Arizona Cardinals",
-    "opponent": "Philadelphia Eagles",
-    "position": "QB",
-    "projYards": 245,
-    "projTDs": 1.91,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Philadelphia Eagles @ Arizona Cardinals",
-    "gameTime": "2026-12-06T21:05Z"
-  },
-  {
     "name": "Sam Darnold",
     "team": "Seattle Seahawks",
     "opponent": "Dallas Cowboys",
@@ -48,66 +36,6 @@
     "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Josh Allen",
-    "team": "Buffalo Bills",
-    "opponent": "New England Patriots",
-    "position": "QB",
-    "projYards": 229,
-    "projTDs": 1.46,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Buffalo Bills @ New England Patriots",
-    "gameTime": "2026-12-06T21:25Z"
-  },
-  {
-    "name": "Bo Nix",
-    "team": "Denver Broncos",
-    "opponent": "Miami Dolphins",
-    "position": "QB",
-    "projYards": 221,
-    "projTDs": 1.66,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Miami Dolphins @ Denver Broncos",
-    "gameTime": "2026-12-06T21:05Z"
-  },
-  {
-    "name": "Jalen Hurts",
-    "team": "Philadelphia Eagles",
-    "opponent": "Arizona Cardinals",
-    "position": "QB",
-    "projYards": 203,
-    "projTDs": 1.52,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Philadelphia Eagles @ Arizona Cardinals",
-    "gameTime": "2026-12-06T21:05Z"
-  },
-  {
-    "name": "Kyler Murray",
-    "team": "Minnesota Vikings",
-    "opponent": "Carolina Panthers",
-    "position": "QB",
-    "projYards": 202,
-    "projTDs": 1.41,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Carolina Panthers @ Minnesota Vikings",
-    "gameTime": "2026-12-06T21:25Z"
-  },
-  {
-    "name": "Malik Willis",
-    "team": "Miami Dolphins",
-    "opponent": "Denver Broncos",
-    "position": "QB",
-    "projYards": 194,
-    "projTDs": 1.62,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Miami Dolphins @ Denver Broncos",
-    "gameTime": "2026-12-06T21:05Z"
-  },
-  {
     "name": "Aaron Rodgers",
     "team": "Pittsburgh Steelers",
     "opponent": "Houston Texans",
@@ -118,30 +46,6 @@
     "statLabel": "Pass Yds",
     "matchup": "Houston Texans @ Pittsburgh Steelers",
     "gameTime": "2026-12-07T01:20Z"
-  },
-  {
-    "name": "Chuba Hubbard",
-    "team": "Carolina Panthers",
-    "opponent": "Minnesota Vikings",
-    "position": "RB",
-    "projYards": 95,
-    "projTDs": 0.65,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Carolina Panthers @ Minnesota Vikings",
-    "gameTime": "2026-12-06T21:25Z"
-  },
-  {
-    "name": "James Cook",
-    "team": "Buffalo Bills",
-    "opponent": "New England Patriots",
-    "position": "RB",
-    "projYards": 90,
-    "projTDs": 0.6,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Buffalo Bills @ New England Patriots",
-    "gameTime": "2026-12-06T21:25Z"
   },
   {
     "name": "Zach Charbonnet",
@@ -180,30 +84,6 @@
     "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Aaron Jones",
-    "team": "Minnesota Vikings",
-    "opponent": "Carolina Panthers",
-    "position": "RB",
-    "projYards": 57,
-    "projTDs": 0.45,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Carolina Panthers @ Minnesota Vikings",
-    "gameTime": "2026-12-06T21:25Z"
-  },
-  {
-    "name": "Jonah Coleman",
-    "team": "Denver Broncos",
-    "opponent": "Miami Dolphins",
-    "position": "RB",
-    "projYards": 53,
-    "projTDs": 0.46,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Miami Dolphins @ Denver Broncos",
-    "gameTime": "2026-12-06T21:05Z"
-  },
-  {
     "name": "Emanuel Wilson",
     "team": "Seattle Seahawks",
     "opponent": "Dallas Cowboys",
@@ -216,28 +96,52 @@
     "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Rhamondre Stevenson",
-    "team": "New England Patriots",
-    "opponent": "Buffalo Bills",
+    "name": "Woody Marks",
+    "team": "Houston Texans",
+    "opponent": "Pittsburgh Steelers",
     "position": "RB",
-    "projYards": 52,
-    "projTDs": 0.42,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Buffalo Bills @ New England Patriots",
-    "gameTime": "2026-12-06T21:25Z"
-  },
-  {
-    "name": "Ollie Gordon",
-    "team": "Miami Dolphins",
-    "opponent": "Denver Broncos",
-    "position": "RB",
-    "projYards": 51,
+    "projYards": 40,
     "projTDs": 0.38,
     "projRec": null,
     "statLabel": "Rush Yds",
-    "matchup": "Miami Dolphins @ Denver Broncos",
-    "gameTime": "2026-12-06T21:05Z"
+    "matchup": "Houston Texans @ Pittsburgh Steelers",
+    "gameTime": "2026-12-07T01:20Z"
+  },
+  {
+    "name": "David Montgomery",
+    "team": "Houston Texans",
+    "opponent": "Pittsburgh Steelers",
+    "position": "RB",
+    "projYards": 40,
+    "projTDs": 0.43,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Houston Texans @ Pittsburgh Steelers",
+    "gameTime": "2026-12-07T01:20Z"
+  },
+  {
+    "name": "Rico Dowdle",
+    "team": "Pittsburgh Steelers",
+    "opponent": "Houston Texans",
+    "position": "RB",
+    "projYards": 29,
+    "projTDs": 0.23,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Houston Texans @ Pittsburgh Steelers",
+    "gameTime": "2026-12-07T01:20Z"
+  },
+  {
+    "name": "Tyler Goodson",
+    "team": "Dallas Cowboys",
+    "opponent": "Seattle Seahawks",
+    "position": "RB",
+    "projYards": 19,
+    "projTDs": 0.15,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Dallas Cowboys @ Seattle Seahawks",
+    "gameTime": "2026-12-08T01:15Z"
   },
   {
     "name": "Jaxon Smith-Njigba",
@@ -250,18 +154,6 @@
     "statLabel": "Rec Yds",
     "matchup": "Dallas Cowboys @ Seattle Seahawks",
     "gameTime": "2026-12-08T01:15Z"
-  },
-  {
-    "name": "DeVonta Smith",
-    "team": "Philadelphia Eagles",
-    "opponent": "Arizona Cardinals",
-    "position": "WR",
-    "projYards": 98,
-    "projTDs": 0.54,
-    "projRec": 7.5,
-    "statLabel": "Rec Yds",
-    "matchup": "Philadelphia Eagles @ Arizona Cardinals",
-    "gameTime": "2026-12-06T21:05Z"
   },
   {
     "name": "CeeDee Lamb",
@@ -300,100 +192,76 @@
     "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Justin Jefferson",
-    "team": "Minnesota Vikings",
-    "opponent": "Carolina Panthers",
+    "name": "DK Metcalf",
+    "team": "Pittsburgh Steelers",
+    "opponent": "Houston Texans",
     "position": "WR",
-    "projYards": 59,
-    "projTDs": 0.37,
-    "projRec": 5.2,
-    "statLabel": "Rec Yds",
-    "matchup": "Carolina Panthers @ Minnesota Vikings",
-    "gameTime": "2026-12-06T21:25Z"
-  },
-  {
-    "name": "Tetairoa McMillan",
-    "team": "Carolina Panthers",
-    "opponent": "Minnesota Vikings",
-    "position": "WR",
-    "projYards": 58,
-    "projTDs": 0.3,
-    "projRec": 4.4,
-    "statLabel": "Rec Yds",
-    "matchup": "Carolina Panthers @ Minnesota Vikings",
-    "gameTime": "2026-12-06T21:25Z"
-  },
-  {
-    "name": "Caleb Douglas",
-    "team": "Miami Dolphins",
-    "opponent": "Denver Broncos",
-    "position": "WR",
-    "projYards": 53,
+    "projYards": 39,
     "projTDs": 0.29,
     "projRec": 3.2,
     "statLabel": "Rec Yds",
-    "matchup": "Miami Dolphins @ Denver Broncos",
-    "gameTime": "2026-12-06T21:05Z"
+    "matchup": "Houston Texans @ Pittsburgh Steelers",
+    "gameTime": "2026-12-07T01:20Z"
   },
   {
-    "name": "Michael Wilson",
-    "team": "Arizona Cardinals",
-    "opponent": "Philadelphia Eagles",
+    "name": "Ryan Flournoy",
+    "team": "Dallas Cowboys",
+    "opponent": "Seattle Seahawks",
     "position": "WR",
-    "projYards": 53,
-    "projTDs": 0.39,
-    "projRec": 5.0,
+    "projYards": 36,
+    "projTDs": 0.19,
+    "projRec": 2.9,
     "statLabel": "Rec Yds",
-    "matchup": "Philadelphia Eagles @ Arizona Cardinals",
-    "gameTime": "2026-12-06T21:05Z"
+    "matchup": "Dallas Cowboys @ Seattle Seahawks",
+    "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Jalen Coker",
-    "team": "Carolina Panthers",
-    "opponent": "Minnesota Vikings",
+    "name": "Xavier Hutchinson",
+    "team": "Houston Texans",
+    "opponent": "Pittsburgh Steelers",
     "position": "WR",
-    "projYards": 47,
-    "projTDs": 0.24,
-    "projRec": 3.2,
-    "statLabel": "Rec Yds",
-    "matchup": "Carolina Panthers @ Minnesota Vikings",
-    "gameTime": "2026-12-06T21:25Z"
-  },
-  {
-    "name": "Trey McBride",
-    "team": "Arizona Cardinals",
-    "opponent": "Philadelphia Eagles",
-    "position": "TE",
-    "projYards": 55,
-    "projTDs": 0.4,
-    "projRec": 6.8,
-    "statLabel": "Rec Yds",
-    "matchup": "Philadelphia Eagles @ Arizona Cardinals",
-    "gameTime": "2026-12-06T21:05Z"
-  },
-  {
-    "name": "Dalton Kincaid",
-    "team": "Buffalo Bills",
-    "opponent": "New England Patriots",
-    "position": "TE",
-    "projYards": 44,
-    "projTDs": 0.17,
+    "projYards": 36,
+    "projTDs": 0.26,
     "projRec": 3.0,
     "statLabel": "Rec Yds",
-    "matchup": "Buffalo Bills @ New England Patriots",
-    "gameTime": "2026-12-06T21:25Z"
+    "matchup": "Houston Texans @ Pittsburgh Steelers",
+    "gameTime": "2026-12-07T01:20Z"
   },
   {
-    "name": "TJ Hockenson",
-    "team": "Minnesota Vikings",
-    "opponent": "Carolina Panthers",
-    "position": "TE",
-    "projYards": 43,
-    "projTDs": 0.24,
-    "projRec": 4.3,
+    "name": "Cooper Kupp",
+    "team": "Seattle Seahawks",
+    "opponent": "Dallas Cowboys",
+    "position": "WR",
+    "projYards": 32,
+    "projTDs": 0.19,
+    "projRec": 2.8,
     "statLabel": "Rec Yds",
-    "matchup": "Carolina Panthers @ Minnesota Vikings",
-    "gameTime": "2026-12-06T21:25Z"
+    "matchup": "Dallas Cowboys @ Seattle Seahawks",
+    "gameTime": "2026-12-08T01:15Z"
+  },
+  {
+    "name": "Germie Bernard",
+    "team": "Pittsburgh Steelers",
+    "opponent": "Houston Texans",
+    "position": "WR",
+    "projYards": 32,
+    "projTDs": 0.21,
+    "projRec": 3.2,
+    "statLabel": "Rec Yds",
+    "matchup": "Houston Texans @ Pittsburgh Steelers",
+    "gameTime": "2026-12-07T01:20Z"
+  },
+  {
+    "name": "Rashid Shaheed",
+    "team": "Seattle Seahawks",
+    "opponent": "Dallas Cowboys",
+    "position": "WR",
+    "projYards": 21,
+    "projTDs": 0.19,
+    "projRec": 2.1,
+    "statLabel": "Rec Yds",
+    "matchup": "Dallas Cowboys @ Seattle Seahawks",
+    "gameTime": "2026-12-08T01:15Z"
   },
   {
     "name": "Dalton Schultz",
@@ -406,42 +274,6 @@
     "statLabel": "Rec Yds",
     "matchup": "Houston Texans @ Pittsburgh Steelers",
     "gameTime": "2026-12-07T01:20Z"
-  },
-  {
-    "name": "Hunter Henry",
-    "team": "New England Patriots",
-    "opponent": "Buffalo Bills",
-    "position": "TE",
-    "projYards": 29,
-    "projTDs": 0.14,
-    "projRec": 2.7,
-    "statLabel": "Rec Yds",
-    "matchup": "Buffalo Bills @ New England Patriots",
-    "gameTime": "2026-12-06T21:25Z"
-  },
-  {
-    "name": "Greg Dulcich",
-    "team": "Miami Dolphins",
-    "opponent": "Denver Broncos",
-    "position": "TE",
-    "projYards": 28,
-    "projTDs": 0.19,
-    "projRec": 2.8,
-    "statLabel": "Rec Yds",
-    "matchup": "Miami Dolphins @ Denver Broncos",
-    "gameTime": "2026-12-06T21:05Z"
-  },
-  {
-    "name": "Darren Waller",
-    "team": "Carolina Panthers",
-    "opponent": "Minnesota Vikings",
-    "position": "TE",
-    "projYards": 27,
-    "projTDs": 0.14,
-    "projRec": 2.1,
-    "statLabel": "Rec Yds",
-    "matchup": "Carolina Panthers @ Minnesota Vikings",
-    "gameTime": "2026-12-06T21:25Z"
   },
   {
     "name": "Pat Freiermuth",

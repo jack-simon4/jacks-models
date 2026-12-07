@@ -1,5 +1,21 @@
 [
   {
+    "gameId": 2026020541,
+    "homeTeam": "Columbus Blue Jackets",
+    "awayTeam": "Carolina Hurricanes",
+    "homeGoalie": "Cam Talbot",
+    "awayGoalie": "Pyotr Kochetkov",
+    "predictedHomeScore": 2.04,
+    "predictedAwayScore": 3.82,
+    "pick": "Carolina Hurricanes",
+    "winProb": 0.777,
+    "confidence": "Elite",
+    "gameTime": "2026-12-16T00:00:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 1
+  },
+  {
     "gameId": 2026020512,
     "homeTeam": "Carolina Hurricanes",
     "awayTeam": "New York Islanders",
@@ -13,7 +29,7 @@
     "gameTime": "2026-12-12T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 1
+    "rank": 2
   },
   {
     "gameId": 2026020485,
@@ -29,7 +45,7 @@
     "gameTime": "2026-12-08T02:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 2
+    "rank": 3
   },
   {
     "gameId": 2026020517,
@@ -45,7 +61,7 @@
     "gameTime": "2026-12-12T20:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 3
+    "rank": 4
   },
   {
     "gameId": 2026020490,
@@ -61,7 +77,7 @@
     "gameTime": "2026-12-09T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 4
+    "rank": 5
   },
   {
     "gameId": 2026020525,
@@ -77,7 +93,7 @@
     "gameTime": "2026-12-13T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 5
+    "rank": 6
   },
   {
     "gameId": 2026020505,
@@ -93,7 +109,7 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 6
+    "rank": 7
   },
   {
     "gameId": 2026020527,
@@ -109,7 +125,7 @@
     "gameTime": "2026-12-13T18:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 7
+    "rank": 8
   },
   {
     "gameId": 2026020482,
@@ -123,22 +139,6 @@
     "winProb": 0.656,
     "confidence": "Strong",
     "gameTime": "2026-12-07T18:00:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 8
-  },
-  {
-    "gameId": 2026020479,
-    "homeTeam": "Chicago Blackhawks",
-    "awayTeam": "Edmonton Oilers",
-    "homeGoalie": "Drew Commesso",
-    "awayGoalie": "Tristan Jarry",
-    "predictedHomeScore": 2.49,
-    "predictedAwayScore": 3.4,
-    "pick": "Edmonton Oilers",
-    "winProb": 0.654,
-    "confidence": "Strong",
-    "gameTime": "2026-12-07T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
     "rank": 9
@@ -224,22 +224,6 @@
     "rank": 14
   },
   {
-    "gameId": 2026020480,
-    "homeTeam": "Anaheim Ducks",
-    "awayTeam": "Winnipeg Jets",
-    "homeGoalie": "Laurent Brossoit",
-    "awayGoalie": "Clay Stevenson",
-    "predictedHomeScore": 4.07,
-    "predictedAwayScore": 3.38,
-    "pick": "Anaheim Ducks",
-    "winProb": 0.618,
-    "confidence": "Strong",
-    "gameTime": "2026-12-07T01:00:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 15
-  },
-  {
     "gameId": 2026020498,
     "homeTeam": "Los Angeles Kings",
     "awayTeam": "San Jose Sharks",
@@ -253,7 +237,7 @@
     "gameTime": "2026-12-10T02:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 16
+    "rank": 15
   },
   {
     "gameId": 2026020513,
@@ -269,7 +253,7 @@
     "gameTime": "2026-12-12T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 17
+    "rank": 16
   },
   {
     "gameId": 2026020491,
@@ -283,6 +267,22 @@
     "winProb": 0.613,
     "confidence": "Strong",
     "gameTime": "2026-12-09T01:00:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 17
+  },
+  {
+    "gameId": 2026020542,
+    "homeTeam": "St. Louis Blues",
+    "awayTeam": "Winnipeg Jets",
+    "homeGoalie": "Joel Hofer",
+    "awayGoalie": "Clay Stevenson",
+    "predictedHomeScore": 3.59,
+    "predictedAwayScore": 2.94,
+    "pick": "St. Louis Blues",
+    "winProb": 0.612,
+    "confidence": "Strong",
+    "gameTime": "2026-12-16T01:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
     "rank": 18
@@ -320,6 +320,22 @@
     "rank": 20
   },
   {
+    "gameId": 2026020544,
+    "homeTeam": "Minnesota Wild",
+    "awayTeam": "Toronto Maple Leafs",
+    "homeGoalie": "Filip Gustavsson",
+    "awayGoalie": "Anthony Stolarz",
+    "predictedHomeScore": 3.48,
+    "predictedAwayScore": 2.85,
+    "pick": "Minnesota Wild",
+    "winProb": 0.608,
+    "confidence": "Strong",
+    "gameTime": "2026-12-16T01:00:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 21
+  },
+  {
     "gameId": 2026020499,
     "homeTeam": "Buffalo Sabres",
     "awayTeam": "Edmonton Oilers",
@@ -333,7 +349,7 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 21
+    "rank": 22
   },
   {
     "gameId": 2026020519,
@@ -349,7 +365,7 @@
     "gameTime": "2026-12-13T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 22
+    "rank": 23
   },
   {
     "gameId": 2026020531,
@@ -365,7 +381,7 @@
     "gameTime": "2026-12-14T19:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 23
+    "rank": 24
   },
   {
     "gameId": 2026020516,
@@ -381,7 +397,23 @@
     "gameTime": "2026-12-12T20:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 24
+    "rank": 25
+  },
+  {
+    "gameId": 2026020540,
+    "homeTeam": "Pittsburgh Penguins",
+    "awayTeam": "Tampa Bay Lightning",
+    "homeGoalie": "Sergei Murashov",
+    "awayGoalie": "Andrei Vasilevskiy",
+    "predictedHomeScore": 2.78,
+    "predictedAwayScore": 3.37,
+    "pick": "Tampa Bay Lightning",
+    "winProb": 0.602,
+    "confidence": "Strong",
+    "gameTime": "2026-12-16T00:00:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 26
   },
   {
     "gameId": 2026020486,
@@ -397,7 +429,7 @@
     "gameTime": "2026-12-09T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 25
+    "rank": 27
   },
   {
     "gameId": 2026020484,
@@ -413,7 +445,23 @@
     "gameTime": "2026-12-08T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 26
+    "rank": 28
+  },
+  {
+    "gameId": 2026020539,
+    "homeTeam": "New Jersey Devils",
+    "awayTeam": "New York Rangers",
+    "homeGoalie": "Connor Hellebuyck",
+    "awayGoalie": "Igor Shesterkin",
+    "predictedHomeScore": 3.22,
+    "predictedAwayScore": 2.67,
+    "pick": "New Jersey Devils",
+    "winProb": 0.595,
+    "confidence": "Lean",
+    "gameTime": "2026-12-16T00:00:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 29
   },
   {
     "gameId": 2026020524,
@@ -429,7 +477,7 @@
     "gameTime": "2026-12-13T02:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 27
+    "rank": 30
   },
   {
     "gameId": 2026020533,
@@ -445,23 +493,7 @@
     "gameTime": "2026-12-15T00:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 28
-  },
-  {
-    "gameId": 2026020478,
-    "homeTeam": "Montr\u00e9al Canadiens",
-    "awayTeam": "Ottawa Senators",
-    "homeGoalie": "Jacob Fowler",
-    "awayGoalie": "Linus Ullmark",
-    "predictedHomeScore": 2.23,
-    "predictedAwayScore": 2.75,
-    "pick": "Ottawa Senators",
-    "winProb": 0.59,
-    "confidence": "Lean",
-    "gameTime": "2026-12-07T00:00:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 29
+    "rank": 31
   },
   {
     "gameId": 2026020503,
@@ -477,7 +509,7 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 30
+    "rank": 32
   },
   {
     "gameId": 2026020497,
@@ -493,7 +525,7 @@
     "gameTime": "2026-12-10T00:30:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 31
+    "rank": 33
   },
   {
     "gameId": 2026020504,
@@ -509,7 +541,7 @@
     "gameTime": "2026-12-11T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 32
+    "rank": 34
   },
   {
     "gameId": 2026020514,
@@ -525,7 +557,23 @@
     "gameTime": "2026-12-12T18:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 33
+    "rank": 35
+  },
+  {
+    "gameId": 2026020537,
+    "homeTeam": "Buffalo Sabres",
+    "awayTeam": "Calgary Flames",
+    "homeGoalie": "Alex Lyon",
+    "awayGoalie": "Devin Cooley",
+    "predictedHomeScore": 3.24,
+    "predictedAwayScore": 2.85,
+    "pick": "Buffalo Sabres",
+    "winProb": 0.568,
+    "confidence": "Lean",
+    "gameTime": "2026-12-16T00:00:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 36
   },
   {
     "gameId": 2026020535,
@@ -541,7 +589,7 @@
     "gameTime": "2026-12-15T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 34
+    "rank": 37
   },
   {
     "gameId": 2026020495,
@@ -557,7 +605,7 @@
     "gameTime": "2026-12-09T03:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 35
+    "rank": 38
   },
   {
     "gameId": 2026020522,
@@ -573,7 +621,7 @@
     "gameTime": "2026-12-13T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 36
+    "rank": 39
   },
   {
     "gameId": 2026020493,
@@ -589,7 +637,7 @@
     "gameTime": "2026-12-09T01:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 37
+    "rank": 40
   },
   {
     "gameId": 2026020515,
@@ -605,7 +653,7 @@
     "gameTime": "2026-12-12T18:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 38
+    "rank": 41
   },
   {
     "gameId": 2026020518,
@@ -621,7 +669,7 @@
     "gameTime": "2026-12-13T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 39
+    "rank": 42
   },
   {
     "gameId": 2026020487,
@@ -637,6 +685,6 @@
     "gameTime": "2026-12-09T00:00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 40
+    "rank": 43
   }
 ]

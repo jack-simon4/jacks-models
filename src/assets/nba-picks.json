@@ -1,20 +1,5 @@
 [
   {
-    "homeTeam": "Minnesota Timberwolves",
-    "awayTeam": "Los Angeles Clippers",
-    "predictedHomeScore": 134.0,
-    "predictedAwayScore": 114.0,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Minnesota Timberwolves",
-    "winProb": 0.832,
-    "confidence": "Elite",
-    "vegasSpread": 5.5,
-    "spreadEdge": 14.5,
-    "gameTime": "2026-12-07T00:00Z",
-    "rank": 1
-  },
-  {
     "homeTeam": "Memphis Grizzlies",
     "awayTeam": "San Antonio Spurs",
     "predictedHomeScore": 124.0,
@@ -27,22 +12,7 @@
     "vegasSpread": -7.5,
     "spreadEdge": 4.5,
     "gameTime": "2026-12-09T02:30Z",
-    "rank": 2
-  },
-  {
-    "homeTeam": "Oklahoma City Thunder",
-    "awayTeam": "Los Angeles Lakers",
-    "predictedHomeScore": 126.0,
-    "predictedAwayScore": 128.0,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Los Angeles Lakers",
-    "winProb": 0.54,
-    "confidence": "Lean",
-    "vegasSpread": 1.5,
-    "spreadEdge": -3.5,
-    "gameTime": "2026-12-07T00:00Z",
-    "rank": 3
+    "rank": 1
   },
   {
     "homeTeam": "Toronto Raptors",
@@ -57,21 +27,21 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-08T00:30Z",
-    "rank": 4
+    "rank": 2
   },
   {
     "homeTeam": "Chicago Bulls",
     "awayTeam": "Brooklyn Nets",
-    "predictedHomeScore": 139.0,
+    "predictedHomeScore": 138.0,
     "predictedAwayScore": 132.0,
     "actualHomeScore": null,
     "actualAwayScore": null,
     "pick": "Chicago Bulls",
-    "winProb": 0.636,
+    "winProb": 0.618,
     "confidence": "Strong",
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-08T01:00Z",
-    "rank": 5
+    "rank": 3
   }
 ]
