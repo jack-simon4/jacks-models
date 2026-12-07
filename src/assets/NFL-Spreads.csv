@@ -1,12 +1,4 @@
 Team,Spread,Opponent,GameTime,IsHome
-Denver Broncos,0.0,Miami Dolphins,2026-12-06T21:05Z,true
-Miami Dolphins,-0.0,Denver Broncos,2026-12-06T21:05Z,false
-Arizona Cardinals,0.0,Philadelphia Eagles,2026-12-06T21:05Z,true
-Philadelphia Eagles,-0.0,Arizona Cardinals,2026-12-06T21:05Z,false
-Minnesota Vikings,0.0,Carolina Panthers,2026-12-06T21:25Z,true
-Carolina Panthers,-0.0,Minnesota Vikings,2026-12-06T21:25Z,false
-New England Patriots,0.0,Buffalo Bills,2026-12-06T21:25Z,true
-Buffalo Bills,-0.0,New England Patriots,2026-12-06T21:25Z,false
 Pittsburgh Steelers,2.5,Houston Texans,2026-12-07T01:20Z,true
 Houston Texans,-2.5,Pittsburgh Steelers,2026-12-07T01:20Z,false
 Seattle Seahawks,-7.0,Dallas Cowboys,2026-12-08T01:15Z,true
