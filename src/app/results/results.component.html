@@ -108,11 +108,10 @@
         <div class="scores">
           <div class="score-col">
             <div class="score-label">Predicted</div>
-            <div class="score-value" *ngIf="game.predictedHomeScore != null; else noPred">
+            <div class="score-value">
               {{ game.awayTeam | slice:0:3 | uppercase }} {{ game.predictedAwayScore | number:'1.1-1' }}
               – {{ game.homeTeam | slice:0:3 | uppercase }} {{ game.predictedHomeScore | number:'1.1-1' }}
             </div>
-            <ng-template #noPred><div class="score-value">—</div></ng-template>
           </div>
           <div class="score-col">
             <div class="score-label">Actual</div>
