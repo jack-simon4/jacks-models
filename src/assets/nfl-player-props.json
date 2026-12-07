@@ -1,17 +1,5 @@
 [
   {
-    "name": "CJ Stroud",
-    "team": "Houston Texans",
-    "opponent": "Pittsburgh Steelers",
-    "position": "QB",
-    "projYards": 301,
-    "projTDs": 1.89,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
-  },
-  {
     "name": "Dak Prescott",
     "team": "Dallas Cowboys",
     "opponent": "Seattle Seahawks",
@@ -36,18 +24,6 @@
     "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Aaron Rodgers",
-    "team": "Pittsburgh Steelers",
-    "opponent": "Houston Texans",
-    "position": "QB",
-    "projYards": 194,
-    "projTDs": 1.61,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
-  },
-  {
     "name": "Zach Charbonnet",
     "team": "Seattle Seahawks",
     "opponent": "Dallas Cowboys",
@@ -58,18 +34,6 @@
     "statLabel": "Rush Yds",
     "matchup": "Dallas Cowboys @ Seattle Seahawks",
     "gameTime": "2026-12-08T01:15Z"
-  },
-  {
-    "name": "Jaylen Warren",
-    "team": "Pittsburgh Steelers",
-    "opponent": "Houston Texans",
-    "position": "RB",
-    "projYards": 59,
-    "projTDs": 0.38,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
   },
   {
     "name": "Javonte Williams",
@@ -94,42 +58,6 @@
     "statLabel": "Rush Yds",
     "matchup": "Dallas Cowboys @ Seattle Seahawks",
     "gameTime": "2026-12-08T01:15Z"
-  },
-  {
-    "name": "Woody Marks",
-    "team": "Houston Texans",
-    "opponent": "Pittsburgh Steelers",
-    "position": "RB",
-    "projYards": 40,
-    "projTDs": 0.38,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
-  },
-  {
-    "name": "David Montgomery",
-    "team": "Houston Texans",
-    "opponent": "Pittsburgh Steelers",
-    "position": "RB",
-    "projYards": 40,
-    "projTDs": 0.43,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
-  },
-  {
-    "name": "Rico Dowdle",
-    "team": "Pittsburgh Steelers",
-    "opponent": "Houston Texans",
-    "position": "RB",
-    "projYards": 29,
-    "projTDs": 0.23,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
   },
   {
     "name": "Tyler Goodson",
@@ -168,18 +96,6 @@
     "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Nico Collins",
-    "team": "Houston Texans",
-    "opponent": "Pittsburgh Steelers",
-    "position": "WR",
-    "projYards": 76,
-    "projTDs": 0.36,
-    "projRec": 5.5,
-    "statLabel": "Rec Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
-  },
-  {
     "name": "George Pickens",
     "team": "Dallas Cowboys",
     "opponent": "Seattle Seahawks",
@@ -190,18 +106,6 @@
     "statLabel": "Rec Yds",
     "matchup": "Dallas Cowboys @ Seattle Seahawks",
     "gameTime": "2026-12-08T01:15Z"
-  },
-  {
-    "name": "DK Metcalf",
-    "team": "Pittsburgh Steelers",
-    "opponent": "Houston Texans",
-    "position": "WR",
-    "projYards": 39,
-    "projTDs": 0.29,
-    "projRec": 3.2,
-    "statLabel": "Rec Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
   },
   {
     "name": "Ryan Flournoy",
@@ -216,18 +120,6 @@
     "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Xavier Hutchinson",
-    "team": "Houston Texans",
-    "opponent": "Pittsburgh Steelers",
-    "position": "WR",
-    "projYards": 36,
-    "projTDs": 0.26,
-    "projRec": 3.0,
-    "statLabel": "Rec Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
-  },
-  {
     "name": "Cooper Kupp",
     "team": "Seattle Seahawks",
     "opponent": "Dallas Cowboys",
@@ -238,18 +130,6 @@
     "statLabel": "Rec Yds",
     "matchup": "Dallas Cowboys @ Seattle Seahawks",
     "gameTime": "2026-12-08T01:15Z"
-  },
-  {
-    "name": "Germie Bernard",
-    "team": "Pittsburgh Steelers",
-    "opponent": "Houston Texans",
-    "position": "WR",
-    "projYards": 32,
-    "projTDs": 0.21,
-    "projRec": 3.2,
-    "statLabel": "Rec Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
   },
   {
     "name": "Rashid Shaheed",
@@ -264,30 +144,6 @@
     "gameTime": "2026-12-08T01:15Z"
   },
   {
-    "name": "Dalton Schultz",
-    "team": "Houston Texans",
-    "opponent": "Pittsburgh Steelers",
-    "position": "TE",
-    "projYards": 40,
-    "projTDs": 0.24,
-    "projRec": 3.9,
-    "statLabel": "Rec Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
-  },
-  {
-    "name": "Pat Freiermuth",
-    "team": "Pittsburgh Steelers",
-    "opponent": "Houston Texans",
-    "position": "TE",
-    "projYards": 26,
-    "projTDs": 0.16,
-    "projRec": 2.7,
-    "statLabel": "Rec Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
-  },
-  {
     "name": "AJ Barner",
     "team": "Seattle Seahawks",
     "opponent": "Dallas Cowboys",
@@ -298,17 +154,5 @@
     "statLabel": "Rec Yds",
     "matchup": "Dallas Cowboys @ Seattle Seahawks",
     "gameTime": "2026-12-08T01:15Z"
-  },
-  {
-    "name": "Darnell Washington",
-    "team": "Pittsburgh Steelers",
-    "opponent": "Houston Texans",
-    "position": "TE",
-    "projYards": 23,
-    "projTDs": 0.13,
-    "projRec": 1.9,
-    "statLabel": "Rec Yds",
-    "matchup": "Houston Texans @ Pittsburgh Steelers",
-    "gameTime": "2026-12-07T01:20Z"
   }
 ]

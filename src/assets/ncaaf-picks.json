@@ -1,16 +1,16 @@
 [
   {
-    "gameId": 401862844,
+    "gameId": "401862844",
     "homeTeam": "Army",
     "awayTeam": "Navy",
-    "predictedHomeScore": 32.94,
-    "predictedAwayScore": 24.85,
+    "predictedHomeScore": 35.03,
+    "predictedAwayScore": 26.08,
     "pick": "Army",
-    "winProb": 0.725,
+    "winProb": 0.745,
     "confidence": "Elite",
-    "vegasSpread": 1.0,
-    "spreadEdge": 7.1,
-    "gameTime": "2026-12-12T20:00:00.000Z",
+    "vegasSpread": null,
+    "spreadEdge": null,
+    "gameTime": "2026-12-12T20:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
     "rank": 1

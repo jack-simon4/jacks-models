@@ -8,25 +8,10 @@
     "predictedAwayScore": 20.31,
     "pick": "Seattle Seahawks",
     "winProb": 0.989,
-    "spread": -7.0,
-    "vegasSpread": 7.0,
-    "spreadEdge": 8.0,
+    "spread": -6.0,
+    "vegasSpread": 6.0,
+    "spreadEdge": 9.0,
     "gameTime": "2026-12-08T01:15Z",
     "confidence": "Elite"
-  },
-  {
-    "homeTeam": "Pittsburgh Steelers",
-    "awayTeam": "Houston Texans",
-    "homePredicted": 20.55,
-    "awayPredicted": 23.95,
-    "predictedHomeScore": 20.55,
-    "predictedAwayScore": 23.95,
-    "pick": "Houston Texans",
-    "winProb": 0.735,
-    "spread": 2.5,
-    "vegasSpread": -2.5,
-    "spreadEdge": -0.9,
-    "gameTime": "2026-12-07T01:20Z",
-    "confidence": ""
   }
 ]

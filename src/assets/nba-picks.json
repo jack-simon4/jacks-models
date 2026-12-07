@@ -1,5 +1,20 @@
 [
   {
+    "homeTeam": "Chicago Bulls",
+    "awayTeam": "Brooklyn Nets",
+    "predictedHomeScore": 139.0,
+    "predictedAwayScore": 132.0,
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "pick": "Chicago Bulls",
+    "winProb": 0.636,
+    "confidence": "Lean",
+    "vegasSpread": 1.5,
+    "spreadEdge": 5.5,
+    "gameTime": "2026-12-08T01:00Z",
+    "rank": 1
+  },
+  {
     "homeTeam": "Memphis Grizzlies",
     "awayTeam": "San Antonio Spurs",
     "predictedHomeScore": 124.0,
@@ -9,10 +24,10 @@
     "pick": "San Antonio Spurs",
     "winProb": 0.56,
     "confidence": "Lean",
-    "vegasSpread": -7.5,
-    "spreadEdge": 4.5,
+    "vegasSpread": -8.5,
+    "spreadEdge": 5.5,
     "gameTime": "2026-12-09T02:30Z",
-    "rank": 1
+    "rank": 2
   },
   {
     "homeTeam": "Toronto Raptors",
@@ -23,25 +38,25 @@
     "actualAwayScore": null,
     "pick": "Toronto Raptors",
     "winProb": 0.69,
-    "confidence": "Elite",
-    "vegasSpread": null,
-    "spreadEdge": null,
+    "confidence": "Lean",
+    "vegasSpread": 5.5,
+    "spreadEdge": 4.5,
     "gameTime": "2026-12-08T00:30Z",
-    "rank": 2
+    "rank": 3
   },
   {
-    "homeTeam": "Chicago Bulls",
-    "awayTeam": "Brooklyn Nets",
-    "predictedHomeScore": 138.0,
-    "predictedAwayScore": 132.0,
+    "homeTeam": "New Orleans Pelicans",
+    "awayTeam": "Golden State Warriors",
+    "predictedHomeScore": 128.0,
+    "predictedAwayScore": 127.0,
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "pick": "Chicago Bulls",
-    "winProb": 0.618,
-    "confidence": "Strong",
-    "vegasSpread": null,
-    "spreadEdge": null,
+    "pick": "New Orleans Pelicans",
+    "winProb": 0.52,
+    "confidence": "Lean",
+    "vegasSpread": -2.5,
+    "spreadEdge": 3.5,
     "gameTime": "2026-12-08T01:00Z",
-    "rank": 3
+    "rank": 4
   }
 ]
