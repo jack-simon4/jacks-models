@@ -12,6 +12,7 @@ import csv
 import json
 import math
 import os
+import time
 import requests
 from datetime import datetime, timedelta, timezone
 
@@ -187,11 +188,38 @@ def save_to_firestore(games_data: list):
         now_utc = datetime.now(timezone.utc)
 
         created = updated = skipped = 0
+
+        # Phase 1: build (doc_id, doc_ref, entry) tuples
+        pairs = []
         for entry in games_data:
             doc_id  = f'nhl_{entry["gameId"]}'
             doc_ref = db.collection('games').document(doc_id)
-            existing = doc_ref.get()
+            pairs.append((doc_id, doc_ref, entry))
 
+        # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
+        existing = {}
+        all_refs = [doc_ref for _, doc_ref, _ in pairs]
+        chunk_size = 25
+        for i in range(0, len(all_refs), chunk_size):
+            chunk = all_refs[i:i + chunk_size]
+            for attempt in range(1, 4):
+                try:
+                    for snap in db.get_all(chunk):
+                        existing[snap.id] = snap
+                    break
+                except Exception as exc:
+                    if '429' in str(exc) and attempt < 3:
+                        wait = 30 * attempt
+                        print(f'[NHL Picks] 429 on batch read — retrying in {wait}s...')
+                        time.sleep(wait)
+                    else:
+                        print(f'[NHL Picks] Batch read error: {exc}')
+                        break
+            time.sleep(0.3)
+
+        # Phase 3: process each entry using the pre-fetched snapshot
+        for doc_id, doc_ref, entry in pairs:
+            snap        = existing.get(doc_id)
             actual_home = entry.get('actualHomeScore')
             actual_away = entry.get('actualAwayScore')
 
@@ -206,8 +234,15 @@ def save_to_firestore(games_data: list):
                 except ValueError:
                     pass
 
-            if existing.exists:
-                existing_data = existing.to_dict()
+            if snap and snap.exists:
+                existing_data = snap.to_dict()
+                pred_fields = {
+                    'predictedHomeScore': entry['predictedHomeScore'],
+                    'predictedAwayScore': entry['predictedAwayScore'],
+                    'pick':               entry.get('pick', ''),
+                    'winProb':            entry.get('winProb', 0),
+                    'confidence':         entry.get('confidence', ''),
+                }
                 if actual_home is not None and existing_data.get('actualHomeScore') is None:
                     doc_ref.update({
                         'actualHomeScore': actual_home,
@@ -216,13 +251,12 @@ def save_to_firestore(games_data: list):
                     print(f'  [Updated] {entry["awayTeam"]} @ {entry["homeTeam"]}: {actual_away}-{actual_home}')
                     updated += 1
                 elif existing_data.get('actualHomeScore') is None and not prediction_locked:
-                    doc_ref.update({
-                        'predictedHomeScore': entry['predictedHomeScore'],
-                        'predictedAwayScore': entry['predictedAwayScore'],
-                        'pick':               entry.get('pick', ''),
-                        'winProb':            entry.get('winProb', 0),
-                        'confidence':         entry.get('confidence', ''),
-                    })
+                    doc_ref.update(pred_fields)
+                    updated += 1
+                elif existing_data.get('predictedHomeScore') is None:
+                    # Completed game missing prediction (results script ran first) — backfill
+                    doc_ref.update(pred_fields)
+                    print(f'  [Backfill] {entry["awayTeam"]} @ {entry["homeTeam"]}')
                     updated += 1
                 else:
                     skipped += 1
