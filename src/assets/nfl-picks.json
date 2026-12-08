@@ -8,9 +8,9 @@
     "predictedAwayScore": 20.31,
     "pick": "Seattle Seahawks",
     "winProb": 0.989,
-    "spread": -6.0,
-    "vegasSpread": 6.0,
-    "spreadEdge": 9.0,
+    "spread": 0.0,
+    "vegasSpread": -0.0,
+    "spreadEdge": 15.0,
     "gameTime": "2026-12-08T01:15Z",
     "confidence": "Elite"
   }
