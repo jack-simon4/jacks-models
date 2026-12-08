@@ -21,6 +21,7 @@ import csv
 import json
 import math
 import os
+import time
 
 ASSETS     = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 STATS_PATH = os.path.join(ASSETS, 'NFL-Stats.csv')
@@ -210,6 +211,9 @@ def save_to_firestore(picks: list):
         db   = fb_firestore.client(app)
 
         created = updated = skipped = 0
+
+        # Phase 1: build (doc_id, doc_ref, pick) tuples
+        pairs = []
         for p in picks:
             home     = p['homeTeam']
             away     = p['awayTeam']
@@ -219,10 +223,38 @@ def save_to_firestore(picks: list):
             a_norm   = away.replace(' ', '_').replace("'", '')
             doc_id   = f'nfl_{h_norm}_{a_norm}_{date_str}'
             doc_ref  = db.collection('games').document(doc_id)
-            existing = doc_ref.get()
+            pairs.append((doc_id, doc_ref, p))
 
-            if existing.exists:
-                existing_data = existing.to_dict()
+        # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
+        existing = {}
+        all_refs = [doc_ref for _, doc_ref, _ in pairs]
+        chunk_size = 25
+        for i in range(0, len(all_refs), chunk_size):
+            chunk = all_refs[i:i + chunk_size]
+            for attempt in range(1, 4):
+                try:
+                    for snap in db.get_all(chunk):
+                        existing[snap.id] = snap
+                    break
+                except Exception as exc:
+                    if '429' in str(exc) and attempt < 3:
+                        wait = 30 * attempt
+                        print(f'[NFL Picks] 429 on batch read — retrying in {wait}s...')
+                        time.sleep(wait)
+                    else:
+                        print(f'[NFL Picks] Batch read error: {exc}')
+                        break
+            time.sleep(0.5)
+
+        # Phase 3: process each pick using the pre-fetched snapshot
+        for doc_id, doc_ref, p in pairs:
+            home  = p['homeTeam']
+            away  = p['awayTeam']
+            gt    = p.get('gameTime', '')
+            snap  = existing.get(doc_id)
+
+            if snap and snap.exists:
+                existing_data = snap.to_dict()
                 pred_update = {
                     'predictedHomeScore': p['predictedHomeScore'],
                     'predictedAwayScore': p['predictedAwayScore'],
@@ -245,28 +277,28 @@ def save_to_firestore(picks: list):
                     updated += 1
                 else:
                     skipped += 1
-                continue
-
-            doc_ref.set({
-                'sport':              'NFL',
-                'homeTeam':           home,
-                'awayTeam':           away,
-                'predictedHomeScore': p['predictedHomeScore'],
-                'predictedAwayScore': p['predictedAwayScore'],
-                'actualHomeScore':    None,
-                'actualAwayScore':    None,
-                'pick':               p.get('pick', ''),
-                'winProb':            p.get('winProb', 0),
-                'spread':             p.get('spread', 0),
-                'vegasSpread':        p.get('vegasSpread', p.get('spread', 0)),
-                'spreadEdge':         p.get('spreadEdge'),
-                'confidence':         p.get('confidence', ''),
-                'gameTime':           gt,
-                'gameDate':           date_str,
-                'timestamp':          fb_firestore.SERVER_TIMESTAMP,
-            })
-            print(f'  [Saved] {away} @ {home}')
-            created += 1
+            else:
+                date_str = gt[:10] if gt else ''
+                doc_ref.set({
+                    'sport':              'NFL',
+                    'homeTeam':           home,
+                    'awayTeam':           away,
+                    'predictedHomeScore': p['predictedHomeScore'],
+                    'predictedAwayScore': p['predictedAwayScore'],
+                    'actualHomeScore':    None,
+                    'actualAwayScore':    None,
+                    'pick':               p.get('pick', ''),
+                    'winProb':            p.get('winProb', 0),
+                    'spread':             p.get('spread', 0),
+                    'vegasSpread':        p.get('vegasSpread', p.get('spread', 0)),
+                    'spreadEdge':         p.get('spreadEdge'),
+                    'confidence':         p.get('confidence', ''),
+                    'gameTime':           gt,
+                    'gameDate':           date_str,
+                    'timestamp':          fb_firestore.SERVER_TIMESTAMP,
+                })
+                print(f'  [Saved] {away} @ {home}')
+                created += 1
 
         firebase_admin.delete_app(app)
         print(f'[NFL Picks] Firestore: {created} created, {updated} updated, {skipped} skipped.')

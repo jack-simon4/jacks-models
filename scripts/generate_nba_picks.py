@@ -20,6 +20,7 @@ import csv
 import json
 import math
 import os
+import time
 import requests
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -223,9 +224,11 @@ def save_to_firestore(picks_data: list):
         app  = firebase_admin.initialize_app(cred, name='nba_picks')
         db   = fb_firestore.client(app)
 
-        now_utc   = datetime.now(timezone.utc)
+        now_utc = datetime.now(timezone.utc)
         created = updated = skipped = 0
 
+        # Phase 1: build (doc_id, doc_ref, pick) tuples
+        pairs = []
         for p in picks_data:
             home     = p['homeTeam']
             away     = p['awayTeam']
@@ -235,8 +238,36 @@ def save_to_firestore(picks_data: list):
             a_norm   = away.replace(' ', '_').replace("'", '')
             doc_id   = f'nba_{h_norm}_{a_norm}_{date_str}'
             doc_ref  = db.collection('games').document(doc_id)
-            existing = doc_ref.get()
+            pairs.append((doc_id, doc_ref, p))
 
+        # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
+        existing = {}
+        all_refs = [doc_ref for _, doc_ref, _ in pairs]
+        chunk_size = 25
+        for i in range(0, len(all_refs), chunk_size):
+            chunk = all_refs[i:i + chunk_size]
+            for attempt in range(1, 4):
+                try:
+                    for snap in db.get_all(chunk):
+                        existing[snap.id] = snap
+                    break
+                except Exception as exc:
+                    if '429' in str(exc) and attempt < 3:
+                        wait = 30 * attempt
+                        print(f'[NBA Picks] 429 on batch read — retrying in {wait}s...')
+                        time.sleep(wait)
+                    else:
+                        print(f'[NBA Picks] Batch read error: {exc}')
+                        break
+            time.sleep(0.3)
+
+        # Phase 3: process each pick using the pre-fetched snapshot
+        for doc_id, doc_ref, p in pairs:
+            home        = p['homeTeam']
+            away        = p['awayTeam']
+            gt          = p.get('gameTime', '')
+            date_str    = gt[:10] if gt else ''
+            snap        = existing.get(doc_id)
             actual_home = p.get('actualHomeScore')
             actual_away = p.get('actualAwayScore')
 
@@ -249,8 +280,8 @@ def save_to_firestore(picks_data: list):
                 except ValueError:
                     pass
 
-            if existing.exists:
-                existing_data = existing.to_dict()
+            if snap and snap.exists:
+                existing_data = snap.to_dict()
                 pred_fields = {
                     'predictedHomeScore': p['predictedHomeScore'],
                     'predictedAwayScore': p['predictedAwayScore'],
