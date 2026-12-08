@@ -2,15 +2,15 @@
   {
     "homeTeam": "Seattle Seahawks",
     "awayTeam": "Dallas Cowboys",
-    "homePredicted": 35.33,
-    "awayPredicted": 20.31,
-    "predictedHomeScore": 35.33,
-    "predictedAwayScore": 20.31,
+    "homePredicted": 35.79,
+    "awayPredicted": 20.29,
+    "predictedHomeScore": 35.79,
+    "predictedAwayScore": 20.29,
     "pick": "Seattle Seahawks",
-    "winProb": 0.989,
+    "winProb": 0.991,
     "spread": 0.0,
     "vegasSpread": -0.0,
-    "spreadEdge": 15.0,
+    "spreadEdge": 15.5,
     "gameTime": "2026-12-08T01:15Z",
     "confidence": "Elite"
   }
