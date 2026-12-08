@@ -666,87 +666,106 @@ def save_to_firestore(all_matches: dict[str, list], stats: dict):
 
     created = updated = skipped = 0
 
+    # Phase 1: build candidate list, pre-filter and pre-compute predictions
+    pairs = []  # (doc_id, doc_ref, league_name, m, home_csv, away_csv, h_xg, a_xg, wp)
     for code, matches in all_matches.items():
         prefix      = LEAGUES[code]['prefix']
         league_name = LEAGUES[code]['name']
-
         for m in matches:
-            status   = m.get('status', '')
+            status    = m.get('status', '')
             game_time = m.get('utcDate', '')
             try:
                 match_dt = datetime.fromisoformat(game_time.replace('Z', '+00:00'))
             except ValueError:
                 skipped += 1
                 continue
-
-            # Only track games within a rolling window
             if match_dt < look_back or match_dt > look_forward:
                 skipped += 1
                 continue
-
             home_fd  = m.get('homeTeam', {}).get('name', '')
             away_fd  = m.get('awayTeam', {}).get('name', '')
             home_csv = FD_TO_CSV.get(home_fd, home_fd)
             away_csv = FD_TO_CSV.get(away_fd, away_fd)
-
             if home_csv not in stats or away_csv not in stats:
                 skipped += 1
                 continue
-
             h_xg, a_xg = soccer_prediction(stats[home_csv], stats[away_csv])
             wp          = win_prob(h_xg, a_xg)
+            doc_id      = f'{prefix}_{m.get("id")}'
+            doc_ref     = db.collection('games').document(doc_id)
+            pairs.append((doc_id, doc_ref, league_name, m, home_csv, away_csv, h_xg, a_xg, wp))
 
-            actual_home = actual_away = None
-            if status == 'FINISHED':
-                ft          = m.get('score', {}).get('fullTime', {})
-                actual_home = ft.get('home')
-                actual_away = ft.get('away')
+    # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
+    existing   = {}
+    all_refs   = [doc_ref for _, doc_ref, *_ in pairs]
+    chunk_size = 25
+    for i in range(0, len(all_refs), chunk_size):
+        chunk = all_refs[i:i + chunk_size]
+        for attempt in range(1, 4):
+            try:
+                for snap in db.get_all(chunk):
+                    existing[snap.id] = snap
+                break
+            except Exception as exc:
+                if '429' in str(exc) and attempt < 3:
+                    wait = 30 * attempt
+                    print(f'[Soccer] 429 on batch read — retrying in {wait}s...')
+                    time.sleep(wait)
+                else:
+                    print(f'[Soccer] Batch read error: {exc}')
+                    break
+        time.sleep(0.3)
 
-            doc_id   = f'{prefix}_{m.get("id")}'
-            doc_ref  = db.collection('games').document(doc_id)
-            existing = doc_ref.get()
+    # Phase 3: process each match using the pre-fetched snapshot
+    for doc_id, doc_ref, league_name, m, home_csv, away_csv, h_xg, a_xg, wp in pairs:
+        status    = m.get('status', '')
+        game_time = m.get('utcDate', '')
+        snap      = existing.get(doc_id)
 
-            if existing.exists:
-                existing_data  = existing.to_dict()
-                needs_scores   = actual_home is not None and existing_data.get('actualHomeScore') is None
-                needs_gametime = not existing_data.get('gameTime') and game_time
+        actual_home = actual_away = None
+        if status == 'FINISHED':
+            ft          = m.get('score', {}).get('fullTime', {})
+            actual_home = ft.get('home')
+            actual_away = ft.get('away')
 
-                if needs_scores or needs_gametime:
-                    update_data = {}
-                    if needs_scores:
-                        update_data['actualHomeScore'] = int(actual_home)
-                        update_data['actualAwayScore'] = int(actual_away)
-                        print(f'  [Updated] {away_csv} @ {home_csv}: {actual_away}-{actual_home}')
-                    if needs_gametime:
-                        update_data['gameTime'] = game_time
-                        update_data['gameDate'] = game_time[:10]
-                        print(f'  [Patched gameTime] {away_csv} @ {home_csv}: {game_time}')
-                    doc_ref.update(update_data)
-                    updated += 1
-                    time.sleep(0.1)
-            else:
-                if status not in ('FINISHED', 'SCHEDULED', 'TIMED', *ACTIVE_STATUSES):
-                    skipped += 1
-                    continue
-                doc_ref.set({
-                    'sport':              'Soccer',
-                    'league':             league_name,
-                    'homeTeam':           home_csv,
-                    'awayTeam':           away_csv,
-                    'predictedHomeScore': h_xg,
-                    'predictedAwayScore': a_xg,
-                    'actualHomeScore':    int(actual_home) if actual_home is not None else None,
-                    'actualAwayScore':    int(actual_away) if actual_away is not None else None,
-                    'winProb':            wp,
-                    'gameDate':           game_time[:10],
-                    'gameTime':           game_time,
-                    'matchId':            m.get('id'),
-                    'timestamp':          fb_firestore.SERVER_TIMESTAMP,
-                })
-                label = f'{actual_away}-{actual_home}' if actual_home is not None else 'upcoming'
-                print(f'  [Saved] {away_csv} @ {home_csv} ({league_name}, {label})')
-                created += 1
-                time.sleep(0.1)
+        if snap and snap.exists:
+            existing_data  = snap.to_dict()
+            needs_scores   = actual_home is not None and existing_data.get('actualHomeScore') is None
+            needs_gametime = not existing_data.get('gameTime') and game_time
+            if needs_scores or needs_gametime:
+                update_data = {}
+                if needs_scores:
+                    update_data['actualHomeScore'] = int(actual_home)
+                    update_data['actualAwayScore'] = int(actual_away)
+                    print(f'  [Updated] {away_csv} @ {home_csv}: {actual_away}-{actual_home}')
+                if needs_gametime:
+                    update_data['gameTime'] = game_time
+                    update_data['gameDate'] = game_time[:10]
+                    print(f'  [Patched gameTime] {away_csv} @ {home_csv}: {game_time}')
+                doc_ref.update(update_data)
+                updated += 1
+        else:
+            if status not in ('FINISHED', 'SCHEDULED', 'TIMED', *ACTIVE_STATUSES):
+                skipped += 1
+                continue
+            doc_ref.set({
+                'sport':              'Soccer',
+                'league':             league_name,
+                'homeTeam':           home_csv,
+                'awayTeam':           away_csv,
+                'predictedHomeScore': h_xg,
+                'predictedAwayScore': a_xg,
+                'actualHomeScore':    int(actual_home) if actual_home is not None else None,
+                'actualAwayScore':    int(actual_away) if actual_away is not None else None,
+                'winProb':            wp,
+                'gameDate':           game_time[:10],
+                'gameTime':           game_time,
+                'matchId':            m.get('id'),
+                'timestamp':          fb_firestore.SERVER_TIMESTAMP,
+            })
+            label = f'{actual_away}-{actual_home}' if actual_home is not None else 'upcoming'
+            print(f'  [Saved] {away_csv} @ {home_csv} ({league_name}, {label})')
+            created += 1
 
     firebase_admin.delete_app(app)
     print(f'[Soccer] Firestore: {created} created, {updated} score-updated, {skipped} skipped.')
