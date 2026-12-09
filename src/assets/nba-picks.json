@@ -8,9 +8,9 @@
     "actualAwayScore": null,
     "pick": "San Antonio Spurs",
     "winProb": 0.56,
-    "confidence": "Lean",
-    "vegasSpread": -8.5,
-    "spreadEdge": 5.5,
+    "confidence": "Strong",
+    "vegasSpread": -9.5,
+    "spreadEdge": 6.5,
     "gameTime": "2026-12-09T02:30Z",
     "rank": 1
   },
