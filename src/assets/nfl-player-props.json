@@ -348,16 +348,16 @@
     "gameTime": "2026-12-13T18:00Z"
   },
   {
-    "name": "Justin Jefferson",
-    "team": "Minnesota Vikings",
-    "opponent": "New England Patriots",
+    "name": "Nico Collins",
+    "team": "Houston Texans",
+    "opponent": "Washington Commanders",
     "position": "WR",
-    "projYards": 70,
-    "projTDs": 0.39,
-    "projRec": 5.6,
+    "projYards": 69,
+    "projTDs": 0.36,
+    "projRec": 5.2,
     "statLabel": "Rec Yds",
-    "matchup": "Minnesota Vikings @ New England Patriots",
-    "gameTime": "2026-12-11T01:15Z"
+    "matchup": "Houston Texans @ Washington Commanders",
+    "gameTime": "2026-12-13T18:00Z"
   },
   {
     "name": "Brock Bowers",
@@ -432,18 +432,6 @@
     "gameTime": "2026-12-13T18:00Z"
   },
   {
-    "name": "TJ Hockenson",
-    "team": "Minnesota Vikings",
-    "opponent": "New England Patriots",
-    "position": "TE",
-    "projYards": 44,
-    "projTDs": 0.23,
-    "projRec": 4.2,
-    "statLabel": "Rec Yds",
-    "matchup": "Minnesota Vikings @ New England Patriots",
-    "gameTime": "2026-12-11T01:15Z"
-  },
-  {
     "name": "Dalton Kincaid",
     "team": "Buffalo Bills",
     "opponent": "Green Bay Packers",
@@ -477,6 +465,18 @@
     "projRec": 3.6,
     "statLabel": "Rec Yds",
     "matchup": "Houston Texans @ Washington Commanders",
+    "gameTime": "2026-12-13T18:00Z"
+  },
+  {
+    "name": "Colston Loveland",
+    "team": "Chicago Bears",
+    "opponent": "Miami Dolphins",
+    "position": "TE",
+    "projYards": 35,
+    "projTDs": 0.24,
+    "projRec": 3.6,
+    "statLabel": "Rec Yds",
+    "matchup": "Chicago Bears @ Miami Dolphins",
     "gameTime": "2026-12-13T18:00Z"
   }
 ]

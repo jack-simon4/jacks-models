@@ -1,20 +1,5 @@
 [
   {
-    "homeTeam": "New England Patriots",
-    "awayTeam": "Minnesota Vikings",
-    "homePredicted": 26.28,
-    "awayPredicted": 17.34,
-    "predictedHomeScore": 26.28,
-    "predictedAwayScore": 17.34,
-    "pick": "New England Patriots",
-    "winProb": 0.936,
-    "spread": 4.5,
-    "vegasSpread": -4.5,
-    "spreadEdge": 13.4,
-    "gameTime": "2026-12-11T01:15Z",
-    "confidence": "Elite"
-  },
-  {
     "homeTeam": "Miami Dolphins",
     "awayTeam": "Chicago Bears",
     "homePredicted": 23.14,
@@ -60,21 +45,6 @@
     "confidence": "Elite"
   },
   {
-    "homeTeam": "Seattle Seahawks",
-    "awayTeam": "New York Giants",
-    "homePredicted": 31.48,
-    "awayPredicted": 17.8,
-    "predictedHomeScore": 31.48,
-    "predictedAwayScore": 17.8,
-    "pick": "Seattle Seahawks",
-    "winProb": 0.984,
-    "spread": -7.5,
-    "vegasSpread": 7.5,
-    "spreadEdge": 6.2,
-    "gameTime": "2026-12-13T21:25Z",
-    "confidence": "Strong"
-  },
-  {
     "homeTeam": "Washington Commanders",
     "awayTeam": "Houston Texans",
     "homePredicted": 18.15,
@@ -87,6 +57,21 @@
     "vegasSpread": -3.0,
     "spreadEdge": -5.7,
     "gameTime": "2026-12-13T18:00Z",
+    "confidence": "Strong"
+  },
+  {
+    "homeTeam": "Seattle Seahawks",
+    "awayTeam": "New York Giants",
+    "homePredicted": 31.48,
+    "awayPredicted": 17.8,
+    "predictedHomeScore": 31.48,
+    "predictedAwayScore": 17.8,
+    "pick": "Seattle Seahawks",
+    "winProb": 0.984,
+    "spread": -8.5,
+    "vegasSpread": 8.5,
+    "spreadEdge": 5.2,
+    "gameTime": "2026-12-13T21:25Z",
     "confidence": "Strong"
   },
   {
@@ -150,21 +135,6 @@
     "confidence": ""
   },
   {
-    "homeTeam": "Philadelphia Eagles",
-    "awayTeam": "Indianapolis Colts",
-    "homePredicted": 24.06,
-    "awayPredicted": 20.7,
-    "predictedHomeScore": 24.06,
-    "predictedAwayScore": 20.7,
-    "pick": "Philadelphia Eagles",
-    "winProb": 0.733,
-    "spread": -2.5,
-    "vegasSpread": 2.5,
-    "spreadEdge": 0.9,
-    "gameTime": "2026-12-13T18:00Z",
-    "confidence": ""
-  },
-  {
     "homeTeam": "Cincinnati Bengals",
     "awayTeam": "Kansas City Chiefs",
     "homePredicted": 25.16,
@@ -191,6 +161,21 @@
     "spread": -2.5,
     "vegasSpread": 2.5,
     "spreadEdge": 0.8,
+    "gameTime": "2026-12-13T18:00Z",
+    "confidence": ""
+  },
+  {
+    "homeTeam": "Philadelphia Eagles",
+    "awayTeam": "Indianapolis Colts",
+    "homePredicted": 24.06,
+    "awayPredicted": 20.7,
+    "predictedHomeScore": 24.06,
+    "predictedAwayScore": 20.7,
+    "pick": "Philadelphia Eagles",
+    "winProb": 0.733,
+    "spread": -3.0,
+    "vegasSpread": 3.0,
+    "spreadEdge": 0.4,
     "gameTime": "2026-12-13T18:00Z",
     "confidence": ""
   },
