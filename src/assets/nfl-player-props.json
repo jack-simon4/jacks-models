@@ -108,15 +108,15 @@
     "gameTime": "2026-12-13T18:00Z"
   },
   {
-    "name": "Cam Ward",
-    "team": "Tennessee Titans",
-    "opponent": "Detroit Lions",
+    "name": "Spencer Rattler",
+    "team": "New Orleans Saints",
+    "opponent": "Carolina Panthers",
     "position": "QB",
-    "projYards": 245,
-    "projTDs": 1.76,
+    "projYards": 246,
+    "projTDs": 1.61,
     "projRec": null,
     "statLabel": "Pass Yds",
-    "matchup": "Tennessee Titans @ Detroit Lions",
+    "matchup": "New Orleans Saints @ Carolina Panthers",
     "gameTime": "2026-12-13T18:00Z"
   },
   {
@@ -312,18 +312,6 @@
     "gameTime": "2026-12-15T01:15Z"
   },
   {
-    "name": "Chris Olave",
-    "team": "New Orleans Saints",
-    "opponent": "Carolina Panthers",
-    "position": "WR",
-    "projYards": 78,
-    "projTDs": 0.42,
-    "projRec": 5.9,
-    "statLabel": "Rec Yds",
-    "matchup": "New Orleans Saints @ Carolina Panthers",
-    "gameTime": "2026-12-13T18:00Z"
-  },
-  {
     "name": "JaMarr Chase",
     "team": "Cincinnati Bengals",
     "opponent": "Kansas City Chiefs",
@@ -333,6 +321,18 @@
     "projRec": 5.8,
     "statLabel": "Rec Yds",
     "matchup": "Kansas City Chiefs @ Cincinnati Bengals",
+    "gameTime": "2026-12-13T18:00Z"
+  },
+  {
+    "name": "Chris Olave",
+    "team": "New Orleans Saints",
+    "opponent": "Carolina Panthers",
+    "position": "WR",
+    "projYards": 76,
+    "projTDs": 0.41,
+    "projRec": 5.8,
+    "statLabel": "Rec Yds",
+    "matchup": "New Orleans Saints @ Carolina Panthers",
     "gameTime": "2026-12-13T18:00Z"
   },
   {
@@ -420,18 +420,6 @@
     "gameTime": "2026-12-13T18:00Z"
   },
   {
-    "name": "Dallas Goedert",
-    "team": "Philadelphia Eagles",
-    "opponent": "Indianapolis Colts",
-    "position": "TE",
-    "projYards": 45,
-    "projTDs": 0.26,
-    "projRec": 4.2,
-    "statLabel": "Rec Yds",
-    "matchup": "Indianapolis Colts @ Philadelphia Eagles",
-    "gameTime": "2026-12-13T18:00Z"
-  },
-  {
     "name": "Dalton Kincaid",
     "team": "Buffalo Bills",
     "opponent": "Green Bay Packers",
@@ -468,15 +456,27 @@
     "gameTime": "2026-12-13T18:00Z"
   },
   {
-    "name": "Colston Loveland",
-    "team": "Chicago Bears",
-    "opponent": "Miami Dolphins",
+    "name": "Michael Mayer",
+    "team": "Las Vegas Raiders",
+    "opponent": "Los Angeles Chargers",
     "position": "TE",
-    "projYards": 35,
-    "projTDs": 0.24,
-    "projRec": 3.6,
+    "projYards": 34,
+    "projTDs": 0.18,
+    "projRec": 3.3,
     "statLabel": "Rec Yds",
-    "matchup": "Chicago Bears @ Miami Dolphins",
+    "matchup": "Los Angeles Chargers @ Las Vegas Raiders",
+    "gameTime": "2026-12-13T21:05Z"
+  },
+  {
+    "name": "Chigoziem Okonkwo",
+    "team": "Washington Commanders",
+    "opponent": "Houston Texans",
+    "position": "TE",
+    "projYards": 34,
+    "projTDs": 0.23,
+    "projRec": 3.4,
+    "statLabel": "Rec Yds",
+    "matchup": "Houston Texans @ Washington Commanders",
     "gameTime": "2026-12-13T18:00Z"
   }
 ]
