@@ -8,9 +8,9 @@
     "predictedAwayScore": 27.14,
     "pick": "Chicago Bears",
     "winProb": 0.769,
-    "spread": 15.5,
-    "vegasSpread": -15.5,
-    "spreadEdge": 11.5,
+    "spread": 16.5,
+    "vegasSpread": -16.5,
+    "spreadEdge": 12.5,
     "gameTime": "2026-12-13T18:00Z",
     "confidence": "Elite"
   },
@@ -38,11 +38,11 @@
     "predictedAwayScore": 19.71,
     "pick": "Detroit Lions",
     "winProb": 0.994,
-    "spread": -10.0,
-    "vegasSpread": 10.0,
-    "spreadEdge": 6.9,
+    "spread": -9.5,
+    "vegasSpread": 9.5,
+    "spreadEdge": 7.4,
     "gameTime": "2026-12-13T18:00Z",
-    "confidence": "Strong"
+    "confidence": "Elite"
   },
   {
     "homeTeam": "Washington Commanders",
