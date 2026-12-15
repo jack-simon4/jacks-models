@@ -53,16 +53,25 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.metaService.updateTag({ name: 'description', content: "Free stat-driven sports predictions for NFL, NBA, MLB, NHL, NCAAF, NCAAM and Soccer. Run any matchup instantly." });
     this.loadAllPicks();
     this.loadNFLProps();
-    this.subs.add(this.gameStats.sportStats$.subscribe(map => {
+    this.subs.add(this.gameStats.games$.subscribe(games => {
+      const completed = games.filter(g =>
+        g.actualHomeScore    != null && g.actualAwayScore    != null &&
+        g.predictedHomeScore != null && g.predictedAwayScore != null
+      );
       this.homeStats = this.homeStats.map(s => {
-        const dyn = map.get(s.sport);
-        if (!dyn || dyn.games === 0) return s;
+        const sg = completed.filter(g => g.sport === s.sport);
+        if (sg.length === 0) return { ...s, mlPct: null, atsPct: null, atsTot: 0, games: 0 };
+        const mlWins    = sg.filter(g => this.gameStats.mlCorrect(g)).length;
+        const atsWins   = sg.filter(g => this.gameStats.atsResult(g) === 'win').length;
+        const atsLosses = sg.filter(g => this.gameStats.atsResult(g) === 'loss').length;
+        const atsPushes = sg.filter(g => this.gameStats.atsResult(g) === 'push').length;
+        const atsDec    = atsWins + atsLosses;
         return {
-          sport: s.sport,
-          mlPct: dyn.mlPct,
-          atsPct: dyn.atsTot > 0 ? dyn.atsPct : null,
-          atsTot: dyn.atsTot,
-          games: dyn.games,
+          sport:   s.sport,
+          mlPct:   Math.round(mlWins / sg.length * 100),
+          atsPct:  atsDec > 0 ? Math.round(atsWins / atsDec * 100) : null,
+          atsTot:  atsWins + atsLosses + atsPushes,
+          games:   sg.length,
         };
       });
     }));
