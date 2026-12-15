@@ -11,12 +11,15 @@
     <a routerLink="/soccer-scoreboard">Soccer Model</a>
   </div>
 </div>
-
 <div class="container">
   <router-outlet></router-outlet>
 </div>
 
 <footer class="footer">
+  <div class="footer-newsletter">
+    <p class="newsletter-label">📬 Get daily picks in your inbox</p>
+    <app-beehiiv-form></app-beehiiv-form>
+  </div>
   <p class="last-updated">Last Updated: {{ lastUpdated || '…' }} &nbsp;|&nbsp; <a href="https://forms.gle/CMNMhNeis8wBgQs8A" target="_blank">Take our Survey</a></p>
   <p>Patent Pending &nbsp;|&nbsp; &copy; Jack's Models 2026</p>
   <h3>Sports Prediction Models</h3>

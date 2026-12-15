@@ -36,6 +36,7 @@ import { MlbTodayComponent } from './mlb-today/mlb-today.component';
 import { WcTodayComponent } from './wc-today/wc-today.component';
 import { NflPropsComponent } from './nfl-props/nfl-props.component';
 import { WeeklyPicksComponent } from './weekly-picks/weekly-picks.component';
+import { BeehiivFormComponent } from './shared/beehiiv-form/beehiiv-form.component';
 
 
 
@@ -64,6 +65,7 @@ import { WeeklyPicksComponent } from './weekly-picks/weekly-picks.component';
     WcTodayComponent,
     NflPropsComponent,
     WeeklyPicksComponent,
+    BeehiivFormComponent,
   ],
   imports: [
     BrowserModule,

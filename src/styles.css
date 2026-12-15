@@ -68,4 +68,8 @@ html, body {
       font-size: 14px; /* Further reduced font size for compact devices */
     }
   }
-  
+
+/* Beehiiv embed — scale down to fit the footer */
+.beehiiv-embed {
+  zoom: 0.7;
+}

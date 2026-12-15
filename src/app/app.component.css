@@ -109,6 +109,20 @@
   color: #00d4ff;
 }
 
+/* Footer newsletter */
+.footer-newsletter {
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.newsletter-label {
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 10px !important;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .navbar {
