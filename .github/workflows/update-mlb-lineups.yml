@@ -1,10 +1,11 @@
 name: Update MLB Lineups (Hourly)
 
 on:
-  schedule:
-    # 9 AM–1 AM ET (13:00–05:00 UTC) — morning coverage through late West Coast finishes
-    - cron: '0 13-23 * * *'
-    - cron: '0 0-5 * * *'
+  # schedule paused for MLB offseason — re-enable when season resumes
+  # schedule:
+  #   # 9 AM–1 AM ET (13:00–05:00 UTC) — morning coverage through late West Coast finishes
+  #   - cron: '0 13-23 * * *'
+  #   - cron: '0 0-5 * * *'
   workflow_dispatch:
 
 concurrency:

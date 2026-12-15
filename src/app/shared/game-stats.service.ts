@@ -80,7 +80,10 @@ export class GameStatsService {
 
     this.sportStats$ = this.games$.pipe(
       map(games => this.aggregateStats(
-        games.filter(g => g.actualHomeScore != null && g.actualAwayScore != null)
+        games.filter(g =>
+          g.actualHomeScore    != null && g.actualAwayScore    != null &&
+          g.predictedHomeScore != null && g.predictedAwayScore != null
+        )
       )),
       shareReplay(1)
     );
