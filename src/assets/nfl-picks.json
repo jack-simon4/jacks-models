@@ -1,17 +1,17 @@
 [
   {
-    "homeTeam": "Seattle Seahawks",
-    "awayTeam": "Dallas Cowboys",
-    "homePredicted": 35.79,
-    "awayPredicted": 20.29,
-    "predictedHomeScore": 35.79,
-    "predictedAwayScore": 20.29,
-    "pick": "Seattle Seahawks",
-    "winProb": 0.991,
-    "spread": 0.0,
-    "vegasSpread": -0.0,
-    "spreadEdge": 15.5,
-    "gameTime": "2026-12-08T01:15Z",
-    "confidence": "Elite"
+    "homeTeam": "Jacksonville Jaguars",
+    "awayTeam": "Pittsburgh Steelers",
+    "homePredicted": 30.61,
+    "awayPredicted": 19.91,
+    "predictedHomeScore": 30.61,
+    "predictedAwayScore": 19.91,
+    "pick": "Jacksonville Jaguars",
+    "winProb": 0.961,
+    "spread": -6.0,
+    "vegasSpread": 6.0,
+    "spreadEdge": 4.7,
+    "gameTime": "2026-12-15T01:15Z",
+    "confidence": "Strong"
   }
 ]
