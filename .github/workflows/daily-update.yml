@@ -221,6 +221,15 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/send_daily_email.py
 
+      - name: Send subscriber newsletter (Beehiiv)
+        continue-on-error: true
+        env:
+          BEEHIIV_API_KEY: ${{ secrets.BEEHIIV_API_KEY }}
+          BEEHIIV_PUBLICATION_ID: ${{ secrets.BEEHIIV_PUBLICATION_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+          NEWSLETTER_STATUS: confirmed
+        run: python scripts/send_newsletter.py
+
       # ── Commit picks JSON + generated TS ──────────────────────────────────
 
       - name: Commit picks and generated content
