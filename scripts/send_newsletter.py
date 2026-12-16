@@ -518,6 +518,7 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
 
     url     = f'https://api.beehiiv.com/v2/publications/{BEEHIIV_PUBLICATION_ID}/posts'
     payload = json.dumps({
+        'title':         subject,
         'subject':       subject,
         'preview_text':  preview,
         'content':       {'free': html},
@@ -552,6 +553,7 @@ def main():
     yest_et   = (now_et - timedelta(days=1)).strftime('%Y-%m-%d')
     date_hdr  = now_et.strftime('%A, %B %d, %Y').replace(' 0', ' ')
 
+    import time; time.sleep(10)  # let Firestore quota recover after other scripts
     yest_games       = fetch_yesterday_games(yest_et)
     record_html      = build_record_section(yest_games, yest_et)
     closest_html     = build_closest_calls(yest_games)
