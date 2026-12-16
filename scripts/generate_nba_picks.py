@@ -304,7 +304,15 @@ def save_to_firestore(picks_data: list):
                     updated += 1
                 elif existing_data.get('predictedHomeScore') is None:
                     # Completed game missing prediction (results script ran first) — backfill
-                    doc_ref.update(pred_fields)
+                    # Preserve existing vegasSpread/spreadEdge: post-game ESPN often drops odds,
+                    # so don't overwrite a stored value with None on a re-run.
+                    backfill = {k: v for k, v in pred_fields.items()
+                                if k not in ('vegasSpread', 'spreadEdge')}
+                    if existing_data.get('vegasSpread') is None and p.get('vegasSpread') is not None:
+                        backfill['vegasSpread'] = p['vegasSpread']
+                        if p.get('spreadEdge') is not None:
+                            backfill['spreadEdge'] = p['spreadEdge']
+                    doc_ref.update(backfill)
                     updated += 1
                 else:
                     skipped += 1
