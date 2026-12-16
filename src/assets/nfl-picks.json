@@ -2,15 +2,15 @@
   {
     "homeTeam": "Jacksonville Jaguars",
     "awayTeam": "Pittsburgh Steelers",
-    "homePredicted": 30.61,
-    "awayPredicted": 19.91,
-    "predictedHomeScore": 30.61,
-    "predictedAwayScore": 19.91,
+    "homePredicted": 30.45,
+    "awayPredicted": 19.83,
+    "predictedHomeScore": 30.45,
+    "predictedAwayScore": 19.83,
     "pick": "Jacksonville Jaguars",
-    "winProb": 0.961,
+    "winProb": 0.96,
     "spread": -6.0,
     "vegasSpread": 6.0,
-    "spreadEdge": 4.7,
+    "spreadEdge": 4.6,
     "gameTime": "2026-12-15T01:15Z",
     "confidence": "Strong"
   }
