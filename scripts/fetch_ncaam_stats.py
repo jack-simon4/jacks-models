@@ -132,7 +132,11 @@ def main():
         print(f'[NCAAM Stats] {year} not available — trying fallback year {fallback}')
         rows = fetch_csv(fallback)
     if not rows:
-        print('[NCAAM Stats] No data — aborting.')
+        # Barttorvik blocks GitHub Actions IPs; keep the existing CSV rather than failing the workflow.
+        if os.path.exists(OUTPUT):
+            print('[NCAAM Stats] Fetch failed — keeping existing CSV (Barttorvik may be blocking this IP).')
+            sys.exit(0)
+        print('[NCAAM Stats] No data and no existing CSV — aborting.')
         sys.exit(1)
 
     # Parse numeric values
