@@ -263,5 +263,5 @@ jobs:
           FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: |
           printf '%s' "$FIREBASE_SA" > /tmp/gsa.json
-          GOOGLE_APPLICATION_CREDENTIALS=/tmp/gsa.json npx --yes firebase-tools deploy --only hosting --project jesimon4-scoreboard
+          GOOGLE_APPLICATION_CREDENTIALS=/tmp/gsa.json npx --yes firebase-tools@13 deploy --only hosting --project jesimon4-scoreboard
           rm -f /tmp/gsa.json
