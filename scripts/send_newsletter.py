@@ -529,13 +529,14 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
         return
 
     url     = f'https://api.beehiiv.com/v2/publications/{BEEHIIV_PUBLICATION_ID}/posts'
+    # BASE_ validation error means 'params' = the entire request body (Rails convention).
+    # body_content is a top-level field, not nested under content.free.
     payload = json.dumps({
-        'title':         subject,
-        'subject':       subject,
-        'preview_text':  preview,
-        # Beehiiv API v2: body_content lives inside content.free.params
-        'content':       {'free': {'params': {'body_content': html}}},
-        'status':        NEWSLETTER_STATUS,
+        'title':        subject,
+        'subject_line': subject,
+        'preview_text': preview,
+        'body_content': html,
+        'status':       NEWSLETTER_STATUS,
     }).encode('utf-8')
 
     req = urllib.request.Request(
@@ -566,7 +567,7 @@ def main():
     yest_et   = (now_et - timedelta(days=1)).strftime('%Y-%m-%d')
     date_hdr  = now_et.strftime('%A, %B %d, %Y').replace(' 0', ' ')
 
-    import time; time.sleep(45)  # let Firestore quota recover after other scripts
+    import time; time.sleep(90)  # let Firestore quota recover after other scripts
     yest_games       = fetch_yesterday_games(yest_et)
     record_html      = build_record_section(yest_games, yest_et)
     closest_html     = build_closest_calls(yest_games)
