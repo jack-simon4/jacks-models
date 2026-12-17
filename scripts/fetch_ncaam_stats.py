@@ -83,44 +83,38 @@ HEADERS = {
         'AppleWebKit/537.36 (KHTML, like Gecko) '
         'Chrome/120.0.0.0 Safari/537.36'
     ),
-    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'Accept': 'text/csv,text/plain,*/*',
     'Accept-Language': 'en-US,en;q=0.5',
-    'Accept-Encoding': 'gzip, deflate, br',
+    # Omit Accept-Encoding so the server sends plain text — requests does not
+    # decompress brotli by default, so advertising "br" causes garbled output.
     'DNT': '1',
     'Connection': 'keep-alive',
-    'Referer': 'https://barttorvik.com/',
 }
 
 
-def _make_session() -> requests.Session:
-    """Return a session pre-warmed with Barttorvik cookies."""
-    s = requests.Session()
-    s.headers.update(HEADERS)
-    try:
-        s.get('https://barttorvik.com/', timeout=15)
-        time.sleep(1)
-    except Exception:
-        pass
-    return s
-
-
 def fetch_csv(year: int) -> list[dict]:
-    """Try several Barttorvik URL patterns for the given season year."""
+    """Try Barttorvik URL patterns for the given season year.
+
+    Note: do NOT visit the homepage first. barttorvik.com serves a Cloudflare
+    JS challenge on the root domain which sets invalid cookies that then cause
+    the data file requests to fail. Direct requests to /{year}_team_results.csv
+    work without any prior cookie setup.
+    """
     urls_to_try = [
         f'https://barttorvik.com/{year}_team_results.csv',
-        f'https://barttorvik.com/{year}_team_stats.csv',
-        'https://barttorvik.com/team_results.csv',   # current-season alias (no year)
     ]
-    session = _make_session()
     for url in urls_to_try:
         for attempt in range(1, 3):
             try:
-                r = session.get(url, timeout=30)
-                if r.status_code == 200 and r.text.strip().startswith('rank'):
-                    rows = list(csv.DictReader(io.StringIO(r.text)))
+                r = requests.get(url, headers=HEADERS, timeout=30)
+                # Force UTF-8; requests defaults to ISO-8859-1 for text/* when no
+                # charset header is present, which breaks multi-byte team names.
+                text = r.content.decode('utf-8', errors='replace')
+                if r.status_code == 200 and text.strip().startswith('rank'):
+                    rows = list(csv.DictReader(io.StringIO(text)))
                     print(f'[NCAAM Stats] Downloaded {len(rows)} teams from {url}')
                     return rows
-                print(f'[NCAAM Stats] Unexpected response from {url} (attempt {attempt}): {r.text[:80]}')
+                print(f'[NCAAM Stats] Unexpected response from {url} (attempt {attempt}): {text[:80]}')
             except Exception as exc:
                 print(f'[NCAAM Stats] {url} attempt {attempt} failed: {exc}')
             if attempt < 2:
