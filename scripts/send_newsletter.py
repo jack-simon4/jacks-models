@@ -529,14 +529,14 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
         return
 
     url     = f'https://api.beehiiv.com/v2/publications/{BEEHIIV_PUBLICATION_ID}/posts'
-    # BASE_ validation error means 'params' = the entire request body (Rails convention).
-    # body_content is a top-level field, not nested under content.free.
     payload = json.dumps({
         'title':        subject,
-        'subject_line': subject,
-        'preview_text': preview,
         'body_content': html,
         'status':       NEWSLETTER_STATUS,
+        'email_settings': {
+            'email_subject_line': subject,
+            'email_preview_text': preview,
+        },
     }).encode('utf-8')
 
     req = urllib.request.Request(
