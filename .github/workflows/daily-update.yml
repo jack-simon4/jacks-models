@@ -259,9 +259,9 @@ jobs:
         run: npm run prerender
 
       - name: Deploy to Firebase Hosting
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: '${{ secrets.GITHUB_TOKEN }}'
-          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}'
-          channelId: live
-          projectId: jesimon4-scoreboard
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: |
+          printf '%s' "$FIREBASE_SA" > /tmp/gsa.json
+          GOOGLE_APPLICATION_CREDENTIALS=/tmp/gsa.json npx --yes firebase-tools deploy --only hosting --project jesimon4-scoreboard
+          rm -f /tmp/gsa.json
