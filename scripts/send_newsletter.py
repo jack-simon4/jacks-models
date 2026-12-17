@@ -91,6 +91,7 @@ def fetch_yesterday_games(yesterday: str) -> list:
         import firebase_admin
         from firebase_admin import credentials, firestore as fb_firestore
         from google.cloud.firestore_v1.base_query import FieldFilter
+        import time as _time
 
         cred = credentials.Certificate(json.loads(sa_json))
         app  = firebase_admin.initialize_app(cred, name='newsletter')
@@ -98,18 +99,29 @@ def fetch_yesterday_games(yesterday: str) -> list:
 
         # Also check the day after in UTC to catch late-night ET games
         tomorrow_utc = (datetime.strptime(yesterday, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
-        docs = db.collection('games').where(
-            filter=FieldFilter('gameDate', 'in', [yesterday, tomorrow_utc])
-        ).stream()
 
-        games = []
-        for d in docs:
-            data = d.to_dict()
-            if (data.get('actualHomeScore') is not None and
-                data.get('predictedHomeScore') is not None and
-                data.get('predictedAwayScore') is not None and
-                et_date(data.get('gameTime', data.get('gameDate', ''))) == yesterday):
-                games.append(data)
+        # Retry up to 3 times on 429 quota errors
+        for attempt in range(1, 4):
+            try:
+                docs  = db.collection('games').where(
+                    filter=FieldFilter('gameDate', 'in', [yesterday, tomorrow_utc])
+                ).stream()
+                games = []
+                for d in docs:
+                    data = d.to_dict()
+                    if (data.get('actualHomeScore') is not None and
+                        data.get('predictedHomeScore') is not None and
+                        data.get('predictedAwayScore') is not None and
+                        et_date(data.get('gameTime', data.get('gameDate', ''))) == yesterday):
+                        games.append(data)
+                break
+            except Exception as exc:
+                if '429' in str(exc) and attempt < 3:
+                    wait = 30 * attempt
+                    print(f'[Newsletter] Firestore 429 — retrying in {wait}s (attempt {attempt})...')
+                    _time.sleep(wait)
+                else:
+                    raise
 
         firebase_admin.delete_app(app)
         print(f'[Newsletter] Firestore: {len(games)} completed games for {yesterday}')
@@ -521,8 +533,8 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
         'title':         subject,
         'subject':       subject,
         'preview_text':  preview,
-        # Beehiiv API v2 now requires body_content nested inside content.free
-        'content':       {'free': {'body_content': html}},
+        # Beehiiv API v2: body_content lives inside content.free.params
+        'content':       {'free': {'params': {'body_content': html}}},
         'status':        NEWSLETTER_STATUS,
     }).encode('utf-8')
 
