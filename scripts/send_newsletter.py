@@ -521,7 +521,8 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
         'title':         subject,
         'subject':       subject,
         'preview_text':  preview,
-        'content':       {'free': html},
+        # Beehiiv API v2 now requires body_content nested inside content.free
+        'content':       {'free': {'body_content': html}},
         'status':        NEWSLETTER_STATUS,
     }).encode('utf-8')
 
@@ -553,7 +554,7 @@ def main():
     yest_et   = (now_et - timedelta(days=1)).strftime('%Y-%m-%d')
     date_hdr  = now_et.strftime('%A, %B %d, %Y').replace(' 0', ' ')
 
-    import time; time.sleep(10)  # let Firestore quota recover after other scripts
+    import time; time.sleep(45)  # let Firestore quota recover after other scripts
     yest_games       = fetch_yesterday_games(yest_et)
     record_html      = build_record_section(yest_games, yest_et)
     closest_html     = build_closest_calls(yest_games)
