@@ -45,21 +45,6 @@
     "confidence": "Elite"
   },
   {
-    "homeTeam": "Tennessee Titans",
-    "awayTeam": "Indianapolis Colts",
-    "homePredicted": 22.08,
-    "awayPredicted": 29.14,
-    "predictedHomeScore": 22.08,
-    "predictedAwayScore": 29.14,
-    "pick": "Indianapolis Colts",
-    "winProb": 0.893,
-    "spread": -1.5,
-    "vegasSpread": 1.5,
-    "spreadEdge": -8.6,
-    "gameTime": "2026-12-20T18:00Z",
-    "confidence": "Elite"
-  },
-  {
     "homeTeam": "Philadelphia Eagles",
     "awayTeam": "Seattle Seahawks",
     "homePredicted": 18.52,
@@ -101,6 +86,21 @@
     "spread": -13.5,
     "vegasSpread": 13.5,
     "spreadEdge": -5.7,
+    "gameTime": "2026-12-20T18:00Z",
+    "confidence": "Strong"
+  },
+  {
+    "homeTeam": "Tennessee Titans",
+    "awayTeam": "Indianapolis Colts",
+    "homePredicted": 22.08,
+    "awayPredicted": 29.14,
+    "predictedHomeScore": 22.08,
+    "predictedAwayScore": 29.14,
+    "pick": "Indianapolis Colts",
+    "winProb": 0.893,
+    "spread": 1.5,
+    "vegasSpread": -1.5,
+    "spreadEdge": -5.6,
     "gameTime": "2026-12-20T18:00Z",
     "confidence": "Strong"
   },
@@ -158,11 +158,11 @@
     "predictedAwayScore": 22.15,
     "pick": "Houston Texans",
     "winProb": 0.578,
-    "spread": -3.5,
-    "vegasSpread": 3.5,
-    "spreadEdge": -2.4,
+    "spread": -3.0,
+    "vegasSpread": 3.0,
+    "spreadEdge": -1.9,
     "gameTime": "2026-12-20T18:00Z",
-    "confidence": "Lean"
+    "confidence": ""
   },
   {
     "homeTeam": "Las Vegas Raiders",
@@ -173,11 +173,11 @@
     "predictedAwayScore": 24.46,
     "pick": "Denver Broncos",
     "winProb": 0.928,
-    "spread": 6.5,
-    "vegasSpread": -6.5,
-    "spreadEdge": -2.0,
+    "spread": 7.0,
+    "vegasSpread": -7.0,
+    "spreadEdge": -1.5,
     "gameTime": "2026-12-20T21:25Z",
-    "confidence": "Lean"
+    "confidence": ""
   },
   {
     "homeTeam": "New York Giants",
