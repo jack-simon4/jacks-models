@@ -20,7 +20,6 @@ Carolina Panthers,Darren Waller,TE,4.0,8.542,0.18,2.67
 Chicago Bears,Luther Burden,WR,6.69,9.126,0.301,4.69
 Chicago Bears,Rome Odunze,WR,5.92,11.065,0.267,3.92
 Chicago Bears,Kalif Raymond,WR,4.69,6.344,0.211,3.23
-Chicago Bears,Colston Loveland,TE,5.55,6.508,0.25,3.73
 Cincinnati Bengals,JaMarr Chase,WR,10.15,8.909,0.457,6.85
 Cincinnati Bengals,Tee Higgins,WR,7.45,11.134,0.335,5.27
 Cincinnati Bengals,Mike Gesicki,TE,3.15,9.756,0.142,2.23
@@ -63,10 +62,10 @@ Las Vegas Raiders,Brock Bowers,TE,8.78,9.253,0.395,5.89
 Las Vegas Raiders,Tre Tucker,WR,5.92,9.078,0.267,3.23
 Las Vegas Raiders,Michael Mayer,TE,4.92,7.938,0.222,3.85
 Las Vegas Raiders,Jalen Nailor,WR,3.42,3.512,0.154,1.42
-Los Angeles Chargers,Ladd McConkey,WR,5.4,9.87,0.243,3.6
+Los Angeles Chargers,Ladd McConkey,WR,5.27,9.759,0.237,3.55
+Los Angeles Chargers,Quentin Johnston,WR,4.38,9.018,0.197,2.23
 Los Angeles Chargers,Tre Harris,WR,4.82,8.34,0.217,3.27
-Los Angeles Chargers,Quentin Johnston,WR,4.0,9.417,0.18,1.92
-Los Angeles Chargers,Oronde Gadsden,TE,2.62,5.941,0.118,1.69
+Los Angeles Chargers,Oronde Gadsden,TE,2.64,5.649,0.119,1.64
 Los Angeles Rams,Puka Nacua,WR,13.29,7.688,0.598,10.0
 Los Angeles Rams,Tyler Higbee,TE,4.46,6.69,0.201,2.85
 Los Angeles Rams,Davante Adams,WR,8.17,9.796,0.367,5.0
@@ -97,15 +96,13 @@ New York Jets,Kenyon Sadiq,TE,3.08,7.525,0.138,2.23
 New York Jets,Mason Taylor,TE,3.55,7.59,0.16,2.82
 Philadelphia Eagles,DeVonta Smith,WR,9.88,7.734,0.444,5.75
 Philadelphia Eagles,Makai Lemon,WR,5.54,6.028,0.249,3.85
-Philadelphia Eagles,Darius Cooper,WR,3.62,6.489,0.163,1.69
-Philadelphia Eagles,Dallas Goedert,TE,5.0,7.889,0.225,3.67
 Pittsburgh Steelers,DK Metcalf,WR,7.0,6.813,0.315,3.54
 Pittsburgh Steelers,Germie Bernard,WR,4.85,6.587,0.218,3.31
 Pittsburgh Steelers,Pat Freiermuth,TE,4.15,7.222,0.187,3.15
 Pittsburgh Steelers,Darnell Washington,TE,2.92,8.974,0.132,1.92
-San Francisco 49ers,George Kittle,TE,6.31,8.829,0.284,4.23
-San Francisco 49ers,Mike Evans,WR,6.3,10.159,0.283,4.0
-San Francisco 49ers,Deebo Samuel,WR,4.78,9.86,0.215,3.78
+San Francisco 49ers,George Kittle,TE,6.29,8.659,0.283,4.21
+San Francisco 49ers,Mike Evans,WR,6.36,10.657,0.286,4.09
+San Francisco 49ers,Deebo Samuel,WR,4.8,9.896,0.216,3.8
 Seattle Seahawks,Jaxon Smith-Njigba,WR,9.92,12.0,0.447,7.31
 Seattle Seahawks,AJ Barner,TE,3.92,5.667,0.177,2.46
 Seattle Seahawks,Cooper Kupp,WR,3.23,7.714,0.145,2.23

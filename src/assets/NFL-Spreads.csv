@@ -1,6 +1,4 @@
 Team,Spread,Opponent,GameTime,IsHome
-Los Angeles Chargers,10.0,San Francisco 49ers,2026-12-18T01:15Z,true
-San Francisco 49ers,-10.0,Los Angeles Chargers,2026-12-18T01:15Z,false
 Philadelphia Eagles,11.5,Seattle Seahawks,2026-12-19T22:00Z,true
 Seattle Seahawks,-11.5,Philadelphia Eagles,2026-12-19T22:00Z,false
 Buffalo Bills,-3.0,Chicago Bears,2026-12-20T01:20Z,true
@@ -19,8 +17,8 @@ Washington Commanders,-5.5,Atlanta Falcons,2026-12-20T18:00Z,true
 Atlanta Falcons,5.5,Washington Commanders,2026-12-20T18:00Z,false
 Carolina Panthers,3.5,Cincinnati Bengals,2026-12-20T18:00Z,true
 Cincinnati Bengals,-3.5,Carolina Panthers,2026-12-20T18:00Z,false
-Houston Texans,-3.0,Jacksonville Jaguars,2026-12-20T18:00Z,true
-Jacksonville Jaguars,3.0,Houston Texans,2026-12-20T18:00Z,false
+Houston Texans,-3.5,Jacksonville Jaguars,2026-12-20T18:00Z,true
+Jacksonville Jaguars,3.5,Houston Texans,2026-12-20T18:00Z,false
 Arizona Cardinals,5.5,New York Jets,2026-12-20T21:05Z,true
 New York Jets,-5.5,Arizona Cardinals,2026-12-20T21:05Z,false
 Las Vegas Raiders,7.0,Denver Broncos,2026-12-20T21:25Z,true
