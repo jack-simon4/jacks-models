@@ -221,7 +221,17 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/send_daily_email.py
 
+      - name: Send newsletter test preview (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+        run: python scripts/send_newsletter.py --test
+
       - name: Send subscriber newsletter (Beehiiv)
+        if: github.event_name != 'workflow_dispatch'
         continue-on-error: true
         env:
           BEEHIIV_API_KEY: ${{ secrets.BEEHIIV_API_KEY }}

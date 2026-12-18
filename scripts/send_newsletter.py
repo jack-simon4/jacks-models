@@ -782,10 +782,10 @@ def send_test_email(to_addr: str, subject: str, html: str) -> None:
     from email.mime.multipart import MIMEMultipart
     from email.mime.text import MIMEText
 
-    user = os.environ.get('EMAIL_USER', '')
-    pw   = os.environ.get('EMAIL_PASS', '')
+    user = os.environ.get('GMAIL_USER', '')
+    pw   = os.environ.get('GMAIL_APP_PASSWORD', '')
     if not user or not pw:
-        print('[Newsletter] EMAIL_USER / EMAIL_PASS not set — cannot send test email.')
+        print('[Newsletter] GMAIL_USER / GMAIL_APP_PASSWORD not set — cannot send test email.')
         return
 
     msg            = MIMEMultipart('alternative')
