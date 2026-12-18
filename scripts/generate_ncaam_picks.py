@@ -329,7 +329,15 @@ def save_to_firestore(picks_data: list):
                     doc_ref.update(score_update)
                     updated += 1
                 elif existing_data.get('actualHomeScore') is None and not prediction_locked:
-                    doc_ref.update(pred_fields)
+                    # Pre-game update: refresh predictions but never overwrite a stored spread
+                    # with None — ESPN doesn't publish odds for games more than ~1 day out.
+                    update = {k: v for k, v in pred_fields.items()
+                              if k not in ('vegasSpread', 'spreadEdge')}
+                    if p.get('vegasSpread') is not None:
+                        update['vegasSpread'] = p['vegasSpread']
+                        if p.get('spreadEdge') is not None:
+                            update['spreadEdge'] = p['spreadEdge']
+                    doc_ref.update(update)
                     updated += 1
                 elif existing_data.get('predictedHomeScore') is None:
                     # Completed game missing prediction (results script ran first) — backfill

@@ -266,8 +266,16 @@ def save_to_firestore(picks: list):
                     'confidence':         p.get('confidence', ''),
                 }
                 if existing_data.get('actualHomeScore') is None:
-                    # Game not yet played — refresh prediction
-                    doc_ref.update(pred_update)
+                    # Game not yet played — refresh prediction but never overwrite a stored
+                    # spread with None (CSV data may not be refreshed for all weeks yet).
+                    update = {k: v for k, v in pred_update.items()
+                              if k not in ('vegasSpread', 'spreadEdge', 'spread')}
+                    if p.get('vegasSpread') is not None:
+                        update['vegasSpread'] = p['vegasSpread']
+                        update['spread']      = p.get('spread', 0)
+                        if p.get('spreadEdge') is not None:
+                            update['spreadEdge'] = p['spreadEdge']
+                    doc_ref.update(update)
                     print(f'  [Updated] {away} @ {home}: {p["predictedAwayScore"]} – {p["predictedHomeScore"]}')
                     updated += 1
                 elif existing_data.get('predictedHomeScore') is None:

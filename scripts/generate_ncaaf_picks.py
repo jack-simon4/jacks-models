@@ -327,8 +327,15 @@ def save_to_firestore(games_data: list):
                     print(f'  [Updated] {entry["awayTeam"]} @ {entry["homeTeam"]}: {actual_away}-{actual_home}')
                     updated += 1
                 elif existing_data.get('actualHomeScore') is None:
-                    # Game not yet played — refresh prediction with latest model output
-                    doc_ref.update(pred_fields)
+                    # Game not yet played — refresh prediction but never overwrite a stored
+                    # spread with None (ESPN may not publish odds for games 2+ days out).
+                    update = {k: v for k, v in pred_fields.items()
+                              if k not in ('vegasSpread', 'spreadEdge')}
+                    if entry.get('vegasSpread') is not None:
+                        update['vegasSpread'] = entry['vegasSpread']
+                        if entry.get('spreadEdge') is not None:
+                            update['spreadEdge'] = entry['spreadEdge']
+                    doc_ref.update(update)
                     updated += 1
                 elif existing_data.get('predictedHomeScore') is None:
                     # Completed game missing prediction (results script ran first) — backfill
