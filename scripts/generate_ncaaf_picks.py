@@ -186,7 +186,27 @@ def fetch_schedule(year: int, weeks: list) -> list:
         if not fetched:
             print(f'[NCAAF] w{week}: no games returned for {year}.')
         time.sleep(0.2)
-    print(f'[NCAAF] Fetched {len(games)} total games for weeks {weeks}.')
+
+    # Also fetch postseason (bowl games + CFP) — not part of the regular-season week schedule
+    try:
+        resp = requests.get(f'{BASE}/games',
+                            params={'year': year, 'seasonType': 'postseason'},
+                            headers=headers, timeout=15)
+        if resp.status_code == 200:
+            post_added = 0
+            for g in resp.json():
+                gid = g.get('id')
+                if gid not in seen:
+                    seen.add(gid)
+                    games.append(g)
+                    post_added += 1
+            print(f'[NCAAF] postseason: {post_added} games')
+        else:
+            print(f'[NCAAF] postseason HTTP {resp.status_code}')
+    except Exception as exc:
+        print(f'[NCAAF] postseason fetch error: {exc}')
+
+    print(f'[NCAAF] Fetched {len(games)} total games (regular + postseason).')
     return games
 
 
@@ -239,6 +259,49 @@ def fetch_schedule_espn(weeks: list) -> list:
             time.sleep(0.3)
         except Exception as exc:
             print(f'[NCAAF ESPN] w{week} error: {exc}')
+
+    # Also fetch postseason (seasontype=3) — bowl games and CFP
+    try:
+        url = ('https://site.api.espn.com/apis/site/v2/sports/football'
+               '/college-football/scoreboard?limit=300&seasontype=3')
+        resp = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0'})
+        if resp.status_code == 200:
+            added = 0
+            for event in resp.json().get('events', []):
+                eid = event.get('id')
+                if eid in seen:
+                    continue
+                seen.add(eid)
+                comp        = (event.get('competitions') or [{}])[0]
+                competitors = comp.get('competitors', [])
+                if len(competitors) < 2:
+                    continue
+                home_c = next((c for c in competitors if c.get('homeAway') == 'home'), None)
+                away_c = next((c for c in competitors if c.get('homeAway') == 'away'), None)
+                if not home_c or not away_c:
+                    continue
+                is_final = (comp.get('status') or {}).get('type', {}).get('completed', False)
+                h_pts = a_pts = None
+                if is_final:
+                    try:
+                        h_pts = int(home_c.get('score', 0))
+                        a_pts = int(away_c.get('score', 0))
+                    except (ValueError, TypeError):
+                        pass
+                games.append({
+                    'id':         eid,
+                    'homeTeam':   (home_c.get('team') or {}).get('location', ''),
+                    'awayTeam':   (away_c.get('team') or {}).get('location', ''),
+                    'startDate':  event.get('date', ''),
+                    'homePoints': h_pts,
+                    'awayPoints': a_pts,
+                })
+                added += 1
+            if added:
+                print(f'[NCAAF ESPN] postseason: {added} games')
+    except Exception as exc:
+        print(f'[NCAAF ESPN] postseason error: {exc}')
+
     print(f'[NCAAF ESPN] Fetched {len(games)} total games.')
     return games
 
@@ -412,6 +475,34 @@ def load_lines(year: int, weeks: list) -> dict:
         except Exception as exc:
             print(f'[NCAAF] Lines w{week}: {exc}')
         time.sleep(0.2)
+
+    # Also load postseason lines (bowl games + CFP)
+    try:
+        resp = requests.get(
+            f'{BASE}/lines',
+            params={'year': year, 'seasonType': 'postseason'},
+            headers=headers, timeout=15,
+        )
+        if resp.status_code == 200:
+            post_lines = 0
+            for game in resp.json():
+                gid   = game.get('id')
+                if gid in lines_map:
+                    continue
+                lines = game.get('lines') or []
+                for line in sorted(lines, key=lambda l: (l.get('provider', '') != 'consensus')):
+                    s = line.get('spread')
+                    if s is not None:
+                        try:
+                            lines_map[gid] = round(-float(s), 1)
+                            post_lines += 1
+                            break
+                        except (ValueError, TypeError):
+                            pass
+            print(f'[NCAAF] Postseason lines: {post_lines} games')
+    except Exception as exc:
+        print(f'[NCAAF] Postseason lines error: {exc}')
+
     print(f'[NCAAF] Loaded Vegas lines for {len(lines_map)} games.')
     return lines_map
 
