@@ -30,21 +30,6 @@
     "confidence": "Elite"
   },
   {
-    "homeTeam": "Los Angeles Chargers",
-    "awayTeam": "San Francisco 49ers",
-    "homePredicted": 23.04,
-    "awayPredicted": 23.99,
-    "predictedHomeScore": 23.04,
-    "predictedAwayScore": 23.99,
-    "pick": "San Francisco 49ers",
-    "winProb": 0.571,
-    "spread": 10.0,
-    "vegasSpread": -10.0,
-    "spreadEdge": 9.1,
-    "gameTime": "2026-12-18T01:15Z",
-    "confidence": "Elite"
-  },
-  {
     "homeTeam": "Philadelphia Eagles",
     "awayTeam": "Seattle Seahawks",
     "homePredicted": 18.52,
@@ -158,11 +143,11 @@
     "predictedAwayScore": 22.15,
     "pick": "Houston Texans",
     "winProb": 0.578,
-    "spread": -3.0,
-    "vegasSpread": 3.0,
-    "spreadEdge": -1.9,
+    "spread": -3.5,
+    "vegasSpread": 3.5,
+    "spreadEdge": -2.4,
     "gameTime": "2026-12-20T18:00Z",
-    "confidence": ""
+    "confidence": "Lean"
   },
   {
     "homeTeam": "Las Vegas Raiders",
