@@ -600,8 +600,8 @@ def generate_ncaaf_picks():
         }
         firestore_data.append(entry)
 
-        # Add to picks list only if upcoming with a clear edge
-        if not game_started and game_dt <= window_end and label:
+        # Include all upcoming games so the newsletter can show every matchup
+        if not game_started and game_dt <= window_end:
             picks.append(entry)
 
     upcoming_count = sum(1 for g in firestore_data if g['actualHomeScore'] is None)

@@ -418,7 +418,7 @@ def main():
         game_started = parsed['startUTC'] and datetime.fromisoformat(
             parsed['startUTC'].replace('Z', '+00:00')) <= now
 
-        if not game_started and label:
+        if not game_started:
             picks.append(entry)
 
     picks.sort(key=lambda p: abs(p.get('spreadEdge') or 0), reverse=True)

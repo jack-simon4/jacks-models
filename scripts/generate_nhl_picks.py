@@ -370,8 +370,8 @@ def main():
         }
         firestore_data.append(entry)
 
-        # Only include upcoming games with a clear edge in the JSON picks file
-        if not game_started and label:
+        # Include all upcoming games so the newsletter can show every matchup
+        if not game_started:
             picks.append(entry)
 
     if missing_teams:
