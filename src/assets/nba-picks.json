@@ -24,10 +24,25 @@
     "pick": "Memphis Grizzlies",
     "winProb": 0.56,
     "confidence": "Strong",
-    "vegasSpread": -4.5,
-    "spreadEdge": 7.5,
+    "vegasSpread": -5.5,
+    "spreadEdge": 8.5,
     "gameTime": "2026-12-19T01:00Z",
     "rank": 2
+  },
+  {
+    "homeTeam": "Miami Heat",
+    "awayTeam": "Los Angeles Clippers",
+    "predictedHomeScore": 137.0,
+    "predictedAwayScore": 121.0,
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "pick": "Miami Heat",
+    "winProb": 0.782,
+    "confidence": "Lean",
+    "vegasSpread": 10.5,
+    "spreadEdge": 5.5,
+    "gameTime": "2026-12-19T01:00Z",
+    "rank": 3
   },
   {
     "homeTeam": "Detroit Pistons",
@@ -42,21 +57,6 @@
     "vegasSpread": 1.5,
     "spreadEdge": 4.5,
     "gameTime": "2026-12-19T00:30Z",
-    "rank": 3
-  },
-  {
-    "homeTeam": "Miami Heat",
-    "awayTeam": "Los Angeles Clippers",
-    "predictedHomeScore": 137.0,
-    "predictedAwayScore": 121.0,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Miami Heat",
-    "winProb": 0.782,
-    "confidence": "Lean",
-    "vegasSpread": 11.5,
-    "spreadEdge": 4.5,
-    "gameTime": "2026-12-19T01:00Z",
     "rank": 4
   },
   {
