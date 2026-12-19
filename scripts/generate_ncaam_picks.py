@@ -271,15 +271,18 @@ def save_to_firestore(picks_data: list):
             pairs.append((doc_id, doc_ref, p))
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
-        existing = {}
-        all_refs = [doc_ref for _, doc_ref, _ in pairs]
+        existing   = {}
+        failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
+        all_refs   = [doc_ref for _, doc_ref, _ in pairs]
         chunk_size = 25
         for i in range(0, len(all_refs), chunk_size):
-            chunk = all_refs[i:i + chunk_size]
+            chunk   = all_refs[i:i + chunk_size]
+            success = False
             for attempt in range(1, 4):
                 try:
                     for snap in db.get_all(chunk):
                         existing[snap.id] = snap
+                    success = True
                     break
                 except Exception as exc:
                     if '429' in str(exc) and attempt < 3:
@@ -289,6 +292,9 @@ def save_to_firestore(picks_data: list):
                     else:
                         print(f'[NCAAM Picks] Batch read error: {exc}')
                         break
+            if not success:
+                for ref in chunk:
+                    failed_ids.add(ref.id)
             time.sleep(0.3)
 
         # Phase 3: process each pick using the pre-fetched snapshot
@@ -298,6 +304,9 @@ def save_to_firestore(picks_data: list):
             gt          = p.get('gameTime', '')
             date_str    = gt[:10] if gt else ''
             snap        = existing.get(doc_id)
+            if doc_id in failed_ids:
+                skipped += 1
+                continue
             actual_home = p.get('actualHomeScore')
             actual_away = p.get('actualAwayScore')
 
@@ -354,23 +363,27 @@ def save_to_firestore(picks_data: list):
                 else:
                     skipped += 1
             else:
-                doc_ref.set({
+                doc_data = {
                     'sport':              'NCAAM',
                     'homeTeam':           home,
                     'awayTeam':           away,
                     'predictedHomeScore': p['predictedHomeScore'],
                     'predictedAwayScore': p['predictedAwayScore'],
-                    'actualHomeScore':    actual_home,
-                    'actualAwayScore':    actual_away,
                     'pick':               p.get('pick', ''),
                     'winProb':            p.get('winProb', 0),
                     'confidence':         p.get('confidence', ''),
-                    'vegasSpread':        p.get('vegasSpread'),
-                    'spreadEdge':         p.get('spreadEdge'),
                     'gameTime':           gt,
                     'gameDate':           date_str,
                     'timestamp':          fb_firestore.SERVER_TIMESTAMP,
-                })
+                }
+                if actual_home is not None:
+                    doc_data['actualHomeScore'] = actual_home
+                    doc_data['actualAwayScore'] = actual_away
+                if p.get('vegasSpread') is not None:
+                    doc_data['vegasSpread'] = p['vegasSpread']
+                    if p.get('spreadEdge') is not None:
+                        doc_data['spreadEdge'] = p['spreadEdge']
+                doc_ref.set(doc_data, merge=True)
                 created += 1
 
         firebase_admin.delete_app(app)

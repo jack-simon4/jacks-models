@@ -226,15 +226,18 @@ def save_to_firestore(picks: list):
             pairs.append((doc_id, doc_ref, p))
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
-        existing = {}
-        all_refs = [doc_ref for _, doc_ref, _ in pairs]
+        existing   = {}
+        failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
+        all_refs   = [doc_ref for _, doc_ref, _ in pairs]
         chunk_size = 25
         for i in range(0, len(all_refs), chunk_size):
-            chunk = all_refs[i:i + chunk_size]
+            chunk   = all_refs[i:i + chunk_size]
+            success = False
             for attempt in range(1, 4):
                 try:
                     for snap in db.get_all(chunk):
                         existing[snap.id] = snap
+                    success = True
                     break
                 except Exception as exc:
                     if '429' in str(exc) and attempt < 3:
@@ -244,6 +247,9 @@ def save_to_firestore(picks: list):
                     else:
                         print(f'[NFL Picks] Batch read error: {exc}')
                         break
+            if not success:
+                for ref in chunk:
+                    failed_ids.add(ref.id)
             time.sleep(0.5)
 
         # Phase 3: process each pick using the pre-fetched snapshot
@@ -252,6 +258,9 @@ def save_to_firestore(picks: list):
             away  = p['awayTeam']
             gt    = p.get('gameTime', '')
             snap  = existing.get(doc_id)
+            if doc_id in failed_ids:
+                skipped += 1
+                continue
 
             if snap and snap.exists:
                 existing_data = snap.to_dict()
@@ -297,24 +306,26 @@ def save_to_firestore(picks: list):
                     skipped += 1
             else:
                 date_str = gt[:10] if gt else ''
-                doc_ref.set({
+                doc_data = {
                     'sport':              'NFL',
                     'homeTeam':           home,
                     'awayTeam':           away,
                     'predictedHomeScore': p['predictedHomeScore'],
                     'predictedAwayScore': p['predictedAwayScore'],
-                    'actualHomeScore':    None,
-                    'actualAwayScore':    None,
                     'pick':               p.get('pick', ''),
                     'winProb':            p.get('winProb', 0),
                     'spread':             p.get('spread', 0),
-                    'vegasSpread':        p.get('vegasSpread', p.get('spread', 0)),
-                    'spreadEdge':         p.get('spreadEdge'),
                     'confidence':         p.get('confidence', ''),
                     'gameTime':           gt,
                     'gameDate':           date_str,
                     'timestamp':          fb_firestore.SERVER_TIMESTAMP,
-                })
+                }
+                vs = p.get('vegasSpread', p.get('spread', 0))
+                if vs is not None:
+                    doc_data['vegasSpread'] = vs
+                if p.get('spreadEdge') is not None:
+                    doc_data['spreadEdge'] = p['spreadEdge']
+                doc_ref.set(doc_data, merge=True)
                 print(f'  [Saved] {away} @ {home}')
                 created += 1
 

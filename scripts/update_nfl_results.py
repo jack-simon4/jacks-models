@@ -244,14 +244,17 @@ def update_nfl_results():
         pairs    = [(_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in espn_games]
         doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
-        existing = {}
+        existing   = {}
+        failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
         chunk_size = 25
         for i in range(0, len(doc_refs), chunk_size):
-            chunk = doc_refs[i:i + chunk_size]
+            chunk   = doc_refs[i:i + chunk_size]
+            success = False
             for attempt in range(1, 4):
                 try:
                     for snap in db.get_all(chunk):
                         existing[snap.id] = snap
+                    success = True
                     break
                 except Exception as exc:
                     if '429' in str(exc) and attempt < 3:
@@ -261,11 +264,16 @@ def update_nfl_results():
                     else:
                         print(f'[NFL Results] Batch read error: {exc}')
                         break
+            if not success:
+                for ref in chunk:
+                    failed_ids.add(ref.id)
             time.sleep(0.5)
 
         batch     = db.batch()
         batch_ops = 0
         for doc_id, g in pairs:
+            if doc_id in failed_ids:
+                continue  # batch read failed — skip to avoid overwriting existing data
             doc_ref = db.collection('games').document(doc_id)
             snap    = existing.get(doc_id)
             if snap and snap.exists:
@@ -278,7 +286,7 @@ def update_nfl_results():
                     batch_ops += 1
                     updated   += 1
             else:
-                batch.set(doc_ref, {
+                doc_data = {
                     'sport':           'NFL',
                     'homeTeam':        g['homeTeam'],
                     'awayTeam':        g['awayTeam'],
@@ -286,9 +294,11 @@ def update_nfl_results():
                     'actualAwayScore': g['awayScore'],
                     'gameDate':        g['gameDate'],
                     'gameTime':        g['gameTime'],
-                    'vegasSpread':     g.get('vegasSpread'),
                     'timestamp':       fb_firestore.SERVER_TIMESTAMP,
-                }, merge=True)
+                }
+                if g.get('vegasSpread') is not None:
+                    doc_data['vegasSpread'] = g['vegasSpread']
+                batch.set(doc_ref, doc_data, merge=True)
                 print(f'  [Created] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
                 batch_ops += 1
                 created   += 1
