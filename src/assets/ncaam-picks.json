@@ -30,51 +30,6 @@
     "rank": 2
   },
   {
-    "homeTeam": "Penn",
-    "awayTeam": "Monmouth",
-    "predictedHomeScore": 82,
-    "predictedAwayScore": 70,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Penn",
-    "winProb": 0.836,
-    "confidence": "Strong",
-    "vegasSpread": 7.5,
-    "spreadEdge": 4.5,
-    "gameTime": "2026-12-19T18:00Z",
-    "rank": 3
-  },
-  {
-    "homeTeam": "The Citadel",
-    "awayTeam": "Tennessee Tech",
-    "predictedHomeScore": 78,
-    "predictedAwayScore": 88,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Tennessee Tech",
-    "winProb": 0.779,
-    "confidence": "Strong",
-    "vegasSpread": -14.5,
-    "spreadEdge": 4.5,
-    "gameTime": "2026-12-19T18:00Z",
-    "rank": 4
-  },
-  {
-    "homeTeam": "Louisville",
-    "awayTeam": "Eastern Michigan",
-    "predictedHomeScore": 78,
-    "predictedAwayScore": 59,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Louisville",
-    "winProb": 0.99,
-    "confidence": "Strong",
-    "vegasSpread": 23.5,
-    "spreadEdge": -4.5,
-    "gameTime": "2026-12-19T18:30Z",
-    "rank": 5
-  },
-  {
     "homeTeam": "Auburn",
     "awayTeam": "Wisconsin",
     "predictedHomeScore": 77,
@@ -87,7 +42,7 @@
     "vegasSpread": 6.5,
     "spreadEdge": 4.5,
     "gameTime": "2026-12-19T21:00Z",
-    "rank": 6
+    "rank": 3
   },
   {
     "homeTeam": "Southern California",
@@ -102,7 +57,7 @@
     "vegasSpread": 27.5,
     "spreadEdge": -4.5,
     "gameTime": "2026-12-19T21:30Z",
-    "rank": 7
+    "rank": 4
   },
   {
     "homeTeam": "Michigan St.",
@@ -117,7 +72,7 @@
     "vegasSpread": -1.5,
     "spreadEdge": 4.5,
     "gameTime": "2026-12-19T22:00Z",
-    "rank": 8
+    "rank": 5
   },
   {
     "homeTeam": "Arizona",
@@ -132,7 +87,7 @@
     "vegasSpread": 6.5,
     "spreadEdge": 4.5,
     "gameTime": "2026-12-19T23:30Z",
-    "rank": 9
+    "rank": 6
   },
   {
     "homeTeam": "Tulsa",
@@ -147,82 +102,7 @@
     "vegasSpread": -12.5,
     "spreadEdge": 4.5,
     "gameTime": "2026-12-20T01:30Z",
-    "rank": 10
-  },
-  {
-    "homeTeam": "Indiana St.",
-    "awayTeam": "Murray St.",
-    "predictedHomeScore": 71,
-    "predictedAwayScore": 84,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Murray St.",
-    "winProb": 0.864,
-    "confidence": "Lean",
-    "vegasSpread": -16.5,
-    "spreadEdge": 3.5,
-    "gameTime": "2026-12-19T18:00Z",
-    "rank": 11
-  },
-  {
-    "homeTeam": "Miami OH",
-    "awayTeam": "Ball St.",
-    "predictedHomeScore": 82,
-    "predictedAwayScore": 66,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Miami OH",
-    "winProb": 0.949,
-    "confidence": "Lean",
-    "vegasSpread": 12.5,
-    "spreadEdge": 3.5,
-    "gameTime": "2026-12-19T18:00Z",
-    "rank": 12
-  },
-  {
-    "homeTeam": "Florida Gulf Coast",
-    "awayTeam": "Tarleton St.",
-    "predictedHomeScore": 72,
-    "predictedAwayScore": 71,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Florida Gulf Coast",
-    "winProb": 0.524,
-    "confidence": "Lean",
-    "vegasSpread": 4.5,
-    "spreadEdge": -3.5,
-    "gameTime": "2026-12-19T19:00Z",
-    "rank": 13
-  },
-  {
-    "homeTeam": "Stetson",
-    "awayTeam": "Abilene Christian",
-    "predictedHomeScore": 77,
-    "predictedAwayScore": 75,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Stetson",
-    "winProb": 0.553,
-    "confidence": "Lean",
-    "vegasSpread": -1.5,
-    "spreadEdge": 3.5,
-    "gameTime": "2026-12-19T19:00Z",
-    "rank": 14
-  },
-  {
-    "homeTeam": "Georgia Tech",
-    "awayTeam": "Butler",
-    "predictedHomeScore": 81,
-    "predictedAwayScore": 85,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Butler",
-    "winProb": 0.609,
-    "confidence": "Lean",
-    "vegasSpread": -7.5,
-    "spreadEdge": 3.5,
-    "gameTime": "2026-12-19T20:00Z",
-    "rank": 15
+    "rank": 7
   },
   {
     "homeTeam": "Wake Forest",
@@ -237,7 +117,7 @@
     "vegasSpread": -6.5,
     "spreadEdge": 3.5,
     "gameTime": "2026-12-19T20:45Z",
-    "rank": 16
+    "rank": 8
   },
   {
     "homeTeam": "Seattle",
@@ -252,7 +132,7 @@
     "vegasSpread": 4.5,
     "spreadEdge": 3.5,
     "gameTime": "2026-12-20T00:30Z",
-    "rank": 17
+    "rank": 9
   },
   {
     "homeTeam": "Portland",
@@ -267,7 +147,7 @@
     "vegasSpread": -10.5,
     "spreadEdge": 3.5,
     "gameTime": "2026-12-20T01:00Z",
-    "rank": 18
+    "rank": 10
   },
   {
     "homeTeam": "Cincinnati",
@@ -282,7 +162,7 @@
     "vegasSpread": 7.5,
     "spreadEdge": 3.5,
     "gameTime": "2026-12-20T02:00Z",
-    "rank": 19
+    "rank": 11
   },
   {
     "homeTeam": "Washington",
@@ -297,52 +177,7 @@
     "vegasSpread": -7.5,
     "spreadEdge": 3.5,
     "gameTime": "2026-12-20T03:00Z",
-    "rank": 20
-  },
-  {
-    "homeTeam": "Temple",
-    "awayTeam": "Wright St.",
-    "predictedHomeScore": 75,
-    "predictedAwayScore": 76,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Wright St.",
-    "winProb": 0.524,
-    "confidence": "Lean",
-    "vegasSpread": 1.5,
-    "spreadEdge": -2.5,
-    "gameTime": "2026-12-19T19:00Z",
-    "rank": 21
-  },
-  {
-    "homeTeam": "Chattanooga",
-    "awayTeam": "Mercer",
-    "predictedHomeScore": 83,
-    "predictedAwayScore": 77,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Chattanooga",
-    "winProb": 0.666,
-    "confidence": "Lean",
-    "vegasSpread": 3.5,
-    "spreadEdge": 2.5,
-    "gameTime": "2026-12-19T19:00Z",
-    "rank": 22
-  },
-  {
-    "homeTeam": "Southern Miss",
-    "awayTeam": "James Madison",
-    "predictedHomeScore": 75,
-    "predictedAwayScore": 80,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "James Madison",
-    "winProb": 0.638,
-    "confidence": "Lean",
-    "vegasSpread": -2.5,
-    "spreadEdge": -2.5,
-    "gameTime": "2026-12-19T20:00Z",
-    "rank": 23
+    "rank": 12
   },
   {
     "homeTeam": "Tennessee St.",
@@ -357,7 +192,7 @@
     "vegasSpread": 13.5,
     "spreadEdge": -2.5,
     "gameTime": "2026-12-19T20:30Z",
-    "rank": 24
+    "rank": 13
   },
   {
     "homeTeam": "George Mason",
@@ -372,7 +207,7 @@
     "vegasSpread": 5.5,
     "spreadEdge": 2.5,
     "gameTime": "2026-12-19T20:30Z",
-    "rank": 25
+    "rank": 14
   },
   {
     "homeTeam": "Troy",
@@ -387,7 +222,7 @@
     "vegasSpread": 1.5,
     "spreadEdge": 2.5,
     "gameTime": "2026-12-19T21:30Z",
-    "rank": 26
+    "rank": 15
   },
   {
     "homeTeam": "Purdue",
@@ -402,7 +237,7 @@
     "vegasSpread": 6.5,
     "spreadEdge": 2.5,
     "gameTime": "2026-12-19T22:30Z",
-    "rank": 27
+    "rank": 16
   },
   {
     "homeTeam": "Marquette",
@@ -417,67 +252,7 @@
     "vegasSpread": 6.5,
     "spreadEdge": 2.5,
     "gameTime": "2026-12-19T23:30Z",
-    "rank": 28
-  },
-  {
-    "homeTeam": "Texas St.",
-    "awayTeam": "Texas Southern",
-    "predictedHomeScore": 83,
-    "predictedAwayScore": 62,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Texas St.",
-    "winProb": 0.99,
-    "confidence": "",
-    "vegasSpread": 19.5,
-    "spreadEdge": 1.5,
-    "gameTime": "2026-12-19T19:30Z",
-    "rank": 29
-  },
-  {
-    "homeTeam": "Penn St.",
-    "awayTeam": "Lafayette",
-    "predictedHomeScore": 83,
-    "predictedAwayScore": 68,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Penn St.",
-    "winProb": 0.921,
-    "confidence": "",
-    "vegasSpread": 13.5,
-    "spreadEdge": 1.5,
-    "gameTime": "2026-12-19T19:30Z",
-    "rank": 30
-  },
-  {
-    "homeTeam": "Kentucky",
-    "awayTeam": "North Carolina",
-    "predictedHomeScore": 76,
-    "predictedAwayScore": 73,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Kentucky",
-    "winProb": 0.581,
-    "confidence": "",
-    "vegasSpread": 1.5,
-    "spreadEdge": 1.5,
-    "gameTime": "2026-12-19T19:30Z",
-    "rank": 31
-  },
-  {
-    "homeTeam": "Denver",
-    "awayTeam": "Rice",
-    "predictedHomeScore": 71,
-    "predictedAwayScore": 71,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Denver",
-    "winProb": 0.496,
-    "confidence": "",
-    "vegasSpread": -1.5,
-    "spreadEdge": 1.5,
-    "gameTime": "2026-12-19T20:00Z",
-    "rank": 32
+    "rank": 17
   },
   {
     "homeTeam": "North Alabama",
@@ -492,7 +267,7 @@
     "vegasSpread": -6.5,
     "spreadEdge": 1.5,
     "gameTime": "2026-12-19T21:00Z",
-    "rank": 33
+    "rank": 18
   },
   {
     "homeTeam": "Louisiana Tech",
@@ -507,7 +282,7 @@
     "vegasSpread": 2.5,
     "spreadEdge": -1.5,
     "gameTime": "2026-12-19T21:00Z",
-    "rank": 34
+    "rank": 19
   },
   {
     "homeTeam": "Samford",
@@ -522,7 +297,7 @@
     "vegasSpread": 4.5,
     "spreadEdge": 1.5,
     "gameTime": "2026-12-19T22:00Z",
-    "rank": 35
+    "rank": 20
   },
   {
     "homeTeam": "South Alabama",
@@ -537,7 +312,7 @@
     "vegasSpread": -1.5,
     "spreadEdge": 1.5,
     "gameTime": "2026-12-19T22:30Z",
-    "rank": 36
+    "rank": 21
   },
   {
     "homeTeam": "Oral Roberts",
@@ -552,187 +327,7 @@
     "vegasSpread": -1.5,
     "spreadEdge": 1.5,
     "gameTime": "2026-12-20T01:00Z",
-    "rank": 37
-  },
-  {
-    "homeTeam": "Northeastern",
-    "awayTeam": "Rhode Island",
-    "predictedHomeScore": 75,
-    "predictedAwayScore": 77,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Rhode Island",
-    "winProb": 0.553,
-    "confidence": "",
-    "vegasSpread": -2.5,
-    "spreadEdge": 0.5,
-    "gameTime": "2026-12-19T18:00Z",
-    "rank": 38
-  },
-  {
-    "homeTeam": "Maryland",
-    "awayTeam": "South Carolina",
-    "predictedHomeScore": 73,
-    "predictedAwayScore": 68,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Maryland",
-    "winProb": 0.638,
-    "confidence": "",
-    "vegasSpread": 4.5,
-    "spreadEdge": 0.5,
-    "gameTime": "2026-12-19T18:00Z",
-    "rank": 39
-  },
-  {
-    "homeTeam": "UNC Wilmington",
-    "awayTeam": "Radford",
-    "predictedHomeScore": 79,
-    "predictedAwayScore": 68,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "UNC Wilmington",
-    "winProb": 0.807,
-    "confidence": "",
-    "vegasSpread": 10.5,
-    "spreadEdge": 0.5,
-    "gameTime": "2026-12-19T19:00Z",
-    "rank": 40
-  },
-  {
-    "homeTeam": "Navy",
-    "awayTeam": "Presbyterian",
-    "predictedHomeScore": 65,
-    "predictedAwayScore": 69,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Presbyterian",
-    "winProb": 0.609,
-    "confidence": "",
-    "vegasSpread": -4.5,
-    "spreadEdge": 0.5,
-    "gameTime": "2026-12-19T19:00Z",
-    "rank": 41
-  },
-  {
-    "homeTeam": "South Florida",
-    "awayTeam": "Kennesaw St.",
-    "predictedHomeScore": 85,
-    "predictedAwayScore": 76,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "South Florida",
-    "winProb": 0.751,
-    "confidence": "",
-    "vegasSpread": 9.5,
-    "spreadEdge": -0.5,
-    "gameTime": "2026-12-19T19:00Z",
-    "rank": 42
-  },
-  {
-    "homeTeam": "Ohio",
-    "awayTeam": "Buffalo",
-    "predictedHomeScore": 80,
-    "predictedAwayScore": 75,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Ohio",
-    "winProb": 0.638,
-    "confidence": "",
-    "vegasSpread": 5.5,
-    "spreadEdge": -0.5,
-    "gameTime": "2026-12-19T19:00Z",
-    "rank": 43
-  },
-  {
-    "homeTeam": "Akron",
-    "awayTeam": "Bowling Green",
-    "predictedHomeScore": 77,
-    "predictedAwayScore": 68,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Akron",
-    "winProb": 0.751,
-    "confidence": "",
-    "vegasSpread": 8.5,
-    "spreadEdge": 0.5,
-    "gameTime": "2026-12-19T19:00Z",
-    "rank": 44
-  },
-  {
-    "homeTeam": "Longwood",
-    "awayTeam": "Morgan St.",
-    "predictedHomeScore": 87,
-    "predictedAwayScore": 73,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Longwood",
-    "winProb": 0.892,
-    "confidence": "",
-    "vegasSpread": 13.5,
-    "spreadEdge": 0.5,
-    "gameTime": "2026-12-19T20:00Z",
-    "rank": 45
-  },
-  {
-    "homeTeam": "Kansas City",
-    "awayTeam": "Lindenwood",
-    "predictedHomeScore": 77,
-    "predictedAwayScore": 72,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Kansas City",
-    "winProb": 0.638,
-    "confidence": "",
-    "vegasSpread": 5.5,
-    "spreadEdge": -0.5,
-    "gameTime": "2026-12-19T20:00Z",
-    "rank": 46
-  },
-  {
-    "homeTeam": "Northern Illinois",
-    "awayTeam": "Eastern Illinois",
-    "predictedHomeScore": 77,
-    "predictedAwayScore": 64,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Northern Illinois",
-    "winProb": 0.864,
-    "confidence": "",
-    "vegasSpread": 13.5,
-    "spreadEdge": -0.5,
-    "gameTime": "2026-12-19T20:00Z",
-    "rank": 47
-  },
-  {
-    "homeTeam": "Austin Peay",
-    "awayTeam": "Bellarmine",
-    "predictedHomeScore": 72,
-    "predictedAwayScore": 66,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Austin Peay",
-    "winProb": 0.666,
-    "confidence": "",
-    "vegasSpread": 5.5,
-    "spreadEdge": 0.5,
-    "gameTime": "2026-12-19T20:00Z",
-    "rank": 48
-  },
-  {
-    "homeTeam": "Arkansas St.",
-    "awayTeam": "Georgia Southern",
-    "predictedHomeScore": 92,
-    "predictedAwayScore": 79,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Arkansas St.",
-    "winProb": 0.864,
-    "confidence": "",
-    "vegasSpread": 13.5,
-    "spreadEdge": -0.5,
-    "gameTime": "2026-12-19T20:00Z",
-    "rank": 49
+    "rank": 22
   },
   {
     "homeTeam": "Louisiana",
@@ -747,7 +342,7 @@
     "vegasSpread": -2.5,
     "spreadEdge": -0.5,
     "gameTime": "2026-12-19T21:00Z",
-    "rank": 50
+    "rank": 23
   },
   {
     "homeTeam": "East Tennessee St.",
@@ -762,7 +357,7 @@
     "vegasSpread": 9.5,
     "spreadEdge": -0.5,
     "gameTime": "2026-12-19T21:00Z",
-    "rank": 51
+    "rank": 24
   },
   {
     "homeTeam": "Texas A&M Corpus Chris",
@@ -777,7 +372,7 @@
     "vegasSpread": 1.5,
     "spreadEdge": -0.5,
     "gameTime": "2026-12-19T21:30Z",
-    "rank": 52
+    "rank": 25
   },
   {
     "homeTeam": "UNC Asheville",
@@ -792,7 +387,7 @@
     "vegasSpread": 5.5,
     "spreadEdge": -0.5,
     "gameTime": "2026-12-19T21:30Z",
-    "rank": 53
+    "rank": 26
   },
   {
     "homeTeam": "Fresno St.",
@@ -804,10 +399,10 @@
     "pick": "Fresno St.",
     "winProb": 0.666,
     "confidence": "",
-    "vegasSpread": 6.5,
-    "spreadEdge": -0.5,
+    "vegasSpread": 5.5,
+    "spreadEdge": 0.5,
     "gameTime": "2026-12-19T21:30Z",
-    "rank": 54
+    "rank": 27
   },
   {
     "homeTeam": "Incarnate Word",
@@ -822,7 +417,7 @@
     "vegasSpread": 4.5,
     "spreadEdge": -0.5,
     "gameTime": "2026-12-19T22:00Z",
-    "rank": 55
+    "rank": 28
   },
   {
     "homeTeam": "UT Arlington",
@@ -837,7 +432,7 @@
     "vegasSpread": 8.5,
     "spreadEdge": -0.5,
     "gameTime": "2026-12-19T23:00Z",
-    "rank": 56
+    "rank": 29
   },
   {
     "homeTeam": "Liberty",
@@ -852,7 +447,7 @@
     "vegasSpread": 1.5,
     "spreadEdge": -0.5,
     "gameTime": "2026-12-19T23:00Z",
-    "rank": 57
+    "rank": 30
   },
   {
     "homeTeam": "Creighton",
@@ -867,7 +462,7 @@
     "vegasSpread": 5.5,
     "spreadEdge": -0.5,
     "gameTime": "2026-12-20T01:00Z",
-    "rank": 58
+    "rank": 31
   },
   {
     "homeTeam": "Colgate",
@@ -882,7 +477,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T17:00Z",
-    "rank": 59
+    "rank": 32
   },
   {
     "homeTeam": "Rutgers",
@@ -897,7 +492,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T17:00Z",
-    "rank": 60
+    "rank": 33
   },
   {
     "homeTeam": "Boston College",
@@ -912,7 +507,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T17:00Z",
-    "rank": 61
+    "rank": 34
   },
   {
     "homeTeam": "Florida St.",
@@ -927,7 +522,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T18:00Z",
-    "rank": 62
+    "rank": 35
   },
   {
     "homeTeam": "New Hampshire",
@@ -942,7 +537,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T18:00Z",
-    "rank": 63
+    "rank": 36
   },
   {
     "homeTeam": "Bryant",
@@ -957,7 +552,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T18:00Z",
-    "rank": 64
+    "rank": 37
   },
   {
     "homeTeam": "Oklahoma St.",
@@ -972,7 +567,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T18:00Z",
-    "rank": 65
+    "rank": 38
   },
   {
     "homeTeam": "FIU",
@@ -987,7 +582,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T19:00Z",
-    "rank": 66
+    "rank": 39
   },
   {
     "homeTeam": "Duquesne",
@@ -1002,7 +597,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T19:00Z",
-    "rank": 67
+    "rank": 40
   },
   {
     "homeTeam": "Robert Morris",
@@ -1017,7 +612,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T19:00Z",
-    "rank": 68
+    "rank": 41
   },
   {
     "homeTeam": "Dartmouth",
@@ -1032,7 +627,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T19:00Z",
-    "rank": 69
+    "rank": 42
   },
   {
     "homeTeam": "Minnesota",
@@ -1047,7 +642,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T19:00Z",
-    "rank": 70
+    "rank": 43
   },
   {
     "homeTeam": "Fordham",
@@ -1062,7 +657,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T19:00Z",
-    "rank": 71
+    "rank": 44
   },
   {
     "homeTeam": "Georgia",
@@ -1077,7 +672,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T19:00Z",
-    "rank": 72
+    "rank": 45
   },
   {
     "homeTeam": "California",
@@ -1092,7 +687,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T20:00Z",
-    "rank": 73
+    "rank": 46
   },
   {
     "homeTeam": "Saint Louis",
@@ -1107,7 +702,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T20:00Z",
-    "rank": 74
+    "rank": 47
   },
   {
     "homeTeam": "Nebraska",
@@ -1122,7 +717,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T21:00Z",
-    "rank": 75
+    "rank": 48
   },
   {
     "homeTeam": "Tennessee",
@@ -1137,7 +732,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T21:00Z",
-    "rank": 76
+    "rank": 49
   },
   {
     "homeTeam": "North Texas",
@@ -1152,7 +747,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T21:00Z",
-    "rank": 77
+    "rank": 50
   },
   {
     "homeTeam": "Harvard",
@@ -1167,7 +762,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T21:00Z",
-    "rank": 78
+    "rank": 51
   },
   {
     "homeTeam": "Montana St.",
@@ -1182,7 +777,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T23:00Z",
-    "rank": 79
+    "rank": 52
   },
   {
     "homeTeam": "Florida Atlantic",
@@ -1197,7 +792,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-20T23:00Z",
-    "rank": 80
+    "rank": 53
   },
   {
     "homeTeam": "Kent St.",
@@ -1212,7 +807,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T00:00Z",
-    "rank": 81
+    "rank": 54
   },
   {
     "homeTeam": "Arizona St.",
@@ -1227,7 +822,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T00:00Z",
-    "rank": 82
+    "rank": 55
   },
   {
     "homeTeam": "Missouri",
@@ -1242,7 +837,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T00:30Z",
-    "rank": 83
+    "rank": 56
   },
   {
     "homeTeam": "Loyola Chicago",
@@ -1257,7 +852,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T01:30Z",
-    "rank": 84
+    "rank": 57
   },
   {
     "homeTeam": "Texas-El Paso",
@@ -1272,7 +867,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T02:00Z",
-    "rank": 85
+    "rank": 58
   },
   {
     "homeTeam": "Hawaii",
@@ -1287,7 +882,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T03:00Z",
-    "rank": 86
+    "rank": 59
   },
   {
     "homeTeam": "Miami FL",
@@ -1302,7 +897,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T18:00Z",
-    "rank": 87
+    "rank": 60
   },
   {
     "homeTeam": "Texas A&M",
@@ -1317,7 +912,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T19:00Z",
-    "rank": 88
+    "rank": 61
   },
   {
     "homeTeam": "Grambling St.",
@@ -1332,7 +927,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T19:00Z",
-    "rank": 89
+    "rank": 62
   },
   {
     "homeTeam": "Maine",
@@ -1347,7 +942,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T19:00Z",
-    "rank": 90
+    "rank": 63
   },
   {
     "homeTeam": "Notre Dame",
@@ -1362,7 +957,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T19:00Z",
-    "rank": 91
+    "rank": 64
   },
   {
     "homeTeam": "Kansas City",
@@ -1377,7 +972,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T20:00Z",
-    "rank": 92
+    "rank": 65
   },
   {
     "homeTeam": "Alabama-Birmingham",
@@ -1392,7 +987,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T20:00Z",
-    "rank": 93
+    "rank": 66
   },
   {
     "homeTeam": "Air Force",
@@ -1407,7 +1002,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T20:00Z",
-    "rank": 94
+    "rank": 67
   },
   {
     "homeTeam": "Michigan",
@@ -1422,7 +1017,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T21:00Z",
-    "rank": 95
+    "rank": 68
   },
   {
     "homeTeam": "San Francisco",
@@ -1437,7 +1032,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T21:00Z",
-    "rank": 96
+    "rank": 69
   },
   {
     "homeTeam": "Vanderbilt",
@@ -1452,7 +1047,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T22:00Z",
-    "rank": 97
+    "rank": 70
   },
   {
     "homeTeam": "Virginia Tech",
@@ -1467,7 +1062,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T23:00Z",
-    "rank": 98
+    "rank": 71
   },
   {
     "homeTeam": "George Washington",
@@ -1482,7 +1077,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-21T23:30Z",
-    "rank": 99
+    "rank": 72
   },
   {
     "homeTeam": "Duke",
@@ -1497,7 +1092,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 100
+    "rank": 73
   },
   {
     "homeTeam": "Florida",
@@ -1512,7 +1107,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 101
+    "rank": 74
   },
   {
     "homeTeam": "Hofstra",
@@ -1527,7 +1122,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 102
+    "rank": 75
   },
   {
     "homeTeam": "Pepperdine",
@@ -1542,7 +1137,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 103
+    "rank": 76
   },
   {
     "homeTeam": "Monmouth",
@@ -1557,7 +1152,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 104
+    "rank": 77
   },
   {
     "homeTeam": "Northern Iowa",
@@ -1572,7 +1167,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 105
+    "rank": 78
   },
   {
     "homeTeam": "Stetson",
@@ -1587,7 +1182,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 106
+    "rank": 79
   },
   {
     "homeTeam": "High Point",
@@ -1602,7 +1197,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 107
+    "rank": 80
   },
   {
     "homeTeam": "Florida Gulf Coast",
@@ -1617,7 +1212,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 108
+    "rank": 81
   },
   {
     "homeTeam": "West Georgia",
@@ -1632,7 +1227,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 109
+    "rank": 82
   },
   {
     "homeTeam": "Richmond",
@@ -1647,7 +1242,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 110
+    "rank": 83
   },
   {
     "homeTeam": "Iowa",
@@ -1662,7 +1257,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:00Z",
-    "rank": 111
+    "rank": 84
   },
   {
     "homeTeam": "UT Rio Grande Valley",
@@ -1677,7 +1272,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:30Z",
-    "rank": 112
+    "rank": 85
   },
   {
     "homeTeam": "East Texas A&M",
@@ -1692,7 +1287,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T00:30Z",
-    "rank": 113
+    "rank": 86
   },
   {
     "homeTeam": "Texas",
@@ -1707,7 +1302,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T01:00Z",
-    "rank": 114
+    "rank": 87
   },
   {
     "homeTeam": "Oregon St.",
@@ -1722,7 +1317,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T01:00Z",
-    "rank": 115
+    "rank": 88
   },
   {
     "homeTeam": "Austin Peay",
@@ -1737,7 +1332,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T01:00Z",
-    "rank": 116
+    "rank": 89
   },
   {
     "homeTeam": "North Carolina",
@@ -1752,7 +1347,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T01:00Z",
-    "rank": 117
+    "rank": 90
   },
   {
     "homeTeam": "Arizona",
@@ -1767,7 +1362,7 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T02:00Z",
-    "rank": 118
+    "rank": 91
   },
   {
     "homeTeam": "Illinois St.",
@@ -1782,6 +1377,6 @@
     "vegasSpread": null,
     "spreadEdge": null,
     "gameTime": "2026-12-22T02:00Z",
-    "rank": 119
+    "rank": 92
   }
 ]

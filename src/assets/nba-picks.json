@@ -8,26 +8,11 @@
     "actualAwayScore": null,
     "pick": "Los Angeles Lakers",
     "winProb": 0.579,
-    "confidence": "Strong",
-    "vegasSpread": 5.5,
-    "spreadEdge": -9.5,
+    "confidence": "Elite",
+    "vegasSpread": 7.5,
+    "spreadEdge": -11.5,
     "gameTime": "2026-12-20T02:00Z",
     "rank": 1
-  },
-  {
-    "homeTeam": "Charlotte Hornets",
-    "awayTeam": "Portland Trail Blazers",
-    "predictedHomeScore": 120.0,
-    "predictedAwayScore": 120.0,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Charlotte Hornets",
-    "winProb": 0.5,
-    "confidence": "Lean",
-    "vegasSpread": -4.5,
-    "spreadEdge": 4.5,
-    "gameTime": "2026-12-19T23:00Z",
-    "rank": 2
   },
   {
     "homeTeam": "Atlanta Hawks",
@@ -42,6 +27,21 @@
     "vegasSpread": 4.5,
     "spreadEdge": -4.5,
     "gameTime": "2026-12-20T00:00Z",
+    "rank": 2
+  },
+  {
+    "homeTeam": "Charlotte Hornets",
+    "awayTeam": "Portland Trail Blazers",
+    "predictedHomeScore": 120.0,
+    "predictedAwayScore": 120.0,
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "pick": "Charlotte Hornets",
+    "winProb": 0.5,
+    "confidence": "Lean",
+    "vegasSpread": -3.5,
+    "spreadEdge": 3.5,
+    "gameTime": "2026-12-19T23:00Z",
     "rank": 3
   },
   {

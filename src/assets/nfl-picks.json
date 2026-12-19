@@ -23,9 +23,9 @@
     "predictedAwayScore": 24.28,
     "pick": "Arizona Cardinals",
     "winProb": 0.79,
-    "spread": 5.5,
-    "vegasSpread": -5.5,
-    "spreadEdge": 9.9,
+    "spread": 4.5,
+    "vegasSpread": -4.5,
+    "spreadEdge": 8.9,
     "gameTime": "2026-12-20T21:05Z",
     "confidence": "Elite"
   },
@@ -45,21 +45,6 @@
     "confidence": "Elite"
   },
   {
-    "homeTeam": "Green Bay Packers",
-    "awayTeam": "Miami Dolphins",
-    "homePredicted": 26.02,
-    "awayPredicted": 18.2,
-    "predictedHomeScore": 26.02,
-    "predictedAwayScore": 18.2,
-    "pick": "Green Bay Packers",
-    "winProb": 0.913,
-    "spread": -14.0,
-    "vegasSpread": 14.0,
-    "spreadEdge": -6.2,
-    "gameTime": "2026-12-20T18:00Z",
-    "confidence": "Strong"
-  },
-  {
     "homeTeam": "Washington Commanders",
     "awayTeam": "Atlanta Falcons",
     "homePredicted": 23.23,
@@ -71,6 +56,21 @@
     "spread": -5.5,
     "vegasSpread": 5.5,
     "spreadEdge": -6.1,
+    "gameTime": "2026-12-20T18:00Z",
+    "confidence": "Strong"
+  },
+  {
+    "homeTeam": "Green Bay Packers",
+    "awayTeam": "Miami Dolphins",
+    "homePredicted": 26.02,
+    "awayPredicted": 18.2,
+    "predictedHomeScore": 26.02,
+    "predictedAwayScore": 18.2,
+    "pick": "Green Bay Packers",
+    "winProb": 0.913,
+    "spread": -13.5,
+    "vegasSpread": 13.5,
+    "spreadEdge": -5.7,
     "gameTime": "2026-12-20T18:00Z",
     "confidence": "Strong"
   },
@@ -135,6 +135,21 @@
     "confidence": "Strong"
   },
   {
+    "homeTeam": "Houston Texans",
+    "awayTeam": "Jacksonville Jaguars",
+    "homePredicted": 23.2,
+    "awayPredicted": 21.44,
+    "predictedHomeScore": 23.2,
+    "predictedAwayScore": 21.44,
+    "pick": "Houston Texans",
+    "winProb": 0.629,
+    "spread": -4.5,
+    "vegasSpread": 4.5,
+    "spreadEdge": -2.7,
+    "gameTime": "2026-12-20T18:00Z",
+    "confidence": "Lean"
+  },
+  {
     "homeTeam": "Tampa Bay Buccaneers",
     "awayTeam": "New Orleans Saints",
     "homePredicted": 25.04,
@@ -146,21 +161,6 @@
     "spread": -6.5,
     "vegasSpread": 6.5,
     "spreadEdge": -1.8,
-    "gameTime": "2026-12-20T18:00Z",
-    "confidence": ""
-  },
-  {
-    "homeTeam": "Houston Texans",
-    "awayTeam": "Jacksonville Jaguars",
-    "homePredicted": 23.2,
-    "awayPredicted": 21.44,
-    "predictedHomeScore": 23.2,
-    "predictedAwayScore": 21.44,
-    "pick": "Houston Texans",
-    "winProb": 0.629,
-    "spread": -3.5,
-    "vegasSpread": 3.5,
-    "spreadEdge": -1.7,
     "gameTime": "2026-12-20T18:00Z",
     "confidence": ""
   },
