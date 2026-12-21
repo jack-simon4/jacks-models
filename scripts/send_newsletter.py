@@ -277,7 +277,7 @@ def build_yesterday_section(games: list, yesterday: str) -> str:
             elif ats is False:
                 ats_l += 1
                 by_sport[sport]['ats_l'] += 1
-            closest.append((abs((ph - pa) - (ah - aa)), g, ph, pa, ah, aa, ok))
+            closest.append((abs(ph - ah) + abs(pa - aa), g, ph, pa, ah, aa, ok))
 
     ml_total = ml_w + ml_l
     if ml_total == 0:
