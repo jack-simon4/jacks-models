@@ -11,8 +11,6 @@ name: Daily Sports Update
 # in its off-season (or whose API is down) never blocks the other sports.
 
 on:
-  schedule:
-    - cron: '0 15 * * *'   # 10 AM ET (15:00 UTC) daily
   workflow_dispatch:
 
 # ─────────────────────────────────────────────────────────────────────────────
