@@ -1,37 +1,5 @@
 [
   {
-    "gameId": "401874407",
-    "homeTeam": "Middle Tenn",
-    "awayTeam": "App State",
-    "predictedHomeScore": 27.22,
-    "predictedAwayScore": 30.08,
-    "pick": "App State",
-    "winProb": 0.585,
-    "confidence": "Lean",
-    "vegasSpread": null,
-    "spreadEdge": null,
-    "gameTime": "2026-12-21T16:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 1
-  },
-  {
-    "gameId": "401874408",
-    "homeTeam": "Texas St",
-    "awayTeam": "W Michigan",
-    "predictedHomeScore": 32.4,
-    "predictedAwayScore": 28.88,
-    "pick": "Texas St",
-    "winProb": 0.604,
-    "confidence": "Strong",
-    "vegasSpread": null,
-    "spreadEdge": null,
-    "gameTime": "2026-12-21T19:30Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 2
-  },
-  {
     "gameId": "401874409",
     "homeTeam": "Miami OH",
     "awayTeam": "Delaware",
@@ -45,7 +13,7 @@
     "gameTime": "2026-12-22T18:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 3
+    "rank": 1
   },
   {
     "gameId": "401874410",
@@ -61,7 +29,7 @@
     "gameTime": "2026-12-22T22:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 4
+    "rank": 2
   },
   {
     "gameId": "401874411",
@@ -77,7 +45,7 @@
     "gameTime": "2026-12-23T01:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 5
+    "rank": 3
   },
   {
     "gameId": "401874412",
@@ -93,7 +61,7 @@
     "gameTime": "2026-12-23T19:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 6
+    "rank": 4
   },
   {
     "gameId": "401874413",
@@ -109,7 +77,7 @@
     "gameTime": "2026-12-23T22:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 7
+    "rank": 5
   },
   {
     "gameId": "401915245",
@@ -125,7 +93,7 @@
     "gameTime": "2026-12-24T00:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 8
+    "rank": 6
   },
   {
     "gameId": "401874414",
@@ -141,7 +109,7 @@
     "gameTime": "2026-12-24T02:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 9
+    "rank": 7
   },
   {
     "gameId": "401874415",
@@ -157,7 +125,7 @@
     "gameTime": "2026-12-24T19:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 10
+    "rank": 8
   },
   {
     "gameId": "401874416",
@@ -173,7 +141,7 @@
     "gameTime": "2026-12-25T00:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 11
+    "rank": 9
   },
   {
     "gameId": "401874417",
@@ -189,7 +157,7 @@
     "gameTime": "2026-12-26T17:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 12
+    "rank": 10
   },
   {
     "gameId": "401874418",
@@ -205,7 +173,7 @@
     "gameTime": "2026-12-26T19:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 13
+    "rank": 11
   },
   {
     "gameId": "401874419",
@@ -221,7 +189,7 @@
     "gameTime": "2026-12-26T20:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 14
+    "rank": 12
   },
   {
     "gameId": "401874420",
@@ -237,7 +205,7 @@
     "gameTime": "2026-12-26T22:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 15
+    "rank": 13
   },
   {
     "gameId": "401874422",
@@ -253,7 +221,7 @@
     "gameTime": "2026-12-27T00:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 16
+    "rank": 14
   },
   {
     "gameId": "401874423",
@@ -269,7 +237,7 @@
     "gameTime": "2026-12-28T19:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 17
+    "rank": 15
   },
   {
     "gameId": "401915453",
@@ -285,7 +253,7 @@
     "gameTime": "2026-12-28T22:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 18
+    "rank": 16
   },
   {
     "gameId": "401874424",
@@ -301,7 +269,7 @@
     "gameTime": "2026-12-29T19:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 19
+    "rank": 17
   },
   {
     "gameId": "401874425",
@@ -317,7 +285,7 @@
     "gameTime": "2026-12-29T22:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 20
+    "rank": 18
   },
   {
     "gameId": "401874426",
@@ -333,6 +301,102 @@
     "gameTime": "2026-12-30T02:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
+    "rank": 19
+  },
+  {
+    "gameId": "401874427",
+    "homeTeam": "Auburn",
+    "awayTeam": "Louisville",
+    "predictedHomeScore": 28.15,
+    "predictedAwayScore": 39.3,
+    "pick": "Louisville",
+    "winProb": 0.792,
+    "confidence": "Elite",
+    "vegasSpread": null,
+    "spreadEdge": null,
+    "gameTime": "2026-12-30T16:30Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 20
+  },
+  {
+    "gameId": "401874428",
+    "homeTeam": "Kentucky",
+    "awayTeam": "Penn St",
+    "predictedHomeScore": 23.83,
+    "predictedAwayScore": 28.03,
+    "pick": "Penn St",
+    "winProb": 0.623,
+    "confidence": "Strong",
+    "vegasSpread": null,
+    "spreadEdge": null,
+    "gameTime": "2026-12-30T20:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
     "rank": 21
+  },
+  {
+    "gameId": "401874299",
+    "homeTeam": "Utah",
+    "awayTeam": "Miami",
+    "predictedHomeScore": 29.89,
+    "predictedAwayScore": 28.78,
+    "pick": "Utah",
+    "winProb": 0.533,
+    "confidence": "",
+    "vegasSpread": null,
+    "spreadEdge": null,
+    "gameTime": "2026-12-31T00:30Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 22
+  },
+  {
+    "gameId": "401874429",
+    "homeTeam": "Nebraska",
+    "awayTeam": "Florida",
+    "predictedHomeScore": 34.28,
+    "predictedAwayScore": 21.0,
+    "pick": "Nebraska",
+    "winProb": 0.831,
+    "confidence": "Elite",
+    "vegasSpread": null,
+    "spreadEdge": null,
+    "gameTime": "2026-12-31T17:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 23
+  },
+  {
+    "gameId": "401874396",
+    "homeTeam": "UCLA",
+    "awayTeam": "SMU",
+    "predictedHomeScore": 29.7,
+    "predictedAwayScore": 20.04,
+    "pick": "UCLA",
+    "winProb": 0.761,
+    "confidence": "Elite",
+    "vegasSpread": null,
+    "spreadEdge": null,
+    "gameTime": "2026-12-31T19:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 24
+  },
+  {
+    "gameId": "401874430",
+    "homeTeam": "Mississippi",
+    "awayTeam": "USC",
+    "predictedHomeScore": 33.34,
+    "predictedAwayScore": 33.14,
+    "pick": "Mississippi",
+    "winProb": 0.506,
+    "confidence": "",
+    "vegasSpread": null,
+    "spreadEdge": null,
+    "gameTime": "2026-12-31T20:45Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 25
   }
 ]
