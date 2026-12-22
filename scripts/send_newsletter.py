@@ -277,7 +277,8 @@ def build_yesterday_section(games: list, yesterday: str) -> str:
             elif ats is False:
                 ats_l += 1
                 by_sport[sport]['ats_l'] += 1
-            closest.append((abs(ph - ah) + abs(pa - aa), g, ph, pa, ah, aa, ok))
+            raw_err = abs(ph - ah) + abs(pa - aa)
+            closest.append((raw_err / max(ah + aa, 1), g, ph, pa, ah, aa, ok))
 
     ml_total = ml_w + ml_l
     if ml_total == 0:
@@ -332,7 +333,7 @@ def build_yesterday_section(games: list, yesterday: str) -> str:
             f'<td style="padding:8px 12px;border-bottom:1px solid {BORDER};text-align:center;'
             f'    font-weight:600;font-size:13px">{a_str}</td>'
             f'<td style="padding:8px 12px;border-bottom:1px solid {BORDER};text-align:center;'
-            f'    font-size:12px;color:{MUTED}">{error:.1f} off</td>'
+            f'    font-size:12px;color:{MUTED}">{error*100:.1f}% off</td>'
             f'<td style="padding:8px 12px;border-bottom:1px solid {BORDER};text-align:center">{result}</td>'
             f'</tr>'
         )
