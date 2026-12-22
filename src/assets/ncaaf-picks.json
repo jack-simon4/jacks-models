@@ -398,5 +398,21 @@
     "actualHomeScore": null,
     "actualAwayScore": null,
     "rank": 25
+  },
+  {
+    "gameId": "401874431",
+    "homeTeam": "Missouri",
+    "awayTeam": "Baylor",
+    "predictedHomeScore": 23.44,
+    "predictedAwayScore": 26.22,
+    "pick": "Baylor",
+    "winProb": 0.583,
+    "confidence": "Lean",
+    "vegasSpread": null,
+    "spreadEdge": null,
+    "gameTime": "2027-01-01T00:30Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 26
   }
 ]

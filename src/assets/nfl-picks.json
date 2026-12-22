@@ -2,15 +2,15 @@
   {
     "homeTeam": "Kansas City Chiefs",
     "awayTeam": "New England Patriots",
-    "homePredicted": 21.76,
-    "awayPredicted": 21.97,
-    "predictedHomeScore": 21.76,
-    "predictedAwayScore": 21.97,
+    "homePredicted": 21.55,
+    "awayPredicted": 21.95,
+    "predictedHomeScore": 21.55,
+    "predictedAwayScore": 21.95,
     "pick": "New England Patriots",
-    "winProb": 0.516,
+    "winProb": 0.53,
     "spread": -10.5,
     "vegasSpread": 10.5,
-    "spreadEdge": -10.7,
+    "spreadEdge": -10.9,
     "gameTime": "2026-12-22T01:15Z",
     "confidence": "Elite"
   }
