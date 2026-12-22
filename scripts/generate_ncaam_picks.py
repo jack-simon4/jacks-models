@@ -458,7 +458,9 @@ def main():
         game_started = parsed['startUTC'] and (
             datetime.fromisoformat(parsed['startUTC'].replace('Z', '+00:00')) <= now
         )
-        if not game_started:
+        vs = entry.get('vegasSpread')
+        spread_too_large = vs is not None and abs(vs) > 25
+        if not game_started and not spread_too_large:
             picks.append(entry)
 
     picks.sort(key=lambda p: abs(p.get('spreadEdge') or 0), reverse=True)
