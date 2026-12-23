@@ -1,12 +1,9 @@
 Player,GAA,Sv%,Team
-Adin Hill,2.501,0.9038,Vegas Golden Knights
 Akira Schmid,2.915,0.8851,Florida Panthers
 Aleksei Kolosov,1.0,0.9583,Philadelphia Flyers
 Alex Lyon,3.1,0.8971,Buffalo Sabres
-Alex Nedeljkovic,3.505,0.8833,San Jose Sharks
-Andrei Vasilevskiy,2.458,0.8967,Tampa Bay Lightning
-Anthony Stolarz,2.73,0.9068,Toronto Maple Leafs
-Anton Forsberg,2.668,0.9031,Los Angeles Kings
+Alex Nedeljkovic,3.408,0.8858,San Jose Sharks
+Anton Forsberg,2.692,0.9031,Los Angeles Kings
 Arsenii Sergeev,5.0,0.8529,Calgary Flames
 Arturs Silovs,3.17,0.8802,Pittsburgh Penguins
 Arvid Soderblom,4.67,0.8421,Chicago Blackhawks
@@ -14,70 +11,58 @@ Brandon Bussi,2.39,0.9072,Carolina Hurricanes
 Calvin Pickard,3.601,0.8553,Minnesota Wild
 Cam Talbot,2.769,0.8959,Columbus Blue Jackets
 Carter George,3.064,0.8966,Los Angeles Kings
-Carter Hart,2.867,0.8842,Vegas Golden Knights
 Casey DeSmith,3.161,0.8727,Dallas Stars
-Clay Stevenson,3.609,0.8699,Winnipeg Jets
-Colten Ellis,3.212,0.8762,Buffalo Sabres
-Connor Hellebuyck,2.284,0.9116,New Jersey Devils
+Colten Ellis,3.196,0.8794,Buffalo Sabres
+Connor Hellebuyck,2.326,0.9093,New Jersey Devils
 Cooper Black,3.153,0.8571,Florida Panthers
 Dan Vladar,3.191,0.8798,Philadelphia Flyers
 Daniil Tarasov,2.74,0.8937,Detroit Red Wings
 Darcy Kuemper,3.168,0.8879,Los Angeles Kings
-Dennis Hildeby,2.98,0.8828,Tampa Bay Lightning
 Devin Cooley,3.369,0.8938,Calgary Flames
-Devon Levi,2.469,0.9073,Edmonton Oilers
+Devon Levi,2.469,0.9074,Edmonton Oilers
 Drew Commesso,2.545,0.9077,Chicago Blackhawks
-Dustin Wolf,3.416,0.8816,Calgary Flames
+Dustin Wolf,3.489,0.8804,Calgary Flames
 Dylan Garand,2.748,0.9009,New York Rangers
-Filip Gustavsson,2.789,0.875,Minnesota Wild
+Filip Gustavsson,3.577,0.8381,Minnesota Wild
 Igor Shesterkin,1.793,0.9266,New York Rangers
 Ilya Nabokov,2.795,0.8978,Colorado Avalanche
 Ilya Sorokin,2.414,0.9184,New York Islanders
-Jacob Fowler,2.572,0.9089,Montréal Canadiens
-Jacob Markstrom,2.629,0.9005,Florida Panthers
+Jacob Fowler,2.629,0.9067,Montréal Canadiens
+Jacob Markstrom,2.629,0.9007,Florida Panthers
 Jake Allen,3.244,0.88,New Jersey Devils
-Jake Oettinger,2.166,0.9073,Dallas Stars
+Jake Oettinger,2.16,0.9078,Dallas Stars
 Jakub Dobes,3.24,0.8727,Montréal Canadiens
 James Reimer,9.0,0.625,New York Rangers
-Jeremy Swayman,3.19,0.8859,Boston Bruins
-Jesper Wallstedt,2.327,0.9073,Minnesota Wild
-Jet Greaves,3.36,0.8882,Columbus Blue Jackets
-Joel Hofer,2.41,0.9182,St. Louis Blues
+Jeremy Swayman,3.259,0.8828,Boston Bruins
+Jesper Wallstedt,2.413,0.9042,Minnesota Wild
+Jet Greaves,3.332,0.8867,Columbus Blue Jackets
+Joel Hofer,2.352,0.92,St. Louis Blues
 Joey Daccord,3.955,0.8739,Seattle Kraken
 John Gibson,3.494,0.8561,Detroit Red Wings
 Jonas Johansson,4.602,0.8476,Ottawa Senators
-Joonas Korpisalo,3.365,0.8875,New York Rangers
+Joonas Korpisalo,3.248,0.8902,New York Rangers
 Jordan Binnington,4.871,0.8503,St. Louis Blues
 Joseph Woll,2.962,0.8947,Philadelphia Flyers
 Justus Annunen,3.68,0.8715,Nashville Predators
-Juuse Saros,2.623,0.9077,Nashville Predators
-Karel Vejmelka,2.896,0.8851,Utah Mammoth
-Kevin Lankinen,4.632,0.8371,Vancouver Canucks
+Juuse Saros,2.593,0.9097,Nashville Predators
 Laurent Brossoit,3.284,0.87,Anaheim Ducks
-Leevi Meriläinen,3.582,0.881,Vancouver Canucks
 Linus Ullmark,1.779,0.9281,Ottawa Senators
 Lukas Dostal,4.001,0.8484,Anaheim Ducks
 Mackenzie Blackwood,2.468,0.9062,Colorado Avalanche
-Mads Sogaard,3.103,0.8889,Tampa Bay Lightning
 Matt Murray,1.848,0.9,Nashville Predators
 Matt Tomkins,3.091,0.88,Edmonton Oilers
 Michael DiPietro,2.373,0.92,Boston Bruins
-Michal Postava,1.272,0.9483,Detroit Red Wings
+Michal Postava,1.574,0.9357,Detroit Red Wings
 Nico Daws,2.777,0.8721,New Jersey Devils
-Nico Daws,2.529,0.9156,Winnipeg Jets
-Nikita Tolopilo,4.95,0.875,Vancouver Canucks
 Nikke Kokko,3.755,0.8868,Seattle Kraken
-Philipp Grubauer,3.11,0.8948,Seattle Kraken
+Philipp Grubauer,3.167,0.8914,Seattle Kraken
 Pyotr Kochetkov,1.806,0.913,Carolina Hurricanes
 Samuel Ersson,3.239,0.8807,Ottawa Senators
 Scott Wedgewood,3.008,0.8906,Colorado Avalanche
-Sebastian Cossa,3.404,0.8713,Utah Mammoth
-Semyon Varlamov,2.964,0.8951,New York Islanders
-Sergei Bobrovsky,3.481,0.8833,Toronto Maple Leafs
-Sergei Murashov,3.037,0.8971,Pittsburgh Penguins
+Semyon Varlamov,2.886,0.895,New York Islanders
+Sergei Murashov,3.107,0.8932,Pittsburgh Penguins
 Spencer Knight,3.538,0.8839,Chicago Blackhawks
-Stuart Skinner,3.117,0.8928,Winnipeg Jets
 Tristan Jarry,2.459,0.9101,Edmonton Oilers
 Ukko-Pekka Luukkonen,3.078,0.8883,Buffalo Sabres
-Ville Husso,3.244,0.8683,Anaheim Ducks
+Ville Husso,3.083,0.8746,Anaheim Ducks
 Yaroslav Askarov,3.351,0.8868,San Jose Sharks
