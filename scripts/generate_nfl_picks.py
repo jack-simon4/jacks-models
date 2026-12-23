@@ -21,7 +21,11 @@ import csv
 import json
 import math
 import os
+import sys
 import time
+
+sys.path.insert(0, os.path.dirname(__file__))
+import spread_archive
 
 ASSETS     = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 STATS_PATH = os.path.join(ASSETS, 'NFL-Stats.csv')
@@ -212,8 +216,9 @@ def save_to_firestore(picks: list):
 
         created = updated = skipped = 0
 
-        # Phase 1: build (doc_id, doc_ref, pick) tuples
-        pairs = []
+        # Phase 1: build (doc_id, doc_ref, pick) tuples + populate spread archive
+        pairs           = []
+        archive_entries = {}
         for p in picks:
             home     = p['homeTeam']
             away     = p['awayTeam']
@@ -224,6 +229,12 @@ def save_to_firestore(picks: list):
             doc_id   = f'nfl_{h_norm}_{a_norm}_{date_str}'
             doc_ref  = db.collection('games').document(doc_id)
             pairs.append((doc_id, doc_ref, p))
+            if p.get('vegasSpread') is not None:
+                entry = {'vegasSpread': p['vegasSpread']}
+                if p.get('spreadEdge') is not None:
+                    entry['spreadEdge'] = p['spreadEdge']
+                archive_entries[doc_id] = entry
+        spread_archive.merge(archive_entries)
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
         existing   = {}
@@ -289,21 +300,41 @@ def save_to_firestore(picks: list):
                     updated += 1
                 elif existing_data.get('predictedHomeScore') is None:
                     # Completed game missing prediction (results script ran first) — backfill
-                    # Preserve existing vegasSpread/spreadEdge: post-game ESPN often drops odds,
-                    # so don't overwrite a stored value with None on a re-run.
+                    # Recover spread from archive if the CSV no longer has this week's game.
                     backfill = {k: v for k, v in pred_update.items()
                                 if k not in ('vegasSpread', 'spreadEdge', 'spread')}
-                    existing_vs = existing_data.get('vegasSpread')
-                    if existing_vs is None and p.get('vegasSpread') is not None:
-                        backfill['vegasSpread'] = p['vegasSpread']
-                        backfill['spread']      = p.get('spread', 0)
-                        if p.get('spreadEdge') is not None:
-                            backfill['spreadEdge'] = p['spreadEdge']
+                    if existing_data.get('vegasSpread') is None:
+                        vs = p.get('vegasSpread')
+                        se = p.get('spreadEdge')
+                        if vs is None:
+                            arch = archive_entries.get(doc_id) or spread_archive.load().get(doc_id, {})
+                            vs   = arch.get('vegasSpread')
+                            se   = arch.get('spreadEdge')
+                        if vs is not None:
+                            backfill['vegasSpread'] = vs
+                            backfill['spread']      = abs(vs)
+                            if se is not None:
+                                backfill['spreadEdge'] = se
                     doc_ref.update(backfill)
                     print(f'  [Backfill] {away} @ {home}')
                     updated += 1
                 else:
-                    skipped += 1
+                    # Both predictions and actual scores present — restore spread from archive
+                    # if it was never saved.
+                    if existing_data.get('vegasSpread') is None:
+                        arch = archive_entries.get(doc_id) or spread_archive.load().get(doc_id, {})
+                        vs   = arch.get('vegasSpread')
+                        if vs is not None:
+                            spread_update = {'vegasSpread': vs, 'spread': abs(vs)}
+                            if arch.get('spreadEdge') is not None:
+                                spread_update['spreadEdge'] = arch['spreadEdge']
+                            doc_ref.update(spread_update)
+                            print(f'  [SpreadRestored] {away} @ {home}')
+                            updated += 1
+                        else:
+                            skipped += 1
+                    else:
+                        skipped += 1
             else:
                 date_str = gt[:10] if gt else ''
                 doc_data = {
