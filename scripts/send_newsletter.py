@@ -526,27 +526,74 @@ def build_pick_of_day(all_picks: list) -> str:
 
 # ── Upset Alerts ──────────────────────────────────────────────────────────────
 
+def _load_nhl_odds() -> dict:
+    """Return {team_name: ml_int} for teams with positive (underdog) moneylines."""
+    odds_path = os.path.join(ASSETS, 'NHL-Odds.csv')
+    result = {}
+    if not os.path.exists(odds_path):
+        return result
+    try:
+        with open(odds_path, encoding='utf-8') as f:
+            for line in f:
+                parts = line.strip().split(',')
+                if len(parts) < 2:
+                    continue
+                team = parts[0].strip()
+                ml_str = parts[1].strip().replace('+', '').replace(' ', '')
+                try:
+                    result[team] = int(ml_str)
+                except ValueError:
+                    pass
+    except Exception:
+        pass
+    return result
+
+
 def build_upset_alerts(all_picks: list) -> str:
+    nhl_odds = _load_nhl_odds()  # {team_name: ml_int}; positive = underdog
+
     upsets = []
     for p in all_picks:
-        vs = p.get('vegasSpread')
-        ph = p.get('predictedHomeScore')
-        pa = p.get('predictedAwayScore')
-        if vs is None or ph is None or pa is None:
-            continue
-        dog_spread = abs(vs)
-        if dog_spread < 2.5 or dog_spread > 16:
-            continue
-        home_is_dog     = vs < 0
-        model_wins_home = ph > pa
-        is_upset = (model_wins_home and home_is_dog) or (not model_wins_home and not home_is_dog)
-        if not is_upset:
+        vs    = p.get('vegasSpread')
+        ph    = p.get('predictedHomeScore')
+        pa    = p.get('predictedAwayScore')
+        sport = p.get('_sport', '')
+
+        if ph is None or pa is None:
             continue
 
-        sport  = p.get('_sport', '')
+        model_wins_home = ph > pa
+
+        if vs is not None:
+            # Spread sports (NFL, NBA, NCAAM, NCAAF)
+            dog_spread = abs(vs)
+            if dog_spread < 2.5 or dog_spread > 16:
+                continue
+            home_is_dog = vs < 0
+            is_upset = (model_wins_home and home_is_dog) or (not model_wins_home and not home_is_dog)
+            if not is_upset:
+                continue
+            pick        = p.get('homeTeam', '') if model_wins_home else p.get('awayTeam', '')
+            dog_display = f'+{dog_spread:.1f}'
+            dog_sort    = dog_spread
+
+        elif sport == 'NHL' and nhl_odds:
+            # NHL: use moneyline odds to identify underdog
+            pick = p.get('pick', '')
+            if not pick:
+                continue
+            ml = nhl_odds.get(pick)
+            if ml is None or ml <= 110:
+                # Not found, is a favorite, or is barely an underdog (<= +110)
+                continue
+            dog_display = f'+{ml}'
+            dog_sort    = ml / 50.0  # scale to roughly match spread units (+200 ≈ 4pts)
+
+        else:
+            continue
+
         away   = p.get('awayTeam', '')
         home   = p.get('homeTeam', '')
-        pick   = home if model_wins_home else away
         gt     = fmt_time(p.get('gameTime', ''))
         icon   = SPORT_ICONS.get(sport, '🏆')
         pred_s = f'{fmt_score(pa, sport)}–{fmt_score(ph, sport)}'
@@ -562,7 +609,8 @@ def build_upset_alerts(all_picks: list) -> str:
             wp_pct = None
 
         upsets.append({
-            'dog_spread': dog_spread,
+            'dog_sort':    dog_sort,
+            'dog_display': dog_display,
             'pick': pick, 'away': away, 'home': home,
             'icon': icon, 'gt': gt, 'pred_str': pred_s,
             'wp_pct': wp_pct,
@@ -571,7 +619,7 @@ def build_upset_alerts(all_picks: list) -> str:
     if not upsets:
         return ''
 
-    upsets.sort(key=lambda x: -x['dog_spread'])
+    upsets.sort(key=lambda x: -x['dog_sort'])
 
     th   = (f'padding:8px 12px;text-align:left;font-size:11px;font-weight:700;'
             f'color:{MUTED};text-transform:uppercase;background:{SUBTLE}')
@@ -586,7 +634,7 @@ def build_upset_alerts(all_picks: list) -> str:
             f'<td style="{td}">{u["icon"]} {u["away"]} @ {u["home"]}'
             f'<br><span style="font-size:12px;color:{MUTED}">{u["gt"]}</span></td>'
             f'<td style="{td};font-weight:700;color:{GOLD}">{u["pick"]} ML</td>'
-            f'<td style="{td};text-align:center;font-weight:600;color:{RED}">+{u["dog_spread"]:.1f}</td>'
+            f'<td style="{td};text-align:center;font-weight:600;color:{RED}">{u["dog_display"]}</td>'
             f'<td style="{td};text-align:center;color:{MUTED}">{wp_str}</td>'
             f'<td style="{td};text-align:center;font-size:12px;color:{MUTED}">{u["pred_str"]}</td>'
             f'</tr>'
