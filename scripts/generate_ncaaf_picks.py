@@ -551,6 +551,69 @@ def load_lines(year: int, weeks: list) -> dict:
     return lines_map
 
 
+# CFBD API team names that differ from ESPN's location field (lowercase keys)
+_CFBD_TO_ESPN_LOCATION = {
+    'ole miss':          'mississippi',
+    'miami (oh)':        'miami',
+    'louisiana monroe':  'louisiana monroe',
+    'massachusetts':     'massachusetts',
+    'connecticut':       'connecticut',
+}
+
+
+def _cfbd_name_to_espn(cfbd_name: str) -> str:
+    lower = cfbd_name.lower().strip()
+    return _CFBD_TO_ESPN_LOCATION.get(lower, lower)
+
+
+def load_espn_lines_ncaaf() -> dict:
+    """Fetch ESPN CFB odds as a fallback for CFBD /lines.
+    Returns {(home_loc_lower, away_loc_lower): vegasSpread} — positive = home favored."""
+    odds = {}
+    urls = [
+        # Current regular-season week (no week param → ESPN returns current week)
+        ('https://site.api.espn.com/apis/site/v2/sports/football'
+         '/college-football/scoreboard?groups=80&limit=300&seasontype=2'),
+        # Bowl games / postseason
+        ('https://site.api.espn.com/apis/site/v2/sports/football'
+         '/college-football/scoreboard?limit=300&seasontype=3'),
+    ]
+    for url in urls:
+        try:
+            resp = requests.get(url, timeout=15, headers={'User-Agent': 'Mozilla/5.0'})
+            if resp.status_code != 200:
+                continue
+            for event in resp.json().get('events', []):
+                comp        = (event.get('competitions') or [{}])[0]
+                competitors = comp.get('competitors', [])
+                if len(competitors) < 2:
+                    continue
+                home_c = next((c for c in competitors if c.get('homeAway') == 'home'), None)
+                away_c = next((c for c in competitors if c.get('homeAway') == 'away'), None)
+                if not home_c or not away_c:
+                    continue
+                odds_list = comp.get('odds') or []
+                if not odds_list:
+                    continue
+                raw = odds_list[0].get('spread')
+                if raw is None:
+                    continue
+                try:
+                    # ESPN: negative spread = home favorite → our convention: positive
+                    spread = round(-float(raw), 1)
+                except (ValueError, TypeError):
+                    continue
+                h_loc = (home_c.get('team') or {}).get('location', '').lower().strip()
+                a_loc = (away_c.get('team') or {}).get('location', '').lower().strip()
+                if h_loc and a_loc:
+                    odds[(h_loc, a_loc)] = spread
+        except Exception as exc:
+            print(f'[NCAAF ESPN Lines] {exc}')
+        time.sleep(0.2)
+    print(f'[NCAAF ESPN Lines] Loaded odds for {len(odds)} games.')
+    return odds
+
+
 def generate_ncaaf_picks():
     stats = load_stats()
     if not stats:
@@ -569,6 +632,7 @@ def generate_ncaaf_picks():
         print('[NCAAF] No games from any source — keeping existing picks unchanged.')
         return
     lines_map  = load_lines(year, weeks)
+    espn_lines = load_espn_lines_ncaaf()
     window_end = now + timedelta(days=10)
 
     picks          = []   # upcoming games with clear edge → ncaaf-picks.json
@@ -613,7 +677,12 @@ def generate_ncaaf_picks():
         edge  = pick_wp - 0.5
 
         # Spread edge vs Vegas (positive = model likes home more than Vegas does)
-        vegas_home  = lines_map.get(game_id)
+        # Primary: CFBD /lines (integer game ID). Fallback: ESPN odds by team location.
+        vegas_home = lines_map.get(game_id)
+        if vegas_home is None and espn_lines:
+            h_key = _cfbd_name_to_espn(home_raw)
+            a_key = _cfbd_name_to_espn(away_raw)
+            vegas_home = espn_lines.get((h_key, a_key))
         spread_edge = round(diff - vegas_home, 1) if vegas_home is not None else None
         if spread_edge is not None:
             abs_se = abs(spread_edge)
