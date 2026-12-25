@@ -23,9 +23,9 @@
     "predictedAwayScore": 28.28,
     "pick": "Indianapolis Colts",
     "winProb": 0.784,
-    "spread": 7.5,
-    "vegasSpread": -7.5,
-    "spreadEdge": 11.8,
+    "spread": 8.5,
+    "vegasSpread": -8.5,
+    "spreadEdge": 12.8,
     "gameTime": "2026-12-26T21:30Z",
     "confidence": "Elite"
   },
@@ -57,21 +57,6 @@
     "vegasSpread": -3.5,
     "spreadEdge": -6.6,
     "gameTime": "2026-12-28T01:20Z",
-    "confidence": "Strong"
-  },
-  {
-    "homeTeam": "Philadelphia Eagles",
-    "awayTeam": "Houston Texans",
-    "homePredicted": 18.93,
-    "awayPredicted": 19.6,
-    "predictedHomeScore": 18.93,
-    "predictedAwayScore": 19.6,
-    "pick": "Houston Texans",
-    "winProb": 0.55,
-    "spread": 6.5,
-    "vegasSpread": -6.5,
-    "spreadEdge": 5.8,
-    "gameTime": "2026-12-25T01:15Z",
     "confidence": "Strong"
   },
   {
