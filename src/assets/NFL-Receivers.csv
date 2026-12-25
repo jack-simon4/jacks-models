@@ -46,9 +46,9 @@ Green Bay Packers,Matthew Golden,WR,9.0,9.206,0.405,5.21
 Green Bay Packers,Christian Watson,WR,8.0,10.607,0.36,5.14
 Green Bay Packers,Tucker Kraft,TE,5.15,6.836,0.232,3.54
 Green Bay Packers,Savion Williams,WR,3.33,8.467,0.15,2.56
-Houston Texans,Nico Collins,WR,7.58,8.495,0.341,5.08
-Houston Texans,Xavier Hutchinson,WR,5.93,6.301,0.267,3.21
-Houston Texans,Dalton Schultz,TE,5.14,6.722,0.231,3.5
+Houston Texans,Nico Collins,WR,7.38,8.135,0.332,4.92
+Houston Texans,Xavier Hutchinson,WR,5.93,5.933,0.267,3.2
+Houston Texans,Dalton Schultz,TE,4.87,6.63,0.219,3.27
 Houston Texans,Tank Dell,WR,4.88,9.821,0.219,3.38
 Indianapolis Colts,Tyler Warren,TE,7.17,5.349,0.323,4.83
 Indianapolis Colts,Laquon Treadwell,WR,3.43,6.646,0.154,1.86
@@ -72,7 +72,6 @@ Los Angeles Chargers,Oronde Gadsden,TE,2.64,5.649,0.119,1.64
 Los Angeles Rams,Puka Nacua,WR,13.29,7.688,0.598,10.0
 Los Angeles Rams,Tyler Higbee,TE,4.21,6.644,0.19,2.71
 Los Angeles Rams,Konata Mumpfield,WR,3.5,8.918,0.158,2.29
-Los Angeles Rams,Davante Adams,WR,8.17,9.796,0.367,5.0
 Miami Dolphins,Caleb Douglas,WR,5.91,8.862,0.266,3.18
 Miami Dolphins,Malik Washington,WR,5.36,7.508,0.241,3.73
 Miami Dolphins,Greg Dulcich,TE,4.21,6.881,0.19,3.0
@@ -96,9 +95,9 @@ New York Jets,Garrett Wilson,WR,7.92,8.631,0.357,5.08
 New York Jets,Adonai Mitchell,WR,5.7,8.228,0.257,2.7
 New York Jets,Kenyon Sadiq,TE,3.14,7.932,0.141,2.36
 New York Jets,Mason Taylor,TE,3.5,8.167,0.158,2.83
-Philadelphia Eagles,DeVonta Smith,WR,9.56,8.256,0.43,5.56
-Philadelphia Eagles,Makai Lemon,WR,5.5,6.468,0.247,3.86
-Philadelphia Eagles,Dallas Goedert,TE,5.0,7.889,0.225,3.67
+Philadelphia Eagles,DeVonta Smith,WR,9.3,8.108,0.419,5.3
+Philadelphia Eagles,Makai Lemon,WR,5.6,6.333,0.252,3.87
+Philadelphia Eagles,Dallas Goedert,TE,4.8,8.208,0.216,3.6
 Pittsburgh Steelers,DK Metcalf,WR,7.0,7.01,0.315,3.71
 Pittsburgh Steelers,Germie Bernard,WR,5.14,6.403,0.231,3.5
 Pittsburgh Steelers,Pat Freiermuth,TE,4.21,7.322,0.19,3.29
@@ -121,4 +120,3 @@ Tennessee Titans,WanDale Robinson,WR,6.0,5.037,0.27,4.22
 Washington Commanders,Stefon Diggs,WR,6.77,7.375,0.305,4.54
 Washington Commanders,Chigoziem Okonkwo,TE,5.42,6.0,0.244,3.42
 Washington Commanders,Antonio Williams,WR,5.08,8.623,0.229,3.75
-Washington Commanders,Treylon Burks,WR,3.17,11.263,0.142,1.83

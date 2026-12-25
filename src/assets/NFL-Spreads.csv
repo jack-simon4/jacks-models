@@ -1,14 +1,12 @@
 Team,Spread,Opponent,GameTime,IsHome
-Philadelphia Eagles,6.5,Houston Texans,2026-12-25T01:15Z,true
-Houston Texans,-6.5,Philadelphia Eagles,2026-12-25T01:15Z,false
 Chicago Bears,-3.5,Green Bay Packers,2026-12-25T18:00Z,true
 Green Bay Packers,3.5,Chicago Bears,2026-12-25T18:00Z,false
 Denver Broncos,3.0,Buffalo Bills,2026-12-25T21:30Z,true
 Buffalo Bills,-3.0,Denver Broncos,2026-12-25T21:30Z,false
 Seattle Seahawks,-3.5,LAR,2026-12-26T01:15Z,true
 LAR,3.5,Seattle Seahawks,2026-12-26T01:15Z,false
-Indianapolis Colts,7.5,Cincinnati Bengals,2026-12-26T21:30Z,true
-Cincinnati Bengals,-7.5,Indianapolis Colts,2026-12-26T21:30Z,false
+Indianapolis Colts,8.5,Cincinnati Bengals,2026-12-26T21:30Z,true
+Cincinnati Bengals,-8.5,Indianapolis Colts,2026-12-26T21:30Z,false
 Minnesota Vikings,-7.0,Washington Commanders,2026-12-27T01:00Z,true
 Washington Commanders,7.0,Minnesota Vikings,2026-12-27T01:00Z,false
 Atlanta Falcons,3.0,Tampa Bay Buccaneers,2026-12-27T18:00Z,true
