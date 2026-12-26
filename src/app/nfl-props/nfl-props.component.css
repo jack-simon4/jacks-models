@@ -217,7 +217,11 @@ tbody tr:hover {
 }
 
 @media (max-width: 768px) {
-  th, td { padding: 8px 8px; font-size: 12px; }
+  .props-page { padding: 20px 12px 32px; }
+  .table-wrapper { overflow-x: auto; }
+  thead { position: static; }
+  table { min-width: 420px; }
+  th, td { padding: 8px 8px; font-size: 12px; white-space: nowrap; }
   .game-cell, .game-col, th.game-col { display: none; }
-  .team-cell.opp { display: none; }
+  .team-cell.opp, .opp-col { display: none; }
 }
