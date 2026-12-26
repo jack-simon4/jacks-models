@@ -96,15 +96,15 @@
     "gameTime": "2026-12-27T21:25Z"
   },
   {
-    "name": "Drake Maye",
-    "team": "New England Patriots",
-    "opponent": "New York Jets",
+    "name": "Spencer Rattler",
+    "team": "New Orleans Saints",
+    "opponent": "Arizona Cardinals",
     "position": "QB",
-    "projYards": 260,
-    "projTDs": 1.43,
+    "projYards": 274,
+    "projTDs": 1.79,
     "projRec": null,
     "statLabel": "Pass Yds",
-    "matchup": "New England Patriots @ New York Jets",
+    "matchup": "Arizona Cardinals @ New Orleans Saints",
     "gameTime": "2026-12-27T18:00Z"
   },
   {
@@ -130,18 +130,6 @@
     "statLabel": "Rush Yds",
     "matchup": "New York Giants @ Detroit Lions",
     "gameTime": "2026-12-29T01:15Z"
-  },
-  {
-    "name": "Bucky Irving",
-    "team": "Tampa Bay Buccaneers",
-    "opponent": "Atlanta Falcons",
-    "position": "RB",
-    "projYards": 93,
-    "projTDs": 0.65,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Tampa Bay Buccaneers @ Atlanta Falcons",
-    "gameTime": "2026-12-27T18:00Z"
   },
   {
     "name": "Kenneth Walker",
@@ -192,30 +180,6 @@
     "gameTime": "2026-12-27T21:05Z"
   },
   {
-    "name": "James Cook",
-    "team": "Buffalo Bills",
-    "opponent": "Denver Broncos",
-    "position": "RB",
-    "projYards": 78,
-    "projTDs": 0.52,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Buffalo Bills @ Denver Broncos",
-    "gameTime": "2026-12-25T21:30Z"
-  },
-  {
-    "name": "Bijan Robinson",
-    "team": "Atlanta Falcons",
-    "opponent": "Tampa Bay Buccaneers",
-    "position": "RB",
-    "projYards": 74,
-    "projTDs": 0.52,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Tampa Bay Buccaneers @ Atlanta Falcons",
-    "gameTime": "2026-12-27T18:00Z"
-  },
-  {
     "name": "Jaylen Warren",
     "team": "Pittsburgh Steelers",
     "opponent": "Carolina Panthers",
@@ -238,6 +202,42 @@
     "statLabel": "Rush Yds",
     "matchup": "Jacksonville Jaguars @ Dallas Cowboys",
     "gameTime": "2026-12-28T01:20Z"
+  },
+  {
+    "name": "Derrick Henry",
+    "team": "Baltimore Ravens",
+    "opponent": "Cleveland Browns",
+    "position": "RB",
+    "projYards": 64,
+    "projTDs": 0.55,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Cleveland Browns @ Baltimore Ravens",
+    "gameTime": "2026-12-27T18:00Z"
+  },
+  {
+    "name": "Omarion Hampton",
+    "team": "Los Angeles Chargers",
+    "opponent": "Miami Dolphins",
+    "position": "RB",
+    "projYards": 64,
+    "projTDs": 0.53,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Los Angeles Chargers @ Miami Dolphins",
+    "gameTime": "2026-12-27T18:00Z"
+  },
+  {
+    "name": "Aaron Jones",
+    "team": "Minnesota Vikings",
+    "opponent": "Washington Commanders",
+    "position": "RB",
+    "projYards": 61,
+    "projTDs": 0.48,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Washington Commanders @ Minnesota Vikings",
+    "gameTime": "2026-12-27T01:00Z"
   },
   {
     "name": "JaMarr Chase",
@@ -268,9 +268,9 @@
     "team": "New Orleans Saints",
     "opponent": "Arizona Cardinals",
     "position": "WR",
-    "projYards": 93,
-    "projTDs": 0.46,
-    "projRec": 6.4,
+    "projYards": 91,
+    "projTDs": 0.44,
+    "projRec": 6.2,
     "statLabel": "Rec Yds",
     "matchup": "Arizona Cardinals @ New Orleans Saints",
     "gameTime": "2026-12-27T18:00Z"
@@ -300,42 +300,6 @@
     "gameTime": "2026-12-27T18:00Z"
   },
   {
-    "name": "Drake London",
-    "team": "Atlanta Falcons",
-    "opponent": "Tampa Bay Buccaneers",
-    "position": "WR",
-    "projYards": 86,
-    "projTDs": 0.39,
-    "projRec": 5.5,
-    "statLabel": "Rec Yds",
-    "matchup": "Tampa Bay Buccaneers @ Atlanta Falcons",
-    "gameTime": "2026-12-27T18:00Z"
-  },
-  {
-    "name": "Christian Watson",
-    "team": "Green Bay Packers",
-    "opponent": "Chicago Bears",
-    "position": "WR",
-    "projYards": 86,
-    "projTDs": 0.37,
-    "projRec": 5.2,
-    "statLabel": "Rec Yds",
-    "matchup": "Green Bay Packers @ Chicago Bears",
-    "gameTime": "2026-12-25T18:00Z"
-  },
-  {
-    "name": "Matthew Golden",
-    "team": "Green Bay Packers",
-    "opponent": "Chicago Bears",
-    "position": "WR",
-    "projYards": 84,
-    "projTDs": 0.41,
-    "projRec": 5.3,
-    "statLabel": "Rec Yds",
-    "matchup": "Green Bay Packers @ Chicago Bears",
-    "gameTime": "2026-12-25T18:00Z"
-  },
-  {
     "name": "Justin Jefferson",
     "team": "Minnesota Vikings",
     "opponent": "Washington Commanders",
@@ -355,6 +319,42 @@
     "projYards": 77,
     "projTDs": 0.4,
     "projRec": 4.8,
+    "statLabel": "Rec Yds",
+    "matchup": "Jacksonville Jaguars @ Dallas Cowboys",
+    "gameTime": "2026-12-28T01:20Z"
+  },
+  {
+    "name": "Amon-Ra St Brown",
+    "team": "Detroit Lions",
+    "opponent": "New York Giants",
+    "position": "WR",
+    "projYards": 76,
+    "projTDs": 0.4,
+    "projRec": 6.5,
+    "statLabel": "Rec Yds",
+    "matchup": "New York Giants @ Detroit Lions",
+    "gameTime": "2026-12-29T01:15Z"
+  },
+  {
+    "name": "Malik Nabers",
+    "team": "New York Giants",
+    "opponent": "Detroit Lions",
+    "position": "WR",
+    "projYards": 72,
+    "projTDs": 0.4,
+    "projRec": 6.0,
+    "statLabel": "Rec Yds",
+    "matchup": "New York Giants @ Detroit Lions",
+    "gameTime": "2026-12-29T01:15Z"
+  },
+  {
+    "name": "George Pickens",
+    "team": "Dallas Cowboys",
+    "opponent": "Jacksonville Jaguars",
+    "position": "WR",
+    "projYards": 71,
+    "projTDs": 0.38,
+    "projRec": 5.2,
     "statLabel": "Rec Yds",
     "matchup": "Jacksonville Jaguars @ Dallas Cowboys",
     "gameTime": "2026-12-28T01:20Z"
@@ -456,18 +456,6 @@
     "gameTime": "2026-12-26T21:30Z"
   },
   {
-    "name": "Dalton Kincaid",
-    "team": "Buffalo Bills",
-    "opponent": "Denver Broncos",
-    "position": "TE",
-    "projYards": 41,
-    "projTDs": 0.19,
-    "projRec": 3.0,
-    "statLabel": "Rec Yds",
-    "matchup": "Buffalo Bills @ Denver Broncos",
-    "gameTime": "2026-12-25T21:30Z"
-  },
-  {
     "name": "Sam LaPorta",
     "team": "Detroit Lions",
     "opponent": "New York Giants",
@@ -478,5 +466,17 @@
     "statLabel": "Rec Yds",
     "matchup": "New York Giants @ Detroit Lions",
     "gameTime": "2026-12-29T01:15Z"
+  },
+  {
+    "name": "Brenton Strange",
+    "team": "Jacksonville Jaguars",
+    "opponent": "Dallas Cowboys",
+    "position": "TE",
+    "projYards": 38,
+    "projTDs": 0.19,
+    "projRec": 3.5,
+    "statLabel": "Rec Yds",
+    "matchup": "Jacksonville Jaguars @ Dallas Cowboys",
+    "gameTime": "2026-12-28T01:20Z"
   }
 ]
