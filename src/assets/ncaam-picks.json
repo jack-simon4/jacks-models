@@ -30,6 +30,21 @@
     "rank": 2
   },
   {
+    "homeTeam": "Central Arkansas",
+    "awayTeam": "Stetson",
+    "predictedHomeScore": 81,
+    "predictedAwayScore": 70,
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "pick": "Central Arkansas",
+    "winProb": 0.807,
+    "confidence": "Lean",
+    "vegasSpread": 13.5,
+    "spreadEdge": -2.5,
+    "gameTime": "2026-12-29T00:30Z",
+    "rank": 3
+  },
+  {
     "homeTeam": "Mississippi St.",
     "awayTeam": "Campbell",
     "predictedHomeScore": 80,
@@ -42,7 +57,7 @@
     "vegasSpread": 16.5,
     "spreadEdge": -1.5,
     "gameTime": "2026-12-29T00:30Z",
-    "rank": 3
+    "rank": 4
   },
   {
     "homeTeam": "Clemson",
@@ -57,7 +72,7 @@
     "vegasSpread": -10.5,
     "spreadEdge": 1.5,
     "gameTime": "2026-12-29T17:00Z",
-    "rank": 4
+    "rank": 5
   },
   {
     "homeTeam": "Washington",
@@ -72,21 +87,6 @@
     "vegasSpread": 13.5,
     "spreadEdge": -0.5,
     "gameTime": "2026-12-29T03:00Z",
-    "rank": 5
-  },
-  {
-    "homeTeam": "Central Arkansas",
-    "awayTeam": "Stetson",
-    "predictedHomeScore": 81,
-    "predictedAwayScore": 70,
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "pick": "Central Arkansas",
-    "winProb": 0.807,
-    "confidence": "Elite",
-    "vegasSpread": null,
-    "spreadEdge": null,
-    "gameTime": "2026-12-29T00:30Z",
     "rank": 6
   },
   {
