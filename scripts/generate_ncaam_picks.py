@@ -430,8 +430,8 @@ def main():
 
     now    = datetime.now(timezone.utc)
     now_et = now.astimezone(ET)
-    # Yesterday + today + next 2 days (yesterday for score backfill)
-    et_dates = [(now_et + timedelta(days=d)).strftime('%Y-%m-%d') for d in range(-1, 3)]
+    # Past 3 days + today + next 2 days (extra history handles gaps in daily runs)
+    et_dates = [(now_et + timedelta(days=d)).strftime('%Y-%m-%d') for d in range(-3, 3)]
 
     raw_events = fetch_schedule(et_dates)
     picks          = []
