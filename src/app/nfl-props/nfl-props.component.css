@@ -218,10 +218,29 @@ tbody tr:hover {
 
 @media (max-width: 768px) {
   .props-page { padding: 20px 12px 32px; }
-  .table-wrapper { overflow-x: auto; }
+  /* Remove the vertical-scroll constraint so the page scrolls naturally;
+     overflow-x alone avoids the iOS Safari dual-overflow rendering bug. */
+  .table-wrapper {
+    max-height: none;
+    overflow-y: visible;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
   thead { position: static; }
-  table { min-width: 420px; }
+  /* nth-child targets both <th> and <td> by column position — no class mismatch possible */
+  tr > *:nth-child(5),   /* Opponent */
+  tr > *:nth-child(9) {  /* Game */
+    display: none;
+  }
   th, td { padding: 8px 8px; font-size: 12px; white-space: nowrap; }
-  .game-cell, .game-col, th.game-col { display: none; }
-  .team-cell.opp, .opp-col { display: none; }
+}
+
+@media (max-width: 480px) {
+  /* On the smallest phones, also drop Team and Proj Rec so 5 columns fit without scrolling */
+  tr > *:nth-child(4),   /* Team */
+  tr > *:nth-child(7) {  /* Proj Rec */
+    display: none;
+  }
+  th, td { padding: 7px 5px; font-size: 11px; }
+  .name-cell { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
 }
