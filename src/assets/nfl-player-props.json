@@ -1,17 +1,5 @@
 [
   {
-    "name": "Joe Burrow",
-    "team": "Cincinnati Bengals",
-    "opponent": "Indianapolis Colts",
-    "position": "QB",
-    "projYards": 333,
-    "projTDs": 2.06,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Cincinnati Bengals @ Indianapolis Colts",
-    "gameTime": "2026-12-26T21:30Z"
-  },
-  {
     "name": "Trevor Lawrence",
     "team": "Jacksonville Jaguars",
     "opponent": "Dallas Cowboys",
@@ -120,6 +108,18 @@
     "gameTime": "2026-12-27T18:00Z"
   },
   {
+    "name": "Fernando Mendoza",
+    "team": "Las Vegas Raiders",
+    "opponent": "Tennessee Titans",
+    "position": "QB",
+    "projYards": 260,
+    "projTDs": 1.53,
+    "projRec": null,
+    "statLabel": "Pass Yds",
+    "matchup": "Tennessee Titans @ Las Vegas Raiders",
+    "gameTime": "2026-12-27T21:05Z"
+  },
+  {
     "name": "Jahmyr Gibbs",
     "team": "Detroit Lions",
     "opponent": "New York Giants",
@@ -156,18 +156,6 @@
     "gameTime": "2026-12-27T18:00Z"
   },
   {
-    "name": "Jonathan Taylor",
-    "team": "Indianapolis Colts",
-    "opponent": "Cincinnati Bengals",
-    "position": "RB",
-    "projYards": 87,
-    "projTDs": 0.71,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Cincinnati Bengals @ Indianapolis Colts",
-    "gameTime": "2026-12-26T21:30Z"
-  },
-  {
     "name": "Tony Pollard",
     "team": "Tennessee Titans",
     "opponent": "Las Vegas Raiders",
@@ -180,18 +168,6 @@
     "gameTime": "2026-12-27T21:05Z"
   },
   {
-    "name": "Jaylen Warren",
-    "team": "Pittsburgh Steelers",
-    "opponent": "Carolina Panthers",
-    "position": "RB",
-    "projYards": 69,
-    "projTDs": 0.49,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Carolina Panthers @ Pittsburgh Steelers",
-    "gameTime": "2026-12-27T18:00Z"
-  },
-  {
     "name": "Bhayshul Tuten",
     "team": "Jacksonville Jaguars",
     "opponent": "Dallas Cowboys",
@@ -202,6 +178,18 @@
     "statLabel": "Rush Yds",
     "matchup": "Jacksonville Jaguars @ Dallas Cowboys",
     "gameTime": "2026-12-28T01:20Z"
+  },
+  {
+    "name": "Jaylen Warren",
+    "team": "Pittsburgh Steelers",
+    "opponent": "Carolina Panthers",
+    "position": "RB",
+    "projYards": 69,
+    "projTDs": 0.49,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Carolina Panthers @ Pittsburgh Steelers",
+    "gameTime": "2026-12-27T18:00Z"
   },
   {
     "name": "Derrick Henry",
@@ -228,28 +216,28 @@
     "gameTime": "2026-12-27T18:00Z"
   },
   {
-    "name": "Aaron Jones",
-    "team": "Minnesota Vikings",
-    "opponent": "Washington Commanders",
+    "name": "Cam Skattebo",
+    "team": "New York Giants",
+    "opponent": "Detroit Lions",
     "position": "RB",
-    "projYards": 61,
+    "projYards": 60,
+    "projTDs": 0.46,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "New York Giants @ Detroit Lions",
+    "gameTime": "2026-12-29T01:15Z"
+  },
+  {
+    "name": "Rhamondre Stevenson",
+    "team": "New England Patriots",
+    "opponent": "New York Jets",
+    "position": "RB",
+    "projYards": 59,
     "projTDs": 0.48,
     "projRec": null,
     "statLabel": "Rush Yds",
-    "matchup": "Washington Commanders @ Minnesota Vikings",
-    "gameTime": "2026-12-27T01:00Z"
-  },
-  {
-    "name": "JaMarr Chase",
-    "team": "Cincinnati Bengals",
-    "opponent": "Indianapolis Colts",
-    "position": "WR",
-    "projYards": 98,
-    "projTDs": 0.51,
-    "projRec": 7.4,
-    "statLabel": "Rec Yds",
-    "matchup": "Cincinnati Bengals @ Indianapolis Colts",
-    "gameTime": "2026-12-26T21:30Z"
+    "matchup": "New England Patriots @ New York Jets",
+    "gameTime": "2026-12-27T18:00Z"
   },
   {
     "name": "CeeDee Lamb",
@@ -276,18 +264,6 @@
     "gameTime": "2026-12-27T18:00Z"
   },
   {
-    "name": "Tee Higgins",
-    "team": "Cincinnati Bengals",
-    "opponent": "Indianapolis Colts",
-    "position": "WR",
-    "projYards": 89,
-    "projTDs": 0.36,
-    "projRec": 5.7,
-    "statLabel": "Rec Yds",
-    "matchup": "Cincinnati Bengals @ Indianapolis Colts",
-    "gameTime": "2026-12-26T21:30Z"
-  },
-  {
     "name": "Tetairoa McMillan",
     "team": "Carolina Panthers",
     "opponent": "Pittsburgh Steelers",
@@ -298,18 +274,6 @@
     "statLabel": "Rec Yds",
     "matchup": "Carolina Panthers @ Pittsburgh Steelers",
     "gameTime": "2026-12-27T18:00Z"
-  },
-  {
-    "name": "Justin Jefferson",
-    "team": "Minnesota Vikings",
-    "opponent": "Washington Commanders",
-    "position": "WR",
-    "projYards": 82,
-    "projTDs": 0.49,
-    "projRec": 6.9,
-    "statLabel": "Rec Yds",
-    "matchup": "Washington Commanders @ Minnesota Vikings",
-    "gameTime": "2026-12-27T01:00Z"
   },
   {
     "name": "Parker Washington",
@@ -358,6 +322,42 @@
     "statLabel": "Rec Yds",
     "matchup": "Jacksonville Jaguars @ Dallas Cowboys",
     "gameTime": "2026-12-28T01:20Z"
+  },
+  {
+    "name": "Zay Flowers",
+    "team": "Baltimore Ravens",
+    "opponent": "Cleveland Browns",
+    "position": "WR",
+    "projYards": 68,
+    "projTDs": 0.32,
+    "projRec": 4.7,
+    "statLabel": "Rec Yds",
+    "matchup": "Cleveland Browns @ Baltimore Ravens",
+    "gameTime": "2026-12-27T18:00Z"
+  },
+  {
+    "name": "Jameson Williams",
+    "team": "Detroit Lions",
+    "opponent": "New York Giants",
+    "position": "WR",
+    "projYards": 62,
+    "projTDs": 0.26,
+    "projRec": 3.7,
+    "statLabel": "Rec Yds",
+    "matchup": "New York Giants @ Detroit Lions",
+    "gameTime": "2026-12-29T01:15Z"
+  },
+  {
+    "name": "Garrett Wilson",
+    "team": "New York Jets",
+    "opponent": "New England Patriots",
+    "position": "WR",
+    "projYards": 61,
+    "projTDs": 0.32,
+    "projRec": 4.5,
+    "statLabel": "Rec Yds",
+    "matchup": "New England Patriots @ New York Jets",
+    "gameTime": "2026-12-27T18:00Z"
   },
   {
     "name": "Brock Bowers",
@@ -420,18 +420,6 @@
     "gameTime": "2026-12-27T18:00Z"
   },
   {
-    "name": "TJ Hockenson",
-    "team": "Minnesota Vikings",
-    "opponent": "Washington Commanders",
-    "position": "TE",
-    "projYards": 51,
-    "projTDs": 0.29,
-    "projRec": 5.1,
-    "statLabel": "Rec Yds",
-    "matchup": "Washington Commanders @ Minnesota Vikings",
-    "gameTime": "2026-12-27T01:00Z"
-  },
-  {
     "name": "George Kittle",
     "team": "San Francisco 49ers",
     "opponent": "Kansas City Chiefs",
@@ -442,18 +430,6 @@
     "statLabel": "Rec Yds",
     "matchup": "San Francisco 49ers @ Kansas City Chiefs",
     "gameTime": "2026-12-27T21:25Z"
-  },
-  {
-    "name": "Tyler Warren",
-    "team": "Indianapolis Colts",
-    "opponent": "Cincinnati Bengals",
-    "position": "TE",
-    "projYards": 41,
-    "projTDs": 0.35,
-    "projRec": 5.2,
-    "statLabel": "Rec Yds",
-    "matchup": "Cincinnati Bengals @ Indianapolis Colts",
-    "gameTime": "2026-12-26T21:30Z"
   },
   {
     "name": "Sam LaPorta",
@@ -478,5 +454,29 @@
     "statLabel": "Rec Yds",
     "matchup": "Jacksonville Jaguars @ Dallas Cowboys",
     "gameTime": "2026-12-28T01:20Z"
+  },
+  {
+    "name": "Hunter Henry",
+    "team": "New England Patriots",
+    "opponent": "New York Jets",
+    "position": "TE",
+    "projYards": 37,
+    "projTDs": 0.18,
+    "projRec": 3.4,
+    "statLabel": "Rec Yds",
+    "matchup": "New England Patriots @ New York Jets",
+    "gameTime": "2026-12-27T18:00Z"
+  },
+  {
+    "name": "Juwan Johnson",
+    "team": "New Orleans Saints",
+    "opponent": "Arizona Cardinals",
+    "position": "TE",
+    "projYards": 35,
+    "projTDs": 0.22,
+    "projRec": 3.3,
+    "statLabel": "Rec Yds",
+    "matchup": "Arizona Cardinals @ New Orleans Saints",
+    "gameTime": "2026-12-27T18:00Z"
   }
 ]
