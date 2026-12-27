@@ -130,8 +130,16 @@ jobs:
             echo "No stat changes — nothing to commit."
           else
             git commit -m "chore: auto-update stats $(date -u +%Y-%m-%d)"
-            git pull --rebase origin main
-            git push
+            echo "Changed files:"
+            git diff HEAD~1 --name-only
+            # Retry push up to 3 times to handle concurrent push races
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              git push origin HEAD:main && { echo "Push succeeded on attempt $attempt."; break; }
+              echo "Push attempt $attempt failed; will retry..."
+              sleep 10
+            done
           fi
 
   # ═══════════════════════════════════════════════════════════════════════════
@@ -230,6 +238,15 @@ jobs:
           NEWSLETTER_STATUS: confirmed
         run: python scripts/send_newsletter.py
 
+      # ── Show which picks files changed (always visible in logs) ──────────────
+      - name: Show picks diff summary
+        continue-on-error: true
+        run: |
+          echo "=== Modified picks files ==="
+          git diff --name-only HEAD -- src/assets/ src/app/generated/ || true
+          echo "=== Untracked picks files ==="
+          git status --short -- src/assets/ src/app/generated/ || true
+
       # ── Commit picks JSON + generated TS ──────────────────────────────────
 
       - name: Commit picks and generated content
@@ -241,8 +258,16 @@ jobs:
             echo "No picks changes — nothing to commit."
           else
             git commit -m "chore: auto-update picks $(date -u +%Y-%m-%d)"
-            git pull --rebase origin main
-            git push
+            echo "Changed files:"
+            git diff HEAD~1 --name-only
+            # Retry push up to 3 times to handle concurrent push races
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              git push origin HEAD:main && { echo "Push succeeded on attempt $attempt."; break; }
+              echo "Push attempt $attempt failed; will retry..."
+              sleep 10
+            done
           fi
 
       # ── Build + deploy ────────────────────────────────────────────────────
