@@ -20,10 +20,10 @@ Chicago Bears,Luther Burden,WR,6.6,9.172,0.297,4.67
 Chicago Bears,Rome Odunze,WR,5.67,11.412,0.255,3.87
 Chicago Bears,Kalif Raymond,WR,4.67,6.286,0.21,3.13
 Chicago Bears,Colston Loveland,TE,5.5,6.348,0.247,3.67
-Cincinnati Bengals,JaMarr Chase,WR,10.57,8.764,0.476,7.0
-Cincinnati Bengals,Tee Higgins,WR,7.5,11.211,0.337,5.33
-Cincinnati Bengals,Mike Gesicki,TE,3.07,9.302,0.138,2.07
-Cincinnati Bengals,Dohnte Meyers,WR,2.5,8.057,0.112,1.71
+Cincinnati Bengals,JaMarr Chase,WR,10.2,8.673,0.459,6.87
+Cincinnati Bengals,Tee Higgins,WR,7.08,11.0,0.318,5.0
+Cincinnati Bengals,Mike Gesicki,TE,3.07,8.935,0.138,2.0
+Cincinnati Bengals,Dohnte Meyers,WR,2.4,7.889,0.108,1.67
 Cleveland Browns,Harold Fannin,TE,6.57,8.87,0.296,4.86
 Cleveland Browns,KC Concepcion,WR,6.21,8.264,0.28,4.21
 Cleveland Browns,Denzel Boston,WR,5.46,8.028,0.246,2.85
@@ -48,9 +48,8 @@ Houston Texans,Nico Collins,WR,7.38,8.135,0.332,4.92
 Houston Texans,Xavier Hutchinson,WR,5.93,5.933,0.267,3.2
 Houston Texans,Dalton Schultz,TE,4.87,6.63,0.219,3.27
 Houston Texans,Tank Dell,WR,4.88,9.821,0.219,3.38
-Indianapolis Colts,Tyler Warren,TE,7.17,5.349,0.323,4.83
-Indianapolis Colts,Laquon Treadwell,WR,3.43,6.646,0.154,1.86
-Indianapolis Colts,Josh Downs,WR,2.07,7.548,0.093,1.33
+Indianapolis Colts,Tyler Warren,TE,7.38,5.656,0.332,5.0
+Indianapolis Colts,Laquon Treadwell,WR,3.4,6.902,0.153,1.87
 Jacksonville Jaguars,Jakobi Meyers,WR,6.64,7.785,0.299,4.07
 Jacksonville Jaguars,Parker Washington,WR,8.09,8.775,0.364,4.45
 Jacksonville Jaguars,Brenton Strange,TE,3.92,9.0,0.177,3.23
@@ -73,9 +72,9 @@ Miami Dolphins,Caleb Douglas,WR,5.91,8.862,0.266,3.18
 Miami Dolphins,Malik Washington,WR,5.36,7.508,0.241,3.73
 Miami Dolphins,Greg Dulcich,TE,4.21,6.881,0.19,3.0
 Miami Dolphins,Chris Bell,WR,3.92,5.255,0.177,1.77
-Minnesota Vikings,Justin Jefferson,WR,9.92,7.62,0.447,6.38
-Minnesota Vikings,TJ Hockenson,TE,5.92,7.844,0.267,4.69
-Minnesota Vikings,Jordan Addison,WR,5.5,8.164,0.247,3.3
+Minnesota Vikings,Justin Jefferson,WR,9.93,7.496,0.447,6.36
+Minnesota Vikings,TJ Hockenson,TE,6.14,7.651,0.276,4.79
+Minnesota Vikings,Jordan Addison,WR,5.64,7.629,0.254,3.45
 New England Patriots,Demario Douglas,WR,4.64,9.354,0.209,3.14
 New England Patriots,Hunter Henry,TE,4.21,9.102,0.19,3.5
 New England Patriots,Mack Hollins,WR,5.6,7.393,0.252,3.8
@@ -87,7 +86,6 @@ New Orleans Saints,Jordyn Tyson,WR,5.57,6.564,0.251,4.0
 New York Giants,Malik Nabers,WR,9.0,8.024,0.405,6.0
 New York Giants,Isaiah Likely,TE,8.07,6.929,0.363,5.21
 New York Giants,Malachi Fields,WR,4.71,8.242,0.212,2.21
-New York Giants,Darnell Mooney,WR,3.23,6.643,0.145,1.38
 New York Jets,Garrett Wilson,WR,7.92,8.631,0.357,5.08
 New York Jets,Adonai Mitchell,WR,5.7,8.228,0.257,2.7
 New York Jets,Kenyon Sadiq,TE,3.14,7.932,0.141,2.36
@@ -97,7 +95,6 @@ Philadelphia Eagles,Makai Lemon,WR,5.6,6.333,0.252,3.87
 Philadelphia Eagles,Dallas Goedert,TE,4.8,8.208,0.216,3.6
 Pittsburgh Steelers,DK Metcalf,WR,7.0,7.01,0.315,3.71
 Pittsburgh Steelers,Germie Bernard,WR,5.14,6.403,0.231,3.5
-Pittsburgh Steelers,Pat Freiermuth,TE,4.21,7.322,0.19,3.29
 Pittsburgh Steelers,Darnell Washington,TE,2.86,8.775,0.129,1.86
 San Francisco 49ers,George Kittle,TE,6.29,8.659,0.283,4.21
 San Francisco 49ers,Deebo Samuel,WR,4.8,9.896,0.216,3.8
@@ -112,6 +109,6 @@ Tampa Bay Buccaneers,Chris Godwin,WR,4.23,6.273,0.19,3.15
 Tennessee Titans,Gunnar Helm,TE,3.93,6.2,0.177,2.71
 Tennessee Titans,Elic Ayomanor,WR,3.93,8.673,0.177,2.5
 Tennessee Titans,WanDale Robinson,WR,6.0,5.037,0.27,4.22
-Washington Commanders,Stefon Diggs,WR,6.77,7.375,0.305,4.54
-Washington Commanders,Chigoziem Okonkwo,TE,5.42,6.0,0.244,3.42
-Washington Commanders,Antonio Williams,WR,5.08,8.623,0.229,3.75
+Washington Commanders,Stefon Diggs,WR,6.36,7.371,0.286,4.29
+Washington Commanders,Antonio Williams,WR,5.15,9.388,0.232,3.85
+Washington Commanders,Chigoziem Okonkwo,TE,5.15,6.209,0.232,3.31
