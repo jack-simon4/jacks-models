@@ -123,6 +123,21 @@
   margin-bottom: 10px !important;
 }
 
+.beehiiv-wrap {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 12px 16px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.newsletter-disclaimer {
+  margin-top: 8px !important;
+  font-size: 0.72rem !important;
+  color: #777 !important;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .navbar {

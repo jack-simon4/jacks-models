@@ -209,6 +209,23 @@ def save_to_firestore(picks: list):
         print('[NFL Picks] firebase-admin not installed — skipping Firestore.')
         return
 
+    # ── 1. Always update spread archive (independent of Firestore availability) ─
+    archive_entries = {}
+    for p in picks:
+        home     = p['homeTeam']
+        away     = p['awayTeam']
+        gt       = p.get('gameTime', '')
+        date_str = gt[:10] if gt else ''
+        h_norm   = home.replace(' ', '_').replace("'", '')
+        a_norm   = away.replace(' ', '_').replace("'", '')
+        doc_id   = f'nfl_{h_norm}_{a_norm}_{date_str}'
+        if p.get('vegasSpread') is not None:
+            entry = {'vegasSpread': p['vegasSpread']}
+            if p.get('spreadEdge') is not None:
+                entry['spreadEdge'] = p['spreadEdge']
+            archive_entries[doc_id] = entry
+    spread_archive.merge(archive_entries)
+
     try:
         cred = credentials.Certificate(json.loads(SA_JSON))
         app  = firebase_admin.initialize_app(cred, name='nfl_picks')
@@ -216,9 +233,8 @@ def save_to_firestore(picks: list):
 
         created = updated = skipped = 0
 
-        # Phase 1: build (doc_id, doc_ref, pick) tuples + populate spread archive
-        pairs           = []
-        archive_entries = {}
+        # Phase 1: build (doc_id, doc_ref, pick) tuples
+        pairs = []
         for p in picks:
             home     = p['homeTeam']
             away     = p['awayTeam']
@@ -229,12 +245,6 @@ def save_to_firestore(picks: list):
             doc_id   = f'nfl_{h_norm}_{a_norm}_{date_str}'
             doc_ref  = db.collection('games').document(doc_id)
             pairs.append((doc_id, doc_ref, p))
-            if p.get('vegasSpread') is not None:
-                entry = {'vegasSpread': p['vegasSpread']}
-                if p.get('spreadEdge') is not None:
-                    entry['spreadEdge'] = p['spreadEdge']
-                archive_entries[doc_id] = entry
-        spread_archive.merge(archive_entries)
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
         existing   = {}

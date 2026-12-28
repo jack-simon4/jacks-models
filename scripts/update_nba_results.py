@@ -183,14 +183,25 @@ def update_nba_results():
         snap    = existing.get(doc_id)
 
         if snap and snap.exists:
-            if snap.to_dict().get('actualHomeScore') is None:
-                batch.update(doc_ref, {
+            existing_data = snap.to_dict()
+            if existing_data.get('actualHomeScore') is None:
+                update = {
                     'actualHomeScore': g['homeScore'],
                     'actualAwayScore': g['awayScore'],
-                })
+                }
+                # Backfill spread if the picks script missed it and ESPN still has it
+                if existing_data.get('vegasSpread') is None and g.get('vegasSpread') is not None:
+                    update['vegasSpread'] = g['vegasSpread']
+                batch.update(doc_ref, update)
                 batch_ops += 1
                 updated   += 1
                 print(f'  [Updated] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
+            elif existing_data.get('vegasSpread') is None and g.get('vegasSpread') is not None:
+                # Scores already present but spread was never saved — backfill just the spread
+                batch.update(doc_ref, {'vegasSpread': g['vegasSpread']})
+                batch_ops += 1
+                updated   += 1
+                print(f'  [Spread backfill] {g["awayTeam"]} @ {g["homeTeam"]}: spread={g["vegasSpread"]}')
         else:
             doc_data = {
                 'sport':           'NBA',

@@ -244,6 +244,24 @@ def confidence_label(wp: float) -> str:
 
 
 def save_to_firestore(picks_data: list):
+    # ── 1. Always update spread archive (independent of Firestore availability) ─
+    archive_entries = {}
+    for p in picks_data:
+        home     = p['homeTeam']
+        away     = p['awayTeam']
+        gt       = p.get('gameTime', '')
+        date_str = gt[:10] if gt else ''
+        h_norm   = home.replace(' ', '_').replace("'", '').replace('.', '')
+        a_norm   = away.replace(' ', '_').replace("'", '').replace('.', '')
+        doc_id   = f'ncaam_{h_norm}_{a_norm}_{date_str}'
+        if p.get('actualHomeScore') is None and p.get('vegasSpread') is not None:
+            entry = {'vegasSpread': p['vegasSpread']}
+            if p.get('spreadEdge') is not None:
+                entry['spreadEdge'] = p['spreadEdge']
+            archive_entries[doc_id] = entry
+    spread_archive.merge(archive_entries)
+
+    # ── 2. Write predictions to Firestore ──────────────────────────────────────
     if not SA_JSON:
         print('[NCAAM Picks] FIREBASE_SERVICE_ACCOUNT not set -- skipping Firestore.')
         return
@@ -260,9 +278,8 @@ def save_to_firestore(picks_data: list):
         now_utc = datetime.now(timezone.utc)
         created = updated = skipped = 0
 
-        # Phase 1: build (doc_id, doc_ref, pick) tuples + populate spread archive
-        pairs           = []
-        archive_entries = {}
+        # Phase 1: build (doc_id, doc_ref, pick) tuples
+        pairs = []
         for p in picks_data:
             home     = p['homeTeam']
             away     = p['awayTeam']
@@ -273,12 +290,6 @@ def save_to_firestore(picks_data: list):
             doc_id   = f'ncaam_{h_norm}_{a_norm}_{date_str}'
             doc_ref  = db.collection('games').document(doc_id)
             pairs.append((doc_id, doc_ref, p))
-            if p.get('actualHomeScore') is None and p.get('vegasSpread') is not None:
-                entry = {'vegasSpread': p['vegasSpread']}
-                if p.get('spreadEdge') is not None:
-                    entry['spreadEdge'] = p['spreadEdge']
-                archive_entries[doc_id] = entry
-        spread_archive.merge(archive_entries)
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
         existing   = {}

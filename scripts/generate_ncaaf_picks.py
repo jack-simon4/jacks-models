@@ -333,6 +333,17 @@ def save_to_firestore(games_data: list):
         print('[NCAAF] firebase-admin not installed — skipping Firestore.')
         return
 
+    # ── 1. Always update spread archive (independent of Firestore availability) ─
+    archive_entries = {}
+    for entry in games_data:
+        doc_id = f'ncaaf_{entry["gameId"]}'
+        if entry.get('actualHomeScore') is None and entry.get('vegasSpread') is not None:
+            arc = {'vegasSpread': entry['vegasSpread']}
+            if entry.get('spreadEdge') is not None:
+                arc['spreadEdge'] = entry['spreadEdge']
+            archive_entries[doc_id] = arc
+    spread_archive.merge(archive_entries)
+
     try:
         cred = credentials.Certificate(json.loads(SA_JSON))
         app  = firebase_admin.initialize_app(cred, name='ncaaf_picks')
@@ -340,19 +351,12 @@ def save_to_firestore(games_data: list):
 
         created = updated = skipped = 0
 
-        # Phase 1: build (doc_id, doc_ref, entry) tuples + populate spread archive
-        pairs           = []
-        archive_entries = {}
+        # Phase 1: build (doc_id, doc_ref, entry) tuples
+        pairs = []
         for entry in games_data:
             doc_id  = f'ncaaf_{entry["gameId"]}'
             doc_ref = db.collection('games').document(doc_id)
             pairs.append((doc_id, doc_ref, entry))
-            if entry.get('actualHomeScore') is None and entry.get('vegasSpread') is not None:
-                arc = {'vegasSpread': entry['vegasSpread']}
-                if entry.get('spreadEdge') is not None:
-                    arc['spreadEdge'] = entry['spreadEdge']
-                archive_entries[doc_id] = arc
-        spread_archive.merge(archive_entries)
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
         existing   = {}
