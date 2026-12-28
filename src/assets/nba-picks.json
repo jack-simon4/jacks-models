@@ -38,9 +38,9 @@
     "actualAwayScore": null,
     "pick": "Denver Nuggets",
     "winProb": 0.56,
-    "confidence": "",
-    "vegasSpread": 5.5,
-    "spreadEdge": -2.5,
+    "confidence": "Lean",
+    "vegasSpread": 6.5,
+    "spreadEdge": -3.5,
     "gameTime": "2026-12-29T03:30Z",
     "rank": 3
   },
