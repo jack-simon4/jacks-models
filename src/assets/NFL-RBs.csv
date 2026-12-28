@@ -1,21 +1,22 @@
 Team,Name,RushYdsCarry,RushAttGame,TDGame
-Arizona Cardinals,Tyler Allgeier,4.109,11.79,0.389
-Arizona Cardinals,Jeremiyah Love,3.526,12.67,0.418
-Arizona Cardinals,Zonovan Knight,5.444,4.5,0.149
-Atlanta Falcons,Brian Robinson,3.859,9.14,0.302
-Baltimore Ravens,Derrick Henry,3.877,17.36,0.573
-Baltimore Ravens,Justice Hill,7.689,4.36,0.144
+Arizona Cardinals,Tyler Allgeier,4.28,11.67,0.385
+Arizona Cardinals,Jeremiyah Love,3.753,12.71,0.42
+Arizona Cardinals,Zonovan Knight,5.444,4.15,0.137
+Atlanta Falcons,Brian Robinson,3.833,9.0,0.297
+Baltimore Ravens,Derrick Henry,3.715,17.33,0.572
+Baltimore Ravens,Justice Hill,7.416,5.13,0.169
 Buffalo Bills,James Cook,4.892,20.4,0.673
-Carolina Panthers,Chuba Hubbard,4.942,19.57,0.646
+Carolina Panthers,Chuba Hubbard,4.91,20.07,0.662
+Carolina Panthers,Jonathon Brooks,3.971,5.83,0.193
 Chicago Bears,DAndre Swift,3.756,15.5,0.512
 Chicago Bears,Kyle Monangai,4.504,13.1,0.432
 Cincinnati Bengals,Chase Brown,4.048,11.79,0.389
 Cincinnati Bengals,Samaje Perine,4.222,7.2,0.238
-Cleveland Browns,Quinshon Judkins,3.48,13.64,0.45
-Cleveland Browns,Raheim Sanders,3.979,5.33,0.176
-Cleveland Browns,Dylan Sampson,4.622,5.0,0.165
-Dallas Cowboys,Javonte Williams,3.89,17.57,0.58
-Dallas Cowboys,Tyler Goodson,4.075,5.71,0.189
+Cleveland Browns,Quinshon Judkins,3.509,13.25,0.437
+Cleveland Browns,Dylan Sampson,4.453,5.3,0.175
+Cleveland Browns,Raheim Sanders,3.959,4.9,0.162
+Dallas Cowboys,Javonte Williams,3.887,17.13,0.565
+Dallas Cowboys,Tyler Goodson,3.915,5.88,0.194
 Denver Broncos,Jonah Coleman,3.877,12.55,0.414
 Denver Broncos,RJ Harvey,3.864,4.4,0.145
 Detroit Lions,Jahmyr Gibbs,5.14,22.0,0.726
@@ -27,41 +28,41 @@ Houston Texans,Woody Marks,3.57,11.29,0.372
 Houston Texans,David Montgomery,2.959,12.25,0.404
 Indianapolis Colts,Jonathan Taylor,4.083,17.6,0.581
 Indianapolis Colts,Seth McGowan,5.493,5.15,0.17
-Jacksonville Jaguars,Bhayshul Tuten,3.975,16.58,0.547
-Jacksonville Jaguars,Chris Rodriguez,3.849,6.62,0.218
-Jacksonville Jaguars,Ameer Abdullah,4.233,3.07,0.101
-Kansas City Chiefs,Kenneth Walker,4.951,20.27,0.669
-Kansas City Chiefs,Emmett Johnson,4.362,6.71,0.222
-Las Vegas Raiders,Ashton Jeanty,3.318,12.79,0.422
-Las Vegas Raiders,Mike Washington,4.111,8.36,0.276
-Los Angeles Chargers,Omarion Hampton,3.961,14.57,0.481
-Los Angeles Chargers,Keaton Mitchell,3.537,4.15,0.137
-Los Angeles Chargers,Kimani Vidal,4.34,4.55,0.15
+Jacksonville Jaguars,Bhayshul Tuten,3.953,16.46,0.543
+Jacksonville Jaguars,Chris Rodriguez,3.839,6.21,0.205
+Jacksonville Jaguars,Ameer Abdullah,4.233,2.87,0.095
+Kansas City Chiefs,Kenneth Walker,4.811,20.25,0.668
+Kansas City Chiefs,Emmett Johnson,4.429,6.53,0.216
+Las Vegas Raiders,Ashton Jeanty,3.51,13.2,0.436
+Las Vegas Raiders,Mike Washington,4.105,8.27,0.273
+Los Angeles Chargers,Omarion Hampton,3.881,15.13,0.499
+Los Angeles Chargers,Keaton Mitchell,3.414,4.14,0.137
+Los Angeles Chargers,Kimani Vidal,4.34,4.17,0.138
 Los Angeles Rams,Blake Corum,5.541,13.67,0.451
 Los Angeles Rams,Kyren Williams,4.439,11.4,0.376
-Miami Dolphins,Ollie Gordon,4.379,13.42,0.443
-Miami Dolphins,Jaylen Wright,1.911,4.67,0.154
+Miami Dolphins,Ollie Gordon,4.333,13.62,0.449
+Miami Dolphins,Jaylen Wright,2.105,4.38,0.145
 Minnesota Vikings,Aaron Jones,4.238,12.33,0.407
 Minnesota Vikings,Jordan Mason,4.0,11.55,0.381
-New England Patriots,Rhamondre Stevenson,4.017,12.79,0.422
-New England Patriots,Corey Kiner,4.169,5.93,0.196
-New Orleans Saints,Travis Etienne,4.215,11.89,0.392
-New Orleans Saints,Alvin Kamara,3.0,4.23,0.14
+New England Patriots,Rhamondre Stevenson,4.022,12.33,0.407
+New England Patriots,Corey Kiner,4.022,6.13,0.202
+New Orleans Saints,Travis Etienne,4.182,12.1,0.399
+New Orleans Saints,Alvin Kamara,3.053,4.07,0.134
 New York Giants,Cam Skattebo,4.331,14.33,0.473
 New York Giants,Devin Singletary,2.984,5.55,0.183
 New York Giants,Tyrone Tracy,3.2,3.89,0.128
-New York Jets,Braelon Allen,4.645,14.07,0.464
-New York Jets,Breece Hall,3.447,14.67,0.484
+New York Jets,Braelon Allen,4.7,14.47,0.477
+New York Jets,Breece Hall,3.399,15.3,0.505
 Philadelphia Eagles,Tank Bigsby,3.87,6.57,0.217
-Pittsburgh Steelers,Jaylen Warren,4.608,14.21,0.469
-Pittsburgh Steelers,Rico Dowdle,3.816,7.91,0.261
-San Francisco 49ers,Christian McCaffrey,4.441,13.29,0.438
-San Francisco 49ers,Kaelon Black,4.404,7.79,0.257
+Pittsburgh Steelers,Jaylen Warren,4.434,14.13,0.466
+Pittsburgh Steelers,Rico Dowdle,3.745,7.83,0.259
+San Francisco 49ers,Christian McCaffrey,4.316,13.07,0.431
+San Francisco 49ers,Kaelon Black,4.375,7.47,0.246
 Seattle Seahawks,Emanuel Wilson,4.31,14.0,0.462
 Seattle Seahawks,Jadarian Price,3.672,9.14,0.302
+Tampa Bay Buccaneers,Sean Tucker,4.6,5.38,0.178
 Tampa Bay Buccaneers,Kenneth Gainwell,4.791,6.09,0.201
-Tampa Bay Buccaneers,Sean Tucker,4.925,3.33,0.11
-Tennessee Titans,Tony Pollard,4.27,18.79,0.62
+Tennessee Titans,Tony Pollard,4.163,18.8,0.62
 Washington Commanders,Jacory Croskey-Merritt,4.076,14.36,0.474
 Washington Commanders,Rachaad White,4.162,5.29,0.174
 Washington Commanders,Austin Ekeler,3.828,5.33,0.176
