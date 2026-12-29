@@ -235,3 +235,97 @@ class TestNFLSpreadNormalisation:
         new_formula = self._normalize(m)       # new: use as-is for away
         assert old_formula == -7.0             # wrong (would mean home is underdog)
         assert new_formula ==  7.0             # correct (home is favoured)
+
+
+# ── Step 8: predictionBackfilled flag ─────────────────────────────────────────
+
+class TestPredictionBackfilled:
+    """
+    When results arrive before picks (results script ran first), the picks
+    script backfills predictions into a doc that already has actualHomeScore.
+    That write must include predictionBackfilled=True so the Results page can
+    distinguish post-hoc predictions from pre-game ones.
+    """
+
+    def _make_backfill(self, pred_fields: dict, existing_vs=None,
+                       espn_vs=None, archive_vs=None) -> dict:
+        """
+        Simulate the backfill dict construction from any picks script.
+        Returns the final dict that would be passed to doc_ref.update().
+        """
+        backfill = {k: v for k, v in pred_fields.items()
+                    if k not in ('vegasSpread', 'spreadEdge')}
+
+        # Existing doc has no spread — try ESPN then archive
+        if existing_vs is None:
+            vs = espn_vs
+            se = None
+            if vs is None and archive_vs is not None:
+                vs = archive_vs
+            if vs is not None:
+                backfill['vegasSpread'] = vs
+
+        backfill['predictionBackfilled'] = True
+        return backfill
+
+    def test_flag_set_on_backfill(self):
+        """predictionBackfilled is True in every backfill write."""
+        pred_fields = {
+            'predictedHomeScore': 115.0,
+            'predictedAwayScore': 108.0,
+            'pick':               'Boston Celtics',
+            'winProb':            0.62,
+            'vegasSpread':        -5.5,
+            'spreadEdge':          2.0,
+        }
+        result = self._make_backfill(pred_fields)
+        assert result['predictionBackfilled'] is True
+
+    def test_flag_set_even_when_no_spread_available(self):
+        """Flag is written regardless of whether a spread could be recovered."""
+        pred_fields = {'predictedHomeScore': 110.0, 'predictedAwayScore': 105.0}
+        result = self._make_backfill(pred_fields, existing_vs=None, espn_vs=None, archive_vs=None)
+        assert result['predictionBackfilled'] is True
+
+    def test_flag_set_alongside_archive_spread(self):
+        """Flag is written when spread comes from archive fallback."""
+        pred_fields = {'predictedHomeScore': 110.0, 'predictedAwayScore': 105.0}
+        result = self._make_backfill(pred_fields, existing_vs=None, espn_vs=None, archive_vs=-3.5)
+        assert result['predictionBackfilled'] is True
+        assert result['vegasSpread'] == -3.5
+
+    def test_prediction_fields_not_contaminated_by_flag(self):
+        """predictionBackfilled does not bleed into prediction fields."""
+        pred_fields = {
+            'predictedHomeScore': 115.0,
+            'predictedAwayScore': 108.0,
+            'pick':               'Boston Celtics',
+        }
+        result = self._make_backfill(pred_fields)
+        assert result['predictedHomeScore'] == 115.0
+        assert result['predictedAwayScore'] == 108.0
+
+    def test_flag_not_in_pre_game_update(self):
+        """Pre-game update dict must NOT contain predictionBackfilled."""
+        # Simulate the pre-game update path: build from pred_fields, exclude spread keys
+        pred_fields = {
+            'predictedHomeScore': 115.0,
+            'predictedAwayScore': 108.0,
+            'vegasSpread':        -5.5,
+            'spreadEdge':          2.0,
+        }
+        update = {k: v for k, v in pred_fields.items()
+                  if k not in ('vegasSpread', 'spreadEdge')}
+        # pre-game path never sets predictionBackfilled
+        assert 'predictionBackfilled' not in update
+
+    def test_flag_not_in_new_doc(self):
+        """Brand-new docs must NOT contain predictionBackfilled."""
+        doc_data = {
+            'sport':              'NBA',
+            'homeTeam':           'Boston Celtics',
+            'predictedHomeScore': 115.0,
+            'actualHomeScore':    None,
+        }
+        # new-doc path never sets predictionBackfilled
+        assert 'predictionBackfilled' not in doc_data

@@ -283,6 +283,7 @@ def save_to_firestore(picks_data: list):
                             backfill['vegasSpread'] = vs
                             if se is not None:
                                 backfill['spreadEdge'] = se
+                    backfill['predictionBackfilled'] = True
                     doc_ref.update(backfill)
                     updated += 1
                 else:

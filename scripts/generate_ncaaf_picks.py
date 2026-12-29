@@ -389,6 +389,7 @@ def save_to_firestore(games_data: list):
                             backfill['vegasSpread'] = vs
                             if se is not None:
                                 backfill['spreadEdge'] = se
+                    backfill['predictionBackfilled'] = True
                     doc_ref.update(backfill)
                     print(f'  [Backfill] {entry["awayTeam"]} @ {entry["homeTeam"]}')
                     updated += 1

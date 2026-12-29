@@ -303,6 +303,7 @@ def save_to_firestore(picks: list):
                             backfill['spread']      = abs(vs)
                             if se is not None:
                                 backfill['spreadEdge'] = se
+                    backfill['predictionBackfilled'] = True
                     doc_ref.update(backfill)
                     print(f'  [Backfill] {away} @ {home}')
                     updated += 1
