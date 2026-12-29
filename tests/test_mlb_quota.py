@@ -1,5 +1,5 @@
 """
-Step 13: MLB results quota-protection tests.
+Step 13 / Item 3: MLB results quota-protection tests.
 
 Covers:
   - Completed game is staged via batch.update (not doc.reference.update)
@@ -8,6 +8,8 @@ Covers:
   - Docs with missing scores are skipped
   - Batch is flushed when it reaches the limit
   - commit_with_retry is called for every non-empty batch
+  - Query uses actualHomeScore==None field (not sport==MLB) — item 3
+  - Non-MLB docs with actualHomeScore==None are skipped in Python — item 3
 """
 
 import os
@@ -52,6 +54,7 @@ class _FakeDB:
     def __init__(self, docs):
         self._docs = docs
         self.batches: list[_FakeBatch] = []
+        self.where_calls: list[tuple] = []   # records positional args of each .where() call
 
     def batch(self):
         b = _FakeBatch()
@@ -62,6 +65,7 @@ class _FakeDB:
         return self
 
     def where(self, *args, **kwargs):
+        self.where_calls.append(args)
         return self
 
     def stream(self):
@@ -164,3 +168,29 @@ class TestBatchWrites:
         db, commits = _run(docs, monkeypatch)
         assert len(commits) == 1   # exactly one commit for < limit games
         assert len(commits[0]) == 3
+
+
+class TestQueryByNullScore:
+    def test_query_uses_actual_score_field_not_sport(self, monkeypatch):
+        docs = [_FakeDoc({'gamePk': 'pk1', 'homeTeam': 'BOS', 'awayTeam': 'NYK',
+                          'actualHomeScore': None, 'sport': 'MLB'})]
+        db, _ = _run(docs, monkeypatch)
+        # First .where() call must filter on actualHomeScore, not sport
+        assert db.where_calls, 'expected at least one .where() call'
+        first_field = db.where_calls[0][0]
+        assert first_field == 'actualHomeScore', (
+            f'expected query on actualHomeScore, got {first_field!r}')
+
+    def test_non_mlb_docs_with_null_score_are_skipped(self, monkeypatch):
+        # Firestore returns all null-score docs; Python should skip non-MLB ones
+        docs = [
+            _FakeDoc({'gamePk': 'pk1', 'homeTeam': 'T1', 'awayTeam': 'T2',
+                      'actualHomeScore': None, 'sport': 'NBA'}),   # not MLB
+            _FakeDoc({'gamePk': 'pk2', 'homeTeam': 'BOS', 'awayTeam': 'NYK',
+                      'actualHomeScore': None, 'sport': 'MLB'}),   # MLB ✓
+        ]
+        db, commits = _run(docs, monkeypatch)
+        all_ops = [op for batch in commits for op in batch]
+        # Only the MLB doc should be staged
+        assert len(all_ops) == 1
+        assert all_ops[0][0] == 'pk2'

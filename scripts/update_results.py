@@ -1,11 +1,11 @@
 """
 Fetch actual MLB game results and update Firestore predictions.
 
-Reads all MLB games in the 'games' collection where actualHomeScore is null,
-checks statsapi for final scores, and writes them back so the results tab
-shows real W/L outcomes.
+Queries the 'games' collection where actualHomeScore is null (server-side),
+then filters to sport==MLB in Python.  Using the null-score field avoids a
+composite index while still being far cheaper than streaming the whole collection.
 
-Runs hourly alongside fetch_mlb_lineups.py.
+Runs daily alongside fetch_mlb_lineups.py.
 """
 
 import json
@@ -42,10 +42,11 @@ def update_results():
         print(f'[Results] Firebase init failed (non-fatal): {exc}')
         return
 
-    # Fetch all MLB games, filter pending ones in Python to avoid index requirements
+    # Query only docs with no actual score yet (server-side), then narrow to MLB in Python.
+    # Avoids streaming the whole collection; no composite index needed.
     try:
-        all_games = db.collection('games').where('sport', '==', 'MLB').stream()
-        pending = [doc for doc in all_games if doc.to_dict().get('actualHomeScore') is None]
+        all_games = db.collection('games').where('actualHomeScore', '==', None).stream()
+        pending = [doc for doc in all_games if doc.to_dict().get('sport') == 'MLB']
     except Exception as exc:
         print(f'[Results] Firestore query failed (non-fatal): {exc}')
         firebase_admin.delete_app(app)
