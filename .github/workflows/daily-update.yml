@@ -13,6 +13,13 @@ name: Daily Sports Update
 on:
   workflow_dispatch:
 
+# Prevent two runs from stepping on each other.
+# cancel-in-progress: false → queue the new run rather than cancelling the
+# in-flight one (we don't want to lose a completed-stats commit).
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
 # ─────────────────────────────────────────────────────────────────────────────
 jobs:
 
@@ -22,6 +29,7 @@ jobs:
   update-stats:
     name: Fetch Stats & Update Results
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: write
 
@@ -143,6 +151,19 @@ jobs:
             done
           fi
 
+      # ── Upload freshness data for job 2 ─────────────────────────────────────
+      # data-freshness.json is untracked (not committed to git), so it only
+      # exists on this runner.  Upload it as an artifact so picks-and-deploy
+      # can run the data-health check and surface any stale-data warnings.
+      - name: Upload data-freshness artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-freshness
+          path: scripts/data-freshness.json
+          if-no-files-found: warn
+          retention-days: 3
+
   # ═══════════════════════════════════════════════════════════════════════════
   # JOB 2 — Generate picks for every sport, send email, build + deploy
   # ═══════════════════════════════════════════════════════════════════════════
@@ -150,6 +171,7 @@ jobs:
     name: Generate Picks & Deploy
     needs: update-stats          # always runs after job 1 finishes
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: write
       id-token: write
@@ -168,6 +190,20 @@ jobs:
 
       - name: Install Python dependencies
         run: pip install -r requirements.txt
+
+      # ── Data health check ──────────────────────────────────────────────────
+      # Download the freshness artifact from job 1 and report on data quality.
+      # Warnings appear as annotations in the Actions UI; never blocks the run.
+      - name: Download data-freshness artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: data-freshness
+          path: scripts/
+
+      - name: Check data health
+        continue-on-error: true
+        run: python scripts/check_data_health.py
 
       # ── Generate picks (each sport is independent; failures are non-fatal) ──
 
