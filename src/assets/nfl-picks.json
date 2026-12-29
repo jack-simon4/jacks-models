@@ -2,15 +2,15 @@
   {
     "homeTeam": "Detroit Lions",
     "awayTeam": "New York Giants",
-    "homePredicted": 33.67,
-    "awayPredicted": 23.92,
-    "predictedHomeScore": 33.67,
-    "predictedAwayScore": 23.92,
+    "homePredicted": 33.6,
+    "awayPredicted": 23.74,
+    "predictedHomeScore": 33.6,
+    "predictedAwayScore": 23.74,
     "pick": "Detroit Lions",
-    "winProb": 0.949,
+    "winProb": 0.951,
     "spread": -7.0,
     "vegasSpread": 7.0,
-    "spreadEdge": 2.8,
+    "spreadEdge": 2.9,
     "gameTime": "2026-12-29T01:15Z",
     "confidence": "Lean"
   }
