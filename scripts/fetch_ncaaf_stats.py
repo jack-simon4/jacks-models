@@ -19,6 +19,7 @@ dRating   = team_pts_allowed_per_game / national_avg_pts  (>1 = below average de
 Runs via GitHub Actions on Sundays (captures Saturday games).
 """
 
+import json
 import math
 import os
 import sys
@@ -37,7 +38,8 @@ BASE = 'https://api.collegefootballdata.com'
 ASSETS = os.path.normpath(
     os.path.join(os.path.dirname(__file__), '..', 'src', 'assets')
 )
-OUTPUT = os.path.join(ASSETS, 'NCAAF-Stats.csv')
+OUTPUT    = os.path.join(ASSETS, 'NCAAF-Stats.csv')
+CACHE_DIR = os.path.join(ASSETS, 'cache')
 
 # ── Season year (NCAAF season starts in August) ──────────────────────────────
 _today = date.today()
@@ -120,6 +122,94 @@ TEAM_NAME_MAP = {
 CFBD_TO_CSV = {v: k for k, v in TEAM_NAME_MAP.items()}
 
 
+# ── Per-year game cache: src/assets/cache/ncaaf-games-{year}.json ────────────
+
+def _cache_path(year: int) -> str:
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    return os.path.join(CACHE_DIR, f'ncaaf-games-{year}.json')
+
+
+def _load_game_cache(year: int) -> dict:
+    """Load {week_key: {csv_team: [game_dict]}} from disk. Returns {} on miss."""
+    try:
+        with open(_cache_path(year), encoding='utf-8') as f:
+            obj = json.load(f)
+        if obj.get('season') == year:
+            return obj.get('weeks', {})
+    except Exception:
+        pass
+    return {}
+
+
+def _save_game_cache(year: int, weeks: dict) -> None:
+    try:
+        with open(_cache_path(year), 'w', encoding='utf-8') as f:
+            json.dump({'season': year, 'weeks': weeks}, f)
+    except Exception as exc:
+        print(f'[NCAAF] Cache save failed: {exc}')
+
+
+def _prior_year_complete(cache_weeks: dict) -> bool:
+    return 'postseason' in cache_weeks
+
+
+def _merge_cache_weeks(weeks: dict) -> dict:
+    """Merge all per-week dicts into a single {csv_team: [game_dict, ...]}."""
+    result: dict[str, list] = {}
+    for week_data in weeks.values():
+        for team, games in week_data.items():
+            result.setdefault(team, []).extend(games)
+    return result
+
+
+# ── Game parsing (extracted so it can be called once and cached) ──────────────
+
+def _parse_teams_response(raw: list) -> dict:
+    """
+    Convert /games/teams API response to {csv_team_name: [game_dict]}.
+    Returns {} on empty or malformed input.
+    """
+    school_games: dict[str, list] = {}
+    for game in raw:
+        if 'teams' not in game:
+            continue
+        game_id = game.get('id', 0)
+        for team_entry in game.get('teams', []):
+            school = team_entry.get('school', '') or team_entry.get('team', '')
+            if not school:
+                continue
+            points    = _safe(team_entry.get('points'), 0)
+            stats_raw = {s['category']: s['stat'] for s in team_entry.get('stats', [])}
+
+            total_yds = _safe(stats_raw.get('totalYards', 0), 0)
+            rush_yds  = _safe(stats_raw.get('rushingYards', 0), 0)
+            rush_att  = int(_safe(stats_raw.get('rushingAttempts', 0), 0))
+            pass_yds  = _safe(stats_raw.get('netPassingYards', 0), 0)
+            pass_att  = _parse_attempts(stats_raw.get('completionAttempts', '0-0'))
+            total_plays = max(rush_att + pass_att, 1)
+            ypp_stat  = _safe(stats_raw.get('yardsPerPlay', 0), 0)
+            yds_play  = ypp_stat if 2.0 < ypp_stat < 12.0 else total_yds / total_plays
+
+            school_games.setdefault(school, []).append({
+                'game_id':   game_id,
+                'points':    points,
+                'total_yds': total_yds,
+                'plays':     total_plays,
+                'rush_yds':  rush_yds,
+                'rush_att':  max(rush_att, 1),
+                'pass_yds':  pass_yds,
+                'pass_att':  max(pass_att, 1),
+                'yds_play':  yds_play,
+            })
+
+    if not school_games:
+        return {}
+    result = {}
+    for cfbd_name, games in school_games.items():
+        result[CFBD_TO_CSV.get(cfbd_name, cfbd_name)] = games
+    return result
+
+
 def _api(endpoint: str, params: dict = None, retries: int = 3) -> list:
     """GET from cfbd API; retries on 429 or network errors only. 5xx fails immediately."""
     headers = {'Authorization': f'Bearer {API_KEY}'}
@@ -190,110 +280,100 @@ def _weeks_played(year: int) -> int:
     return min((_today - season_start).days // 7 + 1, 16)
 
 
+def _fetch_week_into_cache(year: int, week: int, cache: dict) -> bool:
+    """
+    Fetch one regular-season week into cache['w{week}'].
+    Returns True if data was obtained. Never stores a failed fetch.
+    """
+    for params in [
+        {'year': year, 'week': week, 'seasonType': 'regular'},
+        {'year': year, 'week': week},
+    ]:
+        try:
+            raw = _api('/games/teams', params)
+        except Exception as exc:
+            print(f'[NCAAF] {year} w{week} error: {exc}')
+            continue
+        if raw:
+            parsed = _parse_teams_response(raw)
+            cache[f'w{week}'] = parsed   # cache even if parsed is {} (valid empty week)
+            print(f'[NCAAF] {year} w{week}: {len(parsed)} teams cached')
+            return True
+        time.sleep(0.2)
+    return False
+
+
+def _fetch_postseason_into_cache(year: int, cache: dict) -> bool:
+    """
+    Fetch postseason (/games/teams?year=Y&seasonType=postseason) into cache['postseason'].
+    Includes bowl games and CFP. Returns True on a successful API call.
+    """
+    try:
+        raw = _api('/games/teams', {'year': year, 'seasonType': 'postseason'})
+    except Exception as exc:
+        print(f'[NCAAF] {year} postseason error: {exc}')
+        return False
+    parsed = _parse_teams_response(raw) if raw else {}
+    cache['postseason'] = parsed
+    n_games = len(raw) if raw else 0
+    print(f'[NCAAF] {year} postseason: {len(parsed)} teams ({n_games} games) cached')
+    return True
+
+
 def fetch_game_stats(year: int) -> dict:
     """
-    Fetch per-game stats for all teams by iterating week-by-week.
-    Returns {csv_team_name: [game_dict, ...]}
+    Returns {csv_team_name: [game_dict, ...]} using a per-year incremental cache.
 
-    Note: /games/teams requires 'week' in addition to 'year' — omitting it
-    causes a 400 Bad Request. We loop weeks 1..N where N is either the
-    estimated current week (for the current season) or 16 (for a completed
-    prior season).
+    Cache location: src/assets/cache/ncaaf-games-{year}.json
+
+    Strategy (warm cache, normal daily run):
+    - Prior year with postseason key → 0 fetches (use cache as-is)
+    - Current year → fetch current week + previous week + postseason only
+    - Missing cache → full backfill (all weeks + postseason)
     """
+    cache    = _load_game_cache(year)
     max_week = _weeks_played(year) if year == SEASON_YEAR else 16
+
     if max_week == 0:
         print(f'[NCAAF] {year} season has not started yet.')
-        return {}
+        return _merge_cache_weeks(cache)
 
-    print(f'[NCAAF] Fetching {year} per-game stats (weeks 1–{max_week})...')
-    school_games: dict[str, list] = {}
+    if year == PRIOR_YEAR and _prior_year_complete(cache):
+        cached_n = sum(1 for k in cache if k.startswith('w'))
+        print(f'[NCAAF] {year}: cache complete ({cached_n} weeks + postseason) — 0 fetches.')
+        return _merge_cache_weeks(cache)
 
-    for week in range(1, max_week + 1):
-        # Try without classification first (broader), then with fbs filter
-        params_attempts = [
-            {'year': year, 'week': week, 'seasonType': 'regular'},
-            {'year': year, 'week': week},
-        ]
-        raw = []
-        for params in params_attempts:
-            try:
-                raw = _api('/games/teams', params)
-                if raw:
-                    break
-            except Exception as exc:
-                print(f'[NCAAF] WARNING: {year} w{week} params={params} error: {exc}')
-        if not raw:
-            continue
+    if not cache:
+        print(f'[NCAAF] {year}: no cache — full backfill (weeks 1–{max_week} + postseason).')
+        for w in range(1, max_week + 1):
+            _fetch_week_into_cache(year, w, cache)
+            time.sleep(0.2)
+        _fetch_postseason_into_cache(year, cache)
 
-        for game in raw:
-            game_id = game.get('id', 0)
-            teams_key = 'teams' if 'teams' in game else None
-            if teams_key is None:
-                # Log first unexpected game structure for diagnosis
-                if len(school_games) == 0:
-                    print(f'[NCAAF] Unexpected game structure (keys: {list(game.keys())[:10]})')
-                continue
-            for team_entry in game.get('teams', []):
-                school = team_entry.get('school', '') or team_entry.get('team', '')
-                if not school:
-                    continue
-                points = _safe(team_entry.get('points'), 0)
-                stats_raw = {s['category']: s['stat']
-                             for s in team_entry.get('stats', [])}
+    elif year == PRIOR_YEAR:
+        missing = [w for w in range(1, max_week + 1) if f'w{w}' not in cache]
+        if missing:
+            print(f'[NCAAF] {year}: fetching {len(missing)} missing weeks.')
+            for w in missing:
+                _fetch_week_into_cache(year, w, cache)
+                time.sleep(0.2)
+        _fetch_postseason_into_cache(year, cache)   # presence marks completion
 
-                total_yds = _safe(stats_raw.get('totalYards', 0), 0)
-                rush_yds  = _safe(stats_raw.get('rushingYards', 0), 0)
-                rush_att  = int(_safe(stats_raw.get('rushingAttempts', 0), 0))
-                pass_yds  = _safe(stats_raw.get('netPassingYards', 0), 0)
-                pass_att  = _parse_attempts(stats_raw.get('completionAttempts', '0-0'))
+    else:
+        # Current year incremental: current + previous week + postseason (always refresh)
+        to_refresh = {max_week}
+        if max_week > 1:
+            to_refresh.add(max_week - 1)
+        print(f'[NCAAF] {year}: incremental — refreshing weeks {sorted(to_refresh)} + postseason.')
+        for w in sorted(to_refresh):
+            _fetch_week_into_cache(year, w, cache)
+            time.sleep(0.2)
+        _fetch_postseason_into_cache(year, cache)
 
-                # CFBD does not return a bare 'plays' category; compute from
-                # rush + pass attempts which gives total offensive plays.
-                total_plays = max(rush_att + pass_att, 1)
-
-                # Use yardsPerPlay stat when available; otherwise derive it.
-                ypp_stat = _safe(stats_raw.get('yardsPerPlay', 0), 0)
-                if 2.0 < ypp_stat < 12.0:
-                    yds_play = ypp_stat
-                else:
-                    yds_play = total_yds / total_plays
-
-                g = {
-                    'game_id':   game_id,
-                    'points':    points,
-                    'total_yds': total_yds,
-                    'plays':     total_plays,
-                    'rush_yds':  rush_yds,
-                    'rush_att':  max(rush_att, 1),
-                    'pass_yds':  pass_yds,
-                    'pass_att':  max(pass_att, 1),
-                    'yds_play':  yds_play,
-                }
-                school_games.setdefault(school, []).append(g)
-
-        time.sleep(0.2)  # stay well under rate limits
-
-    if not school_games:
-        print(f'[NCAAF] No game data returned for {year}.')
-        return {}
-
-    # Log sample of raw API team names for diagnosis
-    sample_names = list(school_games.keys())[:10]
-    print(f'[NCAAF] {year}: API returned {len(school_games)} schools. Sample: {sample_names}')
-
-    # Convert cfbd names to CSV names
-    result = {}
-    unmatched = []
-    for cfbd_name, games in school_games.items():
-        csv_name = CFBD_TO_CSV.get(cfbd_name, cfbd_name)
-        result[csv_name] = games
-        if cfbd_name not in CFBD_TO_CSV and cfbd_name not in result:
-            unmatched.append(cfbd_name)
-
-    if unmatched:
-        print(f'[NCAAF] {year}: {len(unmatched)} names passed through unchanged (no explicit mapping): {unmatched[:15]}')
-    print(f'[NCAAF] {year}: got data for {len(result)} teams after name conversion.')
-    return result
+    _save_game_cache(year, cache)
+    merged = _merge_cache_weeks(cache)
+    print(f'[NCAAF] {year}: {len(merged)} teams in merged dataset.')
+    return merged
 
 
 def fetch_sp_ratings(year: int) -> dict:
