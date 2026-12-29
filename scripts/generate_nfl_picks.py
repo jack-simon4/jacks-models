@@ -265,9 +265,6 @@ def save_to_firestore(picks: list):
                     'predictedAwayScore': p['predictedAwayScore'],
                     'pick':               p.get('pick', ''),
                     'winProb':            p.get('winProb', 0),
-                    'spread':             p.get('spread', 0),
-                    'vegasSpread':        p.get('vegasSpread', p.get('spread', 0)),
-                    'spreadEdge':         p.get('spreadEdge'),
                     'confidence':         p.get('confidence', ''),
                 }
                 if existing_data.get('actualHomeScore') is None:
@@ -336,7 +333,6 @@ def save_to_firestore(picks: list):
                     'predictedAwayScore': p['predictedAwayScore'],
                     'pick':               p.get('pick', ''),
                     'winProb':            p.get('winProb', 0),
-                    'spread':             p.get('spread', 0),
                     'confidence':         p.get('confidence', ''),
                     'actualHomeScore':    None,
                     'actualAwayScore':    None,
@@ -416,11 +412,14 @@ def main():
         pick  = home_name if diff > 0 else away_name
         pick_wp = wp if pick == home_name else round(1 - wp, 3)
 
-        # Spread edge: model home margin minus Vegas expected margin (+ = model likes home more)
-        # m['spread'] is CSV convention (negative = home favorite), so negate it to get expected margin
-        spread_edge = round(diff - (-m['spread']), 1)
-        abs_edge    = abs(spread_edge)
-        confidence  = 'Elite' if abs_edge >= 7 else ('Strong' if abs_edge >= 4 else ('Lean' if abs_edge >= 2 else ''))
+        # Normalise to our Firestore convention: vegasSpread positive = home favoured.
+        # isHome=True → m['spread'] negative for home fav → negate.
+        # isHome=False → m['spread'] positive (underdog) → home fav = same magnitude → keep.
+        # Both rows for the same game produce identical vegasSpread.
+        vegas_spread = -m['spread'] if m['isHome'] else m['spread']
+        spread_edge  = round(diff - vegas_spread, 1)
+        abs_edge     = abs(spread_edge)
+        confidence   = 'Elite' if abs_edge >= 7 else ('Strong' if abs_edge >= 4 else ('Lean' if abs_edge >= 2 else ''))
 
         picks.append({
             'homeTeam':           home_name,
@@ -432,7 +431,7 @@ def main():
             'pick':               pick,
             'winProb':            pick_wp,
             'spread':             m['spread'],
-            'vegasSpread':        -m['spread'],  # negate to match ESPN convention: positive = home favored
+            'vegasSpread':        vegas_spread,
             'spreadEdge':         spread_edge,
             'gameTime':           m['gameTime'],
             'confidence':         confidence,

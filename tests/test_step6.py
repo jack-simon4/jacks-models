@@ -172,3 +172,66 @@ class TestActualScoreNullInNewDoc:
 
         assert doc_data['actualHomeScore'] == 120
         assert doc_data['actualAwayScore'] == 110
+
+
+# ── NFL spread normalisation ──────────────────────────────────────────────────
+
+class TestNFLSpreadNormalisation:
+    """
+    vegasSpread in Firestore convention: positive = home favoured.
+    NFL-Spreads.csv has two rows per game: one from home perspective
+    (negative spread = home fav) and one from away perspective
+    (positive spread = underdog). Both must produce the same vegasSpread.
+    """
+
+    def _normalize(self, m: dict) -> float:
+        return -m['spread'] if m['isHome'] else m['spread']
+
+    def test_home_row_negative_spread_gives_positive_vegasspread(self):
+        """Home favoured by 7: m['spread'] = -7 (home row) → vegasSpread = +7."""
+        m = {'team': 'Detroit Lions', 'spread': -7.0, 'isHome': True, 'opponent': 'New York Giants'}
+        assert self._normalize(m) == 7.0
+
+    def test_away_row_positive_spread_gives_positive_vegasspread(self):
+        """Same game, away row: underdog spread +7 → home still favoured → vegasSpread = +7."""
+        m = {'team': 'New York Giants', 'spread': 7.0, 'isHome': False, 'opponent': 'Detroit Lions'}
+        assert self._normalize(m) == 7.0
+
+    def test_both_rows_agree(self):
+        """Both CSV rows for the same game must yield identical vegasSpread."""
+        home_m = {'spread': -3.5, 'isHome': True}
+        away_m = {'spread':  3.5, 'isHome': False}
+        assert self._normalize(home_m) == self._normalize(away_m) == 3.5
+
+    def test_home_underdog_negative_vegasspread(self):
+        """Home is underdog (+3): m['spread'] = +3 (home row) → vegasSpread = -3."""
+        m = {'spread': 3.0, 'isHome': True}
+        assert self._normalize(m) == -3.0
+
+    def test_away_favourite_negative_vegasspread(self):
+        """Away is favourite (-3): away row has spread = -3 (away team fav) → vegasSpread = -3."""
+        m = {'spread': -3.0, 'isHome': False}
+        assert self._normalize(m) == -3.0
+
+    def test_spread_edge_uses_normalized_vegasspread(self):
+        """spread_edge = model_margin - vegasSpread; home fav 7, model predicts +10 → edge = +3."""
+        m = {'spread': -7.0, 'isHome': True}
+        diff         = 10.0  # model: home wins by 10
+        vegas_spread = self._normalize(m)
+        spread_edge  = round(diff - vegas_spread, 1)
+        assert spread_edge == 3.0  # model likes home 3 more than Vegas
+
+    def test_spread_edge_away_row_matches_home_row(self):
+        """Both rows produce the same spread_edge for the same model prediction."""
+        diff    = 10.0
+        home_vs = self._normalize({'spread': -7.0, 'isHome': True})
+        away_vs = self._normalize({'spread':  7.0, 'isHome': False})
+        assert round(diff - home_vs, 1) == round(diff - away_vs, 1) == 3.0
+
+    def test_old_formula_broken_for_away_row(self):
+        """Confirm the old '-m[spread]' formula gives wrong sign for away rows."""
+        m = {'spread': 7.0, 'isHome': False}  # away row: underdog +7
+        old_formula = -m['spread']             # old: always negate
+        new_formula = self._normalize(m)       # new: use as-is for away
+        assert old_formula == -7.0             # wrong (would mean home is underdog)
+        assert new_formula ==  7.0             # correct (home is favoured)
