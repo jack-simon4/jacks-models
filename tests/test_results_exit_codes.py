@@ -1,6 +1,6 @@
 """
-Tests for Step 3 + pre-step-4: exit-code, lookback, and partial-failure changes
-in update_*_results.py.
+Tests for Step 3 + pre-step-4 + Step 4: exit-code, lookback, partial-failure,
+and spreadEdge backfill changes in update_*_results.py.
 
 Covers:
   - fetch_completed_games() returns ([], [], True) when all ESPN/CFBD requests fail
@@ -410,3 +410,50 @@ class TestNFLFetchESPN:
 
         assert len(failed_weeks) == 1
         assert all_failed is False
+
+
+# ── Step 4: spreadEdge backfill helper ────────────────────────────────────────
+
+class TestMaybeAddSpreadEdge:
+    """Unit tests for _maybe_add_spread_edge in update_nba_results."""
+
+    def test_computes_spread_edge_when_predictions_exist(self):
+        """When d has vegasSpread and existing_data has predictions, spreadEdge is added."""
+        from update_nba_results import _maybe_add_spread_edge
+        d        = {'vegasSpread': -5.5}
+        existing = {'predictedHomeScore': 115.0, 'predictedAwayScore': 108.0, 'spreadEdge': None}
+        _maybe_add_spread_edge(d, existing)
+        # (115 - 108) - (-5.5) = 7 + 5.5 = 12.5
+        assert d['spreadEdge'] == 12.5
+
+    def test_no_op_when_vegasspread_absent_from_dict(self):
+        """If d has no vegasSpread, nothing is written."""
+        from update_nba_results import _maybe_add_spread_edge
+        d        = {'actualHomeScore': 120}
+        existing = {'predictedHomeScore': 115.0, 'predictedAwayScore': 108.0, 'spreadEdge': None}
+        _maybe_add_spread_edge(d, existing)
+        assert 'spreadEdge' not in d
+
+    def test_no_op_when_predictions_absent(self):
+        """Without predicted scores, spreadEdge cannot be computed — d is unchanged."""
+        from update_nba_results import _maybe_add_spread_edge
+        d        = {'vegasSpread': -5.5}
+        existing = {'predictedHomeScore': None, 'predictedAwayScore': None, 'spreadEdge': None}
+        _maybe_add_spread_edge(d, existing)
+        assert 'spreadEdge' not in d
+
+    def test_does_not_overwrite_existing_spread_edge(self):
+        """If spreadEdge is already in existing_data (written by picks script), it is not overwritten."""
+        from update_nba_results import _maybe_add_spread_edge
+        d        = {'vegasSpread': -5.5}
+        existing = {'predictedHomeScore': 115.0, 'predictedAwayScore': 108.0, 'spreadEdge': 3.5}
+        _maybe_add_spread_edge(d, existing)
+        assert 'spreadEdge' not in d  # 3.5 stays in the existing doc; we don't add it to the update dict
+
+    def test_missing_prediction_keys_treated_as_none(self):
+        """Existing doc with no predictedHomeScore key at all → no spreadEdge written."""
+        from update_nba_results import _maybe_add_spread_edge
+        d        = {'vegasSpread': -5.5}
+        existing = {}
+        _maybe_add_spread_edge(d, existing)
+        assert 'spreadEdge' not in d

@@ -20,10 +20,28 @@ from game_common import (
     batch_get_docs,
     commit_with_retry,
     update_freshness,
+    derive_spread_edge,
 )
 
 SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 LOOKBACK_DAYS = 7
+
+
+def _maybe_add_spread_edge(d: dict, existing_data: dict) -> None:
+    """If d has vegasSpread and the existing doc has predictions without spreadEdge, compute and add it.
+
+    Called after vegasSpread is conditionally placed into d so both spread-backfill
+    paths (scores-write and spread-only) go through one place.
+    """
+    if d.get('vegasSpread') is None:
+        return
+    if existing_data.get('spreadEdge') is not None:
+        return  # already set by picks script — don't overwrite
+    ph = existing_data.get('predictedHomeScore')
+    pa = existing_data.get('predictedAwayScore')
+    se = derive_spread_edge(ph, pa, d['vegasSpread']) if (ph is not None and pa is not None) else None
+    if se is not None:
+        d['spreadEdge'] = se
 
 
 def fetch_completed_games() -> tuple:
@@ -156,13 +174,16 @@ def update_nba_results():
                 # Backfill spread if the picks script missed it and ESPN still has it
                 if existing_data.get('vegasSpread') is None and g.get('vegasSpread') is not None:
                     update['vegasSpread'] = g['vegasSpread']
+                _maybe_add_spread_edge(update, existing_data)
                 batch.update(doc_ref, update)
                 batch_ops += 1
                 updated   += 1
                 print(f'  [Updated] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
             elif existing_data.get('vegasSpread') is None and g.get('vegasSpread') is not None:
                 # Scores already present but spread was never saved — backfill just the spread
-                batch.update(doc_ref, {'vegasSpread': g['vegasSpread']})
+                spread_upd = {'vegasSpread': g['vegasSpread']}
+                _maybe_add_spread_edge(spread_upd, existing_data)
+                batch.update(doc_ref, spread_upd)
                 batch_ops += 1
                 updated   += 1
                 print(f'  [Spread backfill] {g["awayTeam"]} @ {g["homeTeam"]}: spread={g["vegasSpread"]}')
