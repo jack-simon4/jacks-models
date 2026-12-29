@@ -18,6 +18,9 @@ import pybaseball
 import requests
 import statsapi
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import update_freshness
+
 OUTPUT = os.path.normpath(
     os.path.join(os.path.dirname(__file__), '..', 'src', 'assets', 'MLB-Hitters.csv')
 )
@@ -242,6 +245,7 @@ def fetch_mlb_hitters():
 
     # --- Platoon splits ---
     print('[Hitters] Fetching FanGraphs platoon splits...')
+    hitter_status = 'ok'
     splits_ok = False
     try:
         time.sleep(1)
@@ -264,7 +268,12 @@ def fetch_mlb_hitters():
             splits_ok = True
             print('[Hitters] Platoon splits loaded from FanGraphs.')
     except Exception as exc:
-        print('[Hitters] FanGraphs splits unavailable:', exc)
+        status_code = getattr(getattr(exc, 'response', None), 'status_code', None)
+        if status_code == 403:
+            hitter_status = 'approximated'
+            print('[Hitters] FanGraphs 403 — using handedness approximation.')
+        else:
+            print('[Hitters] FanGraphs splits unavailable:', exc)
 
     if not splits_ok:
         print('[Hitters] Using handedness-based platoon approximation...')
@@ -282,6 +291,7 @@ def fetch_mlb_hitters():
     result = merged[[c for c in keep if c in merged.columns]].copy()
     result.to_csv(OUTPUT, index=False, encoding='utf-8')
     print('[Hitters] Saved', len(result), 'rows ->', OUTPUT)
+    update_freshness('mlb_hitters', len(result), status=hitter_status)
 
 
 if __name__ == '__main__':

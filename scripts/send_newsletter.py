@@ -33,7 +33,20 @@ ASSETS = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', '
 BEEHIIV_API_KEY        = os.environ.get('BEEHIIV_API_KEY', '')
 BEEHIIV_PUBLICATION_ID = os.environ.get('BEEHIIV_PUBLICATION_ID', '')
 NEWSLETTER_STATUS      = os.environ.get('NEWSLETTER_STATUS', 'draft')
+FORCE_RESEND           = os.environ.get('FORCE_RESEND', '')
 SITE_URL               = 'https://jacksmodels.com'
+
+DATA_HEALTH_PATH = os.path.join(ASSETS, 'data-health.json')
+
+# Maps sport name in by_sport → primary data-freshness key
+SPORT_FRESHNESS_KEYS = {
+    'NFL':   'nfl_stats',
+    'NBA':   'nba_stats',
+    'NHL':   'nhl_stats',
+    'NCAAM': 'ncaam_stats',
+    'NCAAF': 'ncaaf_stats',
+    'Soccer':'soccer_stats',
+}
 
 # ── Colors ────────────────────────────────────────────────────────────────────
 
@@ -143,6 +156,101 @@ def run_unit_tests() -> bool:
         if not ok:
             all_pass = False
     return all_pass
+
+# ── Newsletter gate + idempotency ────────────────────────────────────────────
+
+def _load_data_health() -> dict:
+    try:
+        with open(DATA_HEALTH_PATH, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def eval_gate(by_sport: dict, picks_count: int) -> list[str]:
+    """Return a list of reasons to force DRAFT; empty list means OK to publish."""
+    health  = _load_data_health()
+    reasons: list[str] = []
+
+    if health.get('degraded'):
+        for r in health.get('reasons', []):
+            reasons.append(r)
+
+    # Sport with games today has stale freshness data
+    entries = health.get('entries', {})
+    for sport in by_sport:
+        key = SPORT_FRESHNESS_KEYS.get(sport)
+        if key and entries.get(key, {}).get('stale'):
+            reasons.append(f'{sport} has games today but {key} data is stale')
+
+    if picks_count == 0:
+        reasons.append('picks_count=0: no upcoming games found for today')
+
+    return reasons
+
+
+def _send_gate_warning(reasons: list[str], date_str: str) -> None:
+    """Email the operator when the gate forces a newsletter to draft."""
+    user = os.environ.get('GMAIL_USER', '')
+    pw   = os.environ.get('GMAIL_APP_PASSWORD', '')
+    to   = os.environ.get('EMAIL_TO', 'jack.e.simon@gmail.com')
+    if not user or not pw:
+        print('[Newsletter] Gate warning: GMAIL_USER/GMAIL_APP_PASSWORD not set — skipping email.')
+        return
+    import smtplib
+    from email.mime.text import MIMEText
+    body = (f"Newsletter for {date_str} was posted as DRAFT because:\n\n"
+            + '\n'.join(f'  • {r}' for r in reasons)
+            + '\n\nSet FORCE_RESEND=1 to override idempotency; fix the underlying data issue to publish.')
+    msg            = MIMEText(body)
+    msg['Subject'] = f"[Jack's Models] Newsletter downgraded to draft — {date_str}"
+    msg['From']    = user
+    msg['To']      = to
+    try:
+        with smtplib.SMTP_SSL('smtp.gmail.com', 465) as server:
+            server.login(user, pw)
+            server.sendmail(user, [to], msg.as_string())
+        print(f'[Newsletter] Gate warning email sent → {to}')
+    except Exception as exc:
+        print(f'[Newsletter] Gate warning email failed: {exc}')
+
+
+def _already_sent(db, date_str: str) -> bool:
+    """Return True if Firestore newsletters/{date} already exists and FORCE_RESEND is not set."""
+    if FORCE_RESEND:
+        print('[Newsletter] FORCE_RESEND set — skipping idempotency check.')
+        return False
+    if db is None:
+        return False
+    try:
+        doc = db.collection('newsletters').document(date_str).get()
+        if doc.exists:
+            d = doc.to_dict() or {}
+            print(f'[Newsletter] Already sent {date_str} '
+                  f'(post_id={d.get("postId","?")}, status={d.get("status","?")}). '
+                  f'Set FORCE_RESEND=1 to override.')
+            return True
+    except Exception as exc:
+        print(f'[Newsletter] Idempotency check error: {exc}')
+    return False
+
+
+def _record_sent(db, date_str: str, post_id: str, status: str, subject: str) -> None:
+    """Write newsletters/{date} to Firestore as a publish snapshot."""
+    if db is None:
+        return
+    try:
+        from firebase_admin import firestore as fb_firestore
+        db.collection('newsletters').document(date_str).set({
+            'postId':  post_id,
+            'status':  status,
+            'subject': subject,
+            'sentAt':  fb_firestore.SERVER_TIMESTAMP,
+        })
+        print(f'[Newsletter] Publish snapshot saved: newsletters/{date_str}')
+    except Exception as exc:
+        print(f'[Newsletter] Error saving publish snapshot: {exc}')
+
 
 # ── Firestore ─────────────────────────────────────────────────────────────────
 
@@ -790,16 +898,18 @@ def build_html(yesterday_html: str, pick_of_day_html: str, upset_html: str,
 
 # ── Delivery ──────────────────────────────────────────────────────────────────
 
-def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
+def post_to_beehiiv(subject: str, html: str, preview: str, status: str = None) -> str:
+    """Post to Beehiiv and return the new post ID, or '' on failure/skip."""
+    effective = status or NEWSLETTER_STATUS
     if not BEEHIIV_API_KEY or not BEEHIIV_PUBLICATION_ID:
         print('[Newsletter] BEEHIIV_API_KEY or BEEHIIV_PUBLICATION_ID not set — skipping.')
-        return
+        return ''
     import urllib.request
     url     = f'https://api.beehiiv.com/v2/publications/{BEEHIIV_PUBLICATION_ID}/posts'
     payload = json.dumps({
         'title':        subject,
         'body_content': html,
-        'status':       NEWSLETTER_STATUS,
+        'status':       effective,
         'email_settings': {
             'email_subject_line': subject,
             'email_preview_text': preview,
@@ -818,8 +928,9 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
         import urllib.error
         with urllib.request.urlopen(req) as resp:
             data    = json.loads(resp.read())
-            post_id = data.get('data', {}).get('id', '—')
-            print(f'[Newsletter] Beehiiv post id={post_id} status={NEWSLETTER_STATUS}')
+            post_id = data.get('data', {}).get('id', '')
+            print(f'[Newsletter] Beehiiv post id={post_id} status={effective}')
+            return post_id
     except urllib.error.HTTPError as exc:
         print(f'[Newsletter] Beehiiv error {exc.code}: {exc.read().decode()}')
         raise
@@ -872,17 +983,15 @@ def main():
 
     db, app = init_firestore()
 
+    # ── Idempotency guard ──────────────────────────────────────────────────────
+    if not test_mode and _already_sent(db, today_et):
+        _cleanup_app(app)
+        return
+
     yest_games  = fetch_yesterday_games(db, yest_et)
     ats_history = fetch_ats_history(db)
 
-    if app is not None:
-        try:
-            import firebase_admin
-            firebase_admin.delete_app(app)
-        except Exception:
-            pass
-
-    yesterday_html   = build_yesterday_section(yest_games, yest_et)
+    yesterday_html      = build_yesterday_section(yest_games, yest_et)
     by_sport, all_picks = load_picks_by_sport(today_et)
     pick_of_day_html    = build_pick_of_day(all_picks)
     upset_html          = build_upset_alerts(all_picks)
@@ -893,17 +1002,43 @@ def main():
     preview_path = os.path.join(os.path.dirname(__file__), 'newsletter_preview.html')
     with open(preview_path, 'w', encoding='utf-8') as f:
         f.write(html)
-    print(f'[Newsletter] Preview -> {preview_path}')
+    print(f'[Newsletter] Preview → {preview_path}')
 
-    picks_count = sum(len(v) for v in by_sport.values())
-    subject     = (f"🏆 Jack's Models — {now_et.strftime('%b %d').replace(' 0', ' ')}"
-                   f" | Today's Top Picks")
-    preview     = f"{picks_count} picks today across {len(by_sport)} sports"
+    picks_count  = sum(len(v) for v in by_sport.values())
+    subject      = (f"🏆 Jack's Models — {now_et.strftime('%b %d').replace(' 0', ' ')}"
+                    f" | Today's Top Picks")
+    preview_text = f"{picks_count} picks today across {len(by_sport)} sports"
 
     if test_mode:
         send_test_email('jack.e.simon@gmail.com', subject, html)
-    else:
-        post_to_beehiiv(subject, html, preview)
+        _cleanup_app(app)
+        return
+
+    # ── Data gate: downgrade confirmed → draft when data is degraded ───────────
+    effective_status = NEWSLETTER_STATUS
+    reasons = eval_gate(by_sport, picks_count)
+    if reasons and NEWSLETTER_STATUS == 'confirmed':
+        effective_status = 'draft'
+        print(f'[Newsletter] Gate forced DRAFT ({len(reasons)} issue(s)):')
+        for r in reasons:
+            print(f'  - {r}')
+        _send_gate_warning(reasons, today_et)
+
+    # ── Publish ────────────────────────────────────────────────────────────────
+    post_id = post_to_beehiiv(subject, html, preview_text, status=effective_status)
+    if post_id:
+        _record_sent(db, today_et, post_id, effective_status, subject)
+
+    _cleanup_app(app)
+
+
+def _cleanup_app(app) -> None:
+    if app is not None:
+        try:
+            import firebase_admin
+            firebase_admin.delete_app(app)
+        except Exception:
+            pass
 
 
 if __name__ == '__main__':

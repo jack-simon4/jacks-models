@@ -7,8 +7,20 @@ Uses WriteBatch for all Firestore writes to avoid 429 quota errors.
 
 import json
 import os
+import sys
 import time
 from datetime import date, timedelta
+
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import (
+    NFL_TEAM_NAMES,
+    NFL_ESPN_REMAP,
+    nfl_doc_id,
+    batch_get_docs,
+    commit_with_retry,
+    update_freshness,
+)
+import spread_archive
 
 try:
     import nfl_data_py as nfl
@@ -18,27 +30,6 @@ except ImportError:
     HAS_NFL_DATA_PY = False
 
 SA_JSON = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
-
-TEAM_NAMES = {
-    'ARI': 'Arizona Cardinals',    'ATL': 'Atlanta Falcons',
-    'BAL': 'Baltimore Ravens',     'BUF': 'Buffalo Bills',
-    'CAR': 'Carolina Panthers',    'CHI': 'Chicago Bears',
-    'CIN': 'Cincinnati Bengals',   'CLE': 'Cleveland Browns',
-    'DAL': 'Dallas Cowboys',       'DEN': 'Denver Broncos',
-    'DET': 'Detroit Lions',        'GB':  'Green Bay Packers',
-    'HOU': 'Houston Texans',       'IND': 'Indianapolis Colts',
-    'JAX': 'Jacksonville Jaguars', 'KC':  'Kansas City Chiefs',
-    'LV':  'Las Vegas Raiders',    'LAC': 'Los Angeles Chargers',
-    'LA':  'Los Angeles Rams',     'MIA': 'Miami Dolphins',
-    'MIN': 'Minnesota Vikings',    'NE':  'New England Patriots',
-    'NO':  'New Orleans Saints',   'NYG': 'New York Giants',
-    'NYJ': 'New York Jets',        'PHI': 'Philadelphia Eagles',
-    'PIT': 'Pittsburgh Steelers',  'SF':  'San Francisco 49ers',
-    'SEA': 'Seattle Seahawks',     'TB':  'Tampa Bay Buccaneers',
-    'TEN': 'Tennessee Titans',     'WAS': 'Washington Commanders',
-}
-
-ESPN_REMAP = {'WSH': 'WAS', 'JAC': 'JAX'}
 
 
 def fetch_results_pbp(season: int) -> dict:
@@ -53,7 +44,7 @@ def fetch_results_pbp(season: int) -> dict:
         print(f'[NFL Results] PBP fetch failed: {exc}')
         return {}
 
-    pbp = pbp[pbp['season_type'] == 'REG'].copy()
+    pbp = pbp[pbp['season_type'].isin(['REG', 'POST'])].copy()
     if pbp.empty:
         return {}
 
@@ -73,22 +64,25 @@ def fetch_results_pbp(season: int) -> dict:
 
     results = {}
     for _, row in finals.iterrows():
-        home_name = TEAM_NAMES.get(row['home_team'], row['home_team'])
-        away_name = TEAM_NAMES.get(row['away_team'], row['away_team'])
+        home_name = NFL_TEAM_NAMES.get(row['home_team'], row['home_team'])
+        away_name = NFL_TEAM_NAMES.get(row['away_team'], row['away_team'])
         results[(home_name, away_name)] = (int(row['home_score']), int(row['away_score']))
 
     print(f'[NFL Results] {len(results)} completed games found in PBP.')
     return results
 
 
-def fetch_espn_full_games() -> list:
-    """Return completed NFL games with full metadata from ESPN for the last 3 weeks.
+def fetch_espn_full_games() -> tuple:
+    """Return (games, failed_weeks, all_failed).
+
+    failed_weeks: list of week numbers where the ESPN request threw an exception.
+    all_failed:   True only when every week request errored.
     Queries by week number (not calendar date) because NFL plays Thu/Sun/Mon only.
     """
     import requests
-    games      = []
+    games       = []
     seen_events = set()
-    base_url   = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'
+    base_url    = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'
 
     # Discover current week/year from ESPN's default scoreboard response
     current_week = 14
@@ -102,9 +96,11 @@ def fetch_espn_full_games() -> list:
     except Exception as exc:
         print(f'[NFL Results] ESPN meta fetch failed: {exc}')
 
-    weeks_to_check = range(max(1, current_week - 2), current_week + 1)
-    print(f'[NFL Results] Checking weeks {list(weeks_to_check)} of {season_year}...')
+    weeks_to_check = list(range(max(1, current_week - 2), current_week + 1))
+    print(f'[NFL Results] Checking weeks {weeks_to_check} of {season_year}...')
 
+    fetch_errors = 0
+    failed_weeks = []
     for week_num in weeks_to_check:
         url = f'{base_url}?week={week_num}&seasontype=2&year={season_year}'
         try:
@@ -123,10 +119,10 @@ def fetch_espn_full_games() -> list:
                 away_c = next((c for c in competitors if c.get('homeAway') == 'away'), None)
                 if not home_c or not away_c:
                     continue
-                h_abbr = ESPN_REMAP.get(home_c['team']['abbreviation'], home_c['team']['abbreviation'])
-                a_abbr = ESPN_REMAP.get(away_c['team']['abbreviation'], away_c['team']['abbreviation'])
-                home_name = TEAM_NAMES.get(h_abbr, h_abbr)
-                away_name = TEAM_NAMES.get(a_abbr, a_abbr)
+                h_abbr = NFL_ESPN_REMAP.get(home_c['team']['abbreviation'], home_c['team']['abbreviation'])
+                a_abbr = NFL_ESPN_REMAP.get(away_c['team']['abbreviation'], away_c['team']['abbreviation'])
+                home_name = NFL_TEAM_NAMES.get(h_abbr, h_abbr)
+                away_name = NFL_TEAM_NAMES.get(a_abbr, a_abbr)
                 try:
                     h_score = int(home_c.get('score', 0))
                     a_score = int(away_c.get('score', 0))
@@ -138,7 +134,7 @@ def fetch_espn_full_games() -> list:
                 try:
                     odds = comp.get('odds', [])
                     if odds and odds[0].get('spread') is not None:
-                        vegas_spread = round(-float(odds[0]['spread']), 1)  # negate: positive = home favored
+                        vegas_spread = round(-float(odds[0]['spread']), 1)
                 except (ValueError, TypeError):
                     pass
                 game_time = event.get('date', '')
@@ -153,29 +149,14 @@ def fetch_espn_full_games() -> list:
                 })
         except Exception as exc:
             print(f'[NFL Results] ESPN fetch for week {week_num} failed: {exc}')
+            fetch_errors += 1
+            failed_weeks.append(week_num)
 
+    all_failed = (len(weeks_to_check) > 0 and fetch_errors == len(weeks_to_check))
+    if failed_weeks and not all_failed:
+        print(f'::warning:: [NFL Results] Partial fetch failure — could not retrieve weeks: {failed_weeks}')
     print(f'[NFL Results] ESPN: {len(games)} completed games found.')
-    return games
-
-
-def _doc_id(home: str, away: str, game_date: str) -> str:
-    h = home.replace(' ', '_').replace("'", '')
-    a = away.replace(' ', '_').replace("'", '')
-    return f'nfl_{h}_{a}_{game_date}'
-
-
-def _commit_with_retry(batch, label='batch'):
-    for attempt in range(1, 4):
-        try:
-            batch.commit()
-            return
-        except Exception as exc:
-            if '429' in str(exc) and attempt < 3:
-                wait = 10 * attempt
-                print(f'[{label}] 429 on commit — retrying in {wait}s...')
-                time.sleep(wait)
-            else:
-                raise
+    return games, failed_weeks, all_failed
 
 
 def update_nfl_results():
@@ -226,48 +207,38 @@ def update_nfl_results():
                 batch_ops += 1
                 updated   += 1
                 if batch_ops >= 500:
-                    _commit_with_retry(batch, 'NFL Results')
+                    commit_with_retry(batch, 'NFL Results')
                     batch     = db.batch()
                     batch_ops = 0
 
         if batch_ops > 0:
-            _commit_with_retry(batch, 'NFL Results')
+            commit_with_retry(batch, 'NFL Results')
     else:
         # ESPN fallback: batch read + batch write
         print('[NFL Results] PBP returned no data — trying ESPN fallback.')
-        espn_games = fetch_espn_full_games()
+        espn_games, espn_failed_weeks, espn_all_failed = fetch_espn_full_games()
+        update_freshness('nfl_results', len(espn_games),
+                         status='partial' if (espn_failed_weeks or espn_all_failed) else 'ok')
         if not espn_games:
+            if espn_all_failed:
+                print('::error:: [NFL Results] All ESPN requests failed — exiting non-zero.')
+                firebase_admin.delete_app(app)
+                sys.exit(1)
             print('[NFL Results] No completed games found.')
             firebase_admin.delete_app(app)
             return
 
-        pairs    = [(_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in espn_games]
+        pairs    = [(nfl_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in espn_games]
         doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
-        existing   = {}
-        failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
-        chunk_size = 25
-        for i in range(0, len(doc_refs), chunk_size):
-            chunk   = doc_refs[i:i + chunk_size]
-            success = False
-            for attempt in range(1, 4):
-                try:
-                    for snap in db.get_all(chunk):
-                        existing[snap.id] = snap
-                    success = True
-                    break
-                except Exception as exc:
-                    if '429' in str(exc) and attempt < 3:
-                        wait = 30 * attempt
-                        print(f'[NFL Results] 429 on batch read — retrying in {wait}s...')
-                        time.sleep(wait)
-                    else:
-                        print(f'[NFL Results] Batch read error: {exc}')
-                        break
-            if not success:
-                for ref in chunk:
-                    failed_ids.add(ref.id)
-            time.sleep(0.5)
+        # Archive ESPN spreads before they disappear post-game
+        arc_entries = {did: {'vegasSpread': g['vegasSpread']}
+                       for did, g in pairs if g.get('vegasSpread') is not None}
+        if arc_entries:
+            spread_archive.merge(arc_entries)
+        archive_on_disk = spread_archive.load()
+
+        existing, failed_ids = batch_get_docs(db, doc_refs, label='NFL Results')
 
         batch     = db.batch()
         batch_ops = 0
@@ -277,11 +248,19 @@ def update_nfl_results():
             doc_ref = db.collection('games').document(doc_id)
             snap    = existing.get(doc_id)
             if snap and snap.exists:
-                if snap.to_dict().get('actualHomeScore') is None:
-                    batch.update(doc_ref, {
+                existing_data = snap.to_dict()
+                if existing_data.get('actualHomeScore') is None:
+                    score_update = {
                         'actualHomeScore': g['homeScore'],
                         'actualAwayScore': g['awayScore'],
-                    })
+                    }
+                    if existing_data.get('vegasSpread') is None:
+                        vs = g.get('vegasSpread')
+                        if vs is None:
+                            vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+                        if vs is not None:
+                            score_update['vegasSpread'] = vs
+                    batch.update(doc_ref, score_update)
                     print(f'  [Updated] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
                     batch_ops += 1
                     updated   += 1
@@ -296,20 +275,23 @@ def update_nfl_results():
                     'gameTime':        g['gameTime'],
                     'timestamp':       fb_firestore.SERVER_TIMESTAMP,
                 }
-                if g.get('vegasSpread') is not None:
-                    doc_data['vegasSpread'] = g['vegasSpread']
+                vs = g.get('vegasSpread')
+                if vs is None:
+                    vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+                if vs is not None:
+                    doc_data['vegasSpread'] = vs
                 batch.set(doc_ref, doc_data, merge=True)
                 print(f'  [Created] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
                 batch_ops += 1
                 created   += 1
 
             if batch_ops >= 500:
-                _commit_with_retry(batch, 'NFL Results')
+                commit_with_retry(batch, 'NFL Results')
                 batch     = db.batch()
                 batch_ops = 0
 
         if batch_ops > 0:
-            _commit_with_retry(batch, 'NFL Results')
+            commit_with_retry(batch, 'NFL Results')
 
     try:
         firebase_admin.delete_app(app)

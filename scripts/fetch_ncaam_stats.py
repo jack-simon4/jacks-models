@@ -23,6 +23,9 @@ import time
 import requests
 from datetime import datetime
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import check_row_regression, update_freshness
+
 ASSETS = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 OUTPUT = os.path.join(ASSETS, 'NCAAM-Stats.csv')
 
@@ -128,13 +131,10 @@ def main():
 
     rows = fetch_csv(year)
     if not rows:
-        fallback = year - 1
-        print(f'[NCAAM Stats] {year} not available — trying fallback year {fallback}')
-        rows = fetch_csv(fallback)
-    if not rows:
         # Barttorvik blocks GitHub Actions IPs; keep the existing CSV rather than failing the workflow.
         if os.path.exists(OUTPUT):
-            print('[NCAAM Stats] Fetch failed — keeping existing CSV (Barttorvik may be blocking this IP).')
+            update_freshness('ncaam_stats', 0, status='stale_kept')
+            print('::warning:: [NCAAM Stats] Fetch failed — keeping existing CSV (Barttorvik may be blocking).')
             sys.exit(0)
         print('[NCAAM Stats] No data and no existing CSV — aborting.')
         sys.exit(1)
@@ -181,12 +181,18 @@ def main():
 
     csv_rows.sort(key=lambda r: r['Team'])
 
+    if not check_row_regression('ncaam_stats', len(csv_rows)):
+        update_freshness('ncaam_stats', len(csv_rows), status='stale_kept')
+        print('::warning:: [NCAAM Stats] Row-count regression — keeping existing CSV.')
+        sys.exit(0)
+
     with open(OUTPUT, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(csv_rows)
 
     print(f'[NCAAM Stats] Wrote {len(csv_rows)} teams -> {OUTPUT}')
+    update_freshness('ncaam_stats', len(csv_rows))
 
 
 if __name__ == '__main__':

@@ -18,11 +18,15 @@ Output format: Team column like "Arizona Diamondbacks1", Player column.
 """
 
 import os
+import sys
 import unicodedata
 from datetime import date
 
 import pandas as pd
 import statsapi
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import update_freshness
 
 
 def _ascii(name):
@@ -210,6 +214,7 @@ def fetch_mlb_lineups():
         print('[Lineups] Saved', len(all_rows), 'entries:',
               len(teams_with_live), 'live +', fallback_count, 'from history',
               '(of', len(all_teams_today), 'teams today)')
+        update_freshness('mlb_lineups', len(all_rows))
     else:
         print('[Lineups] No lineup data available.')
 

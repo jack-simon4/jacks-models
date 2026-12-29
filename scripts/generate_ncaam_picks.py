@@ -26,100 +26,17 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(__file__))
 import spread_archive
+from game_common import (
+    NCAAM_ESPN_TO_CSV,
+    ncaam_doc_id,
+    batch_get_docs,
+)
 
 ASSETS     = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 STATS_PATH = os.path.join(ASSETS, 'NCAAM-Stats.csv')
 OUTPUT     = os.path.join(ASSETS, 'ncaam-picks.json')
 SA_JSON    = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 ET         = ZoneInfo('America/New_York')
-
-# ESPN shortDisplayName → NCAAM-Stats.csv Team name
-ESPN_TO_CSV = {
-    'Abilene Chrstn':   'Abilene Christian',
-    'Alcorn St':        'Alcorn St.',
-    'App State':        'Appalachian St.',
-    'Arizona St':       'Arizona St.',
-    'Arkansas St':      'Arkansas St.',
-    'Ball State':       'Ball St.',
-    'Bethune':          'Bethune Cookman',
-    'Boston U':         'Boston University',
-    'BYU':              'Brigham Young',
-    'C Arkansas':       'Central Arkansas',
-    'C Connecticut':    'Central Connecticut',
-    'C Michigan':       'Central Michigan',
-    'Charleston So':    'Charleston Southern',
-    'Chicago St':       'Chicago St.',
-    'Coastal':          'Coastal Carolina',
-    'Colorado St':      'Colorado St.',
-    'Delaware St':      'Delaware St.',
-    'E Illinois':       'Eastern Illinois',
-    'E Kentucky':       'Eastern Kentucky',
-    'E Michigan':       'Eastern Michigan',
-    'E Washington':     'Eastern Washington',
-    'ETSU':             'East Tennessee St.',
-    'FAU':              'Florida Atlantic',
-    'FDU':              'Fairleigh Dickinson',
-    'FGCU':             'Florida Gulf Coast',
-    'Florida St':       'Florida St.',
-    'Fresno St':        'Fresno St.',
-    'G Washington':     'George Washington',
-    'GA Southern':      'Georgia Southern',
-    'Gardner-Webb':     'Gardner Webb',
-    'Georgia St':       'Georgia St.',
-    'Grambling':        'Grambling St.',
-    "Hawai'i":          'Hawaii',
-    'Idaho St':         'Idaho St.',
-    'Illinois St':      'Illinois St.',
-    'Indiana St':       'Indiana St.',
-    'Iowa State':       'Iowa St.',
-    'Jackson St':       'Jackson St.',
-    'Jax State':        'Jacksonville St.',
-    'Kennesaw St':      'Kennesaw St.',
-    'Kent State':       'Kent St.',
-    'Long Beach St':    'Long Beach St.',
-    'Long Island':      'Long Island University',
-    'MD Eastern':       'Maryland-Eastern Shore',
-    'Miami':            'Miami FL',
-    'Michigan St':      'Michigan St.',
-    'Mississippi St':   'Mississippi St.',
-    'Montana St':       'Montana St.',
-    'Morehead St':      'Morehead St.',
-    'Morgan St':        'Morgan St.',
-    'Mount St Marys':   "Mount St. Mary's",
-    'MTSU':             'Middle Tennessee',
-    'Murray St':        'Murray St.',
-    'N Colorado':       'Northern Colorado',
-    'N Illinois':       'Northern Illinois',
-    'N Kentucky':       'Northern Kentucky',
-    'Norfolk St':       'Norfolk St.',
-    'Ohio State':       'Ohio St.',
-    'Oklahoma St':      'Oklahoma St.',
-    'Omaha':            'Nebraska Omaha',
-    'Oregon St':        'Oregon St.',
-    'Penn State':       'Penn St.',
-    'Pitt':             'Pittsburgh',
-    'Prairie View':     'Prairie View A&M',
-    'Sacramento St':    'Sacramento St.',
-    'San Jose St':      'San Jose St.',
-    'Santa Barbara':    'UC Santa Barbara',
-    'SC Upstate':       'USC Upstate',
-    'Seattle U':        'Seattle',
-    'Tarleton St':      'Tarleton St.',
-    'Tennessee St':     'Tennessee St.',
-    'Texas A&M-CC':     'Texas A&M Corpus Chris',
-    'Texas St':         'Texas St.',
-    'UAB':              'Alabama-Birmingham',
-    'USC':              'Southern California',
-    'UT Rio Grande':    'UT Rio Grande Valley',
-    'UTEP':             'Texas-El Paso',
-    'UTSA':             'UT San Antonio',
-    'Utah State':       'Utah St.',
-    'Washington St':    'Washington St.',
-    'Weber St':         'Weber St.',
-    'Western KY':       'Western Kentucky',
-    'Wright St':        'Wright St.',
-    'Youngstown St':    'Youngstown St.',
-}
 
 
 def load_stats() -> dict:
@@ -147,7 +64,7 @@ def load_stats() -> dict:
 
 
 def resolve_name(espn_short: str) -> str:
-    return ESPN_TO_CSV.get(espn_short, espn_short)
+    return NCAAM_ESPN_TO_CSV.get(espn_short, espn_short)
 
 
 def fetch_schedule(dates: list[str]) -> list:
@@ -251,15 +168,14 @@ def save_to_firestore(picks_data: list):
         away     = p['awayTeam']
         gt       = p.get('gameTime', '')
         date_str = gt[:10] if gt else ''
-        h_norm   = home.replace(' ', '_').replace("'", '').replace('.', '')
-        a_norm   = away.replace(' ', '_').replace("'", '').replace('.', '')
-        doc_id   = f'ncaam_{h_norm}_{a_norm}_{date_str}'
+        doc_id   = ncaam_doc_id(home, away, date_str)
         if p.get('actualHomeScore') is None and p.get('vegasSpread') is not None:
             entry = {'vegasSpread': p['vegasSpread']}
             if p.get('spreadEdge') is not None:
                 entry['spreadEdge'] = p['spreadEdge']
             archive_entries[doc_id] = entry
     spread_archive.merge(archive_entries)
+    archive_on_disk = spread_archive.load()
 
     # ── 2. Write predictions to Firestore ──────────────────────────────────────
     if not SA_JSON:
@@ -285,38 +201,13 @@ def save_to_firestore(picks_data: list):
             away     = p['awayTeam']
             gt       = p.get('gameTime', '')
             date_str = gt[:10] if gt else ''
-            h_norm   = home.replace(' ', '_').replace("'", '').replace('.', '')
-            a_norm   = away.replace(' ', '_').replace("'", '').replace('.', '')
-            doc_id   = f'ncaam_{h_norm}_{a_norm}_{date_str}'
+            doc_id   = ncaam_doc_id(home, away, date_str)
             doc_ref  = db.collection('games').document(doc_id)
             pairs.append((doc_id, doc_ref, p))
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
-        existing   = {}
-        failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
-        all_refs   = [doc_ref for _, doc_ref, _ in pairs]
-        chunk_size = 25
-        for i in range(0, len(all_refs), chunk_size):
-            chunk   = all_refs[i:i + chunk_size]
-            success = False
-            for attempt in range(1, 4):
-                try:
-                    for snap in db.get_all(chunk):
-                        existing[snap.id] = snap
-                    success = True
-                    break
-                except Exception as exc:
-                    if '429' in str(exc) and attempt < 3:
-                        wait = 30 * attempt
-                        print(f'[NCAAM Picks] 429 on batch read — retrying in {wait}s...')
-                        time.sleep(wait)
-                    else:
-                        print(f'[NCAAM Picks] Batch read error: {exc}')
-                        break
-            if not success:
-                for ref in chunk:
-                    failed_ids.add(ref.id)
-            time.sleep(0.3)
+        all_refs             = [doc_ref for _, doc_ref, _ in pairs]
+        existing, failed_ids = batch_get_docs(db, all_refs, label='NCAAM Picks')
 
         # Phase 3: process each pick using the pre-fetched snapshot
         for doc_id, doc_ref, p in pairs:
@@ -352,10 +243,17 @@ def save_to_firestore(picks_data: list):
                 }
                 if actual_home is not None and existing_data.get('actualHomeScore') is None:
                     score_update = {'actualHomeScore': actual_home, 'actualAwayScore': actual_away}
-                    if existing_data.get('vegasSpread') is None and p.get('vegasSpread') is not None:
-                        score_update['vegasSpread'] = p['vegasSpread']
-                        if p.get('spreadEdge') is not None:
-                            score_update['spreadEdge'] = p['spreadEdge']
+                    if existing_data.get('vegasSpread') is None:
+                        vs = p.get('vegasSpread')
+                        se = p.get('spreadEdge')
+                        if vs is None:
+                            arch = archive_on_disk.get(doc_id, {})
+                            vs   = arch.get('vegasSpread')
+                            se   = arch.get('spreadEdge')
+                        if vs is not None:
+                            score_update['vegasSpread'] = vs
+                            if se is not None:
+                                score_update['spreadEdge'] = se
                     doc_ref.update(score_update)
                     updated += 1
                 elif existing_data.get('actualHomeScore') is None and not prediction_locked:
@@ -378,20 +276,36 @@ def save_to_firestore(picks_data: list):
                         vs = p.get('vegasSpread')
                         se = p.get('spreadEdge')
                         if vs is None:
-                            arch = archive_entries.get(doc_id) or spread_archive.load().get(doc_id, {})
+                            arch = archive_on_disk.get(doc_id, {})
                             vs   = arch.get('vegasSpread')
                             se   = arch.get('spreadEdge')
                         if vs is not None:
                             backfill['vegasSpread'] = vs
                             if se is not None:
                                 backfill['spreadEdge'] = se
+                    backfill['predictionBackfilled'] = True
                     doc_ref.update(backfill)
                     updated += 1
                 else:
-                    # Both predictions and actual scores present — restore spread from archive
-                    # if it was never saved (e.g. prior Firestore write failed).
-                    if existing_data.get('vegasSpread') is None:
-                        arch = archive_entries.get(doc_id) or spread_archive.load().get(doc_id, {})
+                    if existing_data.get('actualHomeScore') is None:
+                        # Prediction locked — still push latest spread from ESPN or archive.
+                        vs = p.get('vegasSpread')
+                        se = p.get('spreadEdge')
+                        if vs is None:
+                            arch = archive_on_disk.get(doc_id, {})
+                            vs   = arch.get('vegasSpread')
+                            se   = arch.get('spreadEdge')
+                        if vs is not None and existing_data.get('vegasSpread') != vs:
+                            lock_upd = {'vegasSpread': vs}
+                            if se is not None:
+                                lock_upd['spreadEdge'] = se
+                            doc_ref.update(lock_upd)
+                            updated += 1
+                        else:
+                            skipped += 1
+                    elif existing_data.get('vegasSpread') is None:
+                        # Completed game missing spread — restore from archive.
+                        arch = archive_on_disk.get(doc_id, {})
                         vs   = arch.get('vegasSpread')
                         if vs is not None:
                             spread_update = {'vegasSpread': vs}
@@ -417,13 +331,18 @@ def save_to_firestore(picks_data: list):
                     'gameDate':           date_str,
                     'timestamp':          fb_firestore.SERVER_TIMESTAMP,
                 }
-                if actual_home is not None:
-                    doc_data['actualHomeScore'] = actual_home
-                    doc_data['actualAwayScore'] = actual_away
-                if p.get('vegasSpread') is not None:
-                    doc_data['vegasSpread'] = p['vegasSpread']
-                    if p.get('spreadEdge') is not None:
-                        doc_data['spreadEdge'] = p['spreadEdge']
+                doc_data['actualHomeScore'] = actual_home
+                doc_data['actualAwayScore'] = actual_away
+                vs = p.get('vegasSpread')
+                se = p.get('spreadEdge')
+                if vs is None:
+                    arch = archive_on_disk.get(doc_id, {})
+                    vs   = arch.get('vegasSpread')
+                    se   = arch.get('spreadEdge')
+                if vs is not None:
+                    doc_data['vegasSpread'] = vs
+                    if se is not None:
+                        doc_data['spreadEdge'] = se
                 doc_ref.set(doc_data, merge=True)
                 created += 1
 

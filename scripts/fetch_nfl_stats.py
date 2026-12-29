@@ -22,6 +22,9 @@ except ImportError:
     print('[NFL] nfl-data-py not installed; skipping.')
     sys.exit(0)
 
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import NFL_TEAM_NAMES, check_row_regression, update_freshness
+
 ASSETS = os.path.normpath(
     os.path.join(os.path.dirname(__file__), '..', 'src', 'assets')
 )
@@ -50,25 +53,8 @@ LG = {
     'oPlaysGame':    62.084,
 }
 
-# ── nfl_data_py abbreviation → display name (matches NFL-Teams.csv) ──────────
-TEAM_NAMES = {
-    'ARI': 'Arizona Cardinals',    'ATL': 'Atlanta Falcons',
-    'BAL': 'Baltimore Ravens',     'BUF': 'Buffalo Bills',
-    'CAR': 'Carolina Panthers',    'CHI': 'Chicago Bears',
-    'CIN': 'Cincinnati Bengals',   'CLE': 'Cleveland Browns',
-    'DAL': 'Dallas Cowboys',       'DEN': 'Denver Broncos',
-    'DET': 'Detroit Lions',        'GB':  'Green Bay Packers',
-    'HOU': 'Houston Texans',       'IND': 'Indianapolis Colts',
-    'JAX': 'Jacksonville Jaguars', 'KC':  'Kansas City Chiefs',
-    'LV':  'Las Vegas Raiders',    'LAC': 'Los Angeles Chargers',
-    'LA':  'Los Angeles Rams',     'MIA': 'Miami Dolphins',
-    'MIN': 'Minnesota Vikings',    'NE':  'New England Patriots',
-    'NO':  'New Orleans Saints',   'NYG': 'New York Giants',
-    'NYJ': 'New York Jets',        'PHI': 'Philadelphia Eagles',
-    'PIT': 'Pittsburgh Steelers',  'SF':  'San Francisco 49ers',
-    'SEA': 'Seattle Seahawks',     'TB':  'Tampa Bay Buccaneers',
-    'TEN': 'Tennessee Titans',     'WAS': 'Washington Commanders',
-}
+# nfl_data_py abbreviation → display name (matches NFL-Teams.csv) — from game_common
+TEAM_NAMES = NFL_TEAM_NAMES
 
 
 def _safe(val, fallback: float) -> float:
@@ -377,9 +363,16 @@ def build():
         print('[NFL] No rows generated. Aborting.')
         sys.exit(1)
 
+    if not check_row_regression('nfl_stats', len(rows)):
+        update_freshness('nfl_stats', len(rows), status='stale_kept')
+        print('::warning:: [NFL] Row-count regression — keeping existing CSV.')
+        sys.exit(0)
+
     df = pd.DataFrame(rows)
     df.to_csv(OUTPUT, index=False)
     print(f'[NFL] Wrote {len(rows)} teams -> {OUTPUT}')
+    nfl_status = 'fallback_prior_season' if using_prior_year else 'ok'
+    update_freshness('nfl_stats', len(rows), status=nfl_status)
 
 
 def _spreads_from_espn() -> list:
@@ -497,6 +490,7 @@ def update_spreads_csv(year: int):
         df_out = pd.DataFrame(rows, columns=['Team', 'Spread', 'Opponent', 'GameTime', 'IsHome'])
         df_out.to_csv(SPREADS_OUTPUT, index=False)
         print(f'[NFL] NFL-Spreads.csv: {len(rows) // 2} games written.')
+        update_freshness('nfl_spreads', len(rows) // 2)
     else:
         print('[NFL] No upcoming games found — NFL-Spreads.csv not updated.')
 

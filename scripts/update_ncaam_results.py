@@ -12,116 +12,40 @@ doc_id format matches generate_ncaam_picks.py exactly:
 
 import json
 import os
+import sys
 import time
 import requests
 from datetime import date, timedelta
 
-SA_JSON = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import (
+    NCAAM_ESPN_TO_CSV,
+    ncaam_doc_id,
+    batch_get_docs,
+    commit_with_retry,
+    update_freshness,
+)
 
-# Must match generate_ncaam_picks.py ESPN_TO_CSV exactly
-ESPN_TO_CSV = {
-    'Abilene Chrstn':   'Abilene Christian',
-    'Alcorn St':        'Alcorn St.',
-    'App State':        'Appalachian St.',
-    'Arizona St':       'Arizona St.',
-    'Arkansas St':      'Arkansas St.',
-    'Ball State':       'Ball St.',
-    'Bethune':          'Bethune Cookman',
-    'Boston U':         'Boston University',
-    'BYU':              'Brigham Young',
-    'C Arkansas':       'Central Arkansas',
-    'C Connecticut':    'Central Connecticut',
-    'C Michigan':       'Central Michigan',
-    'Charleston So':    'Charleston Southern',
-    'Chicago St':       'Chicago St.',
-    'Coastal':          'Coastal Carolina',
-    'Colorado St':      'Colorado St.',
-    'Delaware St':      'Delaware St.',
-    'E Illinois':       'Eastern Illinois',
-    'E Kentucky':       'Eastern Kentucky',
-    'E Michigan':       'Eastern Michigan',
-    'E Washington':     'Eastern Washington',
-    'ETSU':             'East Tennessee St.',
-    'FAU':              'Florida Atlantic',
-    'FDU':              'Fairleigh Dickinson',
-    'FGCU':             'Florida Gulf Coast',
-    'Florida St':       'Florida St.',
-    'Fresno St':        'Fresno St.',
-    'G Washington':     'George Washington',
-    'GA Southern':      'Georgia Southern',
-    'Gardner-Webb':     'Gardner Webb',
-    'Georgia St':       'Georgia St.',
-    'Grambling':        'Grambling St.',
-    "Hawai'i":          'Hawaii',
-    'Idaho St':         'Idaho St.',
-    'Illinois St':      'Illinois St.',
-    'Indiana St':       'Indiana St.',
-    'Iowa State':       'Iowa St.',
-    'Jackson St':       'Jackson St.',
-    'Jax State':        'Jacksonville St.',
-    'Kennesaw St':      'Kennesaw St.',
-    'Kent State':       'Kent St.',
-    'Long Beach St':    'Long Beach St.',
-    'Long Island':      'Long Island University',
-    'MD Eastern':       'Maryland-Eastern Shore',
-    'Miami':            'Miami FL',
-    'Michigan St':      'Michigan St.',
-    'Mississippi St':   'Mississippi St.',
-    'Montana St':       'Montana St.',
-    'Morehead St':      'Morehead St.',
-    'Morgan St':        'Morgan St.',
-    'Mount St Marys':   "Mount St. Mary's",
-    'MTSU':             'Middle Tennessee',
-    'Murray St':        'Murray St.',
-    'N Colorado':       'Northern Colorado',
-    'N Illinois':       'Northern Illinois',
-    'N Kentucky':       'Northern Kentucky',
-    'Norfolk St':       'Norfolk St.',
-    'Ohio State':       'Ohio St.',
-    'Oklahoma St':      'Oklahoma St.',
-    'Omaha':            'Nebraska Omaha',
-    'Oregon St':        'Oregon St.',
-    'Penn State':       'Penn St.',
-    'Pitt':             'Pittsburgh',
-    'Prairie View':     'Prairie View A&M',
-    'Sacramento St':    'Sacramento St.',
-    'San Jose St':      'San Jose St.',
-    'Santa Barbara':    'UC Santa Barbara',
-    'SC Upstate':       'USC Upstate',
-    'Seattle U':        'Seattle',
-    'Tarleton St':      'Tarleton St.',
-    'Tennessee St':     'Tennessee St.',
-    'Texas A&M-CC':     'Texas A&M Corpus Chris',
-    'Texas St':         'Texas St.',
-    'UAB':              'Alabama-Birmingham',
-    'USC':              'Southern California',
-    'UT Rio Grande':    'UT Rio Grande Valley',
-    'UTEP':             'Texas-El Paso',
-    'UTSA':             'UT San Antonio',
-    'Utah State':       'Utah St.',
-    'Washington St':    'Washington St.',
-    'Weber St':         'Weber St.',
-    'Western KY':       'Western Kentucky',
-    'Wright St':        'Wright St.',
-    'Youngstown St':    'Youngstown St.',
-}
+SA_JSON       = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+LOOKBACK_DAYS = 7
 
 
 def resolve_name(espn_short: str) -> str:
-    return ESPN_TO_CSV.get(espn_short, espn_short)
+    return NCAAM_ESPN_TO_CSV.get(espn_short, espn_short)
 
 
-def _doc_id(home: str, away: str, date_str: str) -> str:
-    h = home.replace(' ', '_').replace("'", '').replace('.', '')
-    a = away.replace(' ', '_').replace("'", '').replace('.', '')
-    return f'ncaam_{h}_{a}_{date_str}'
+def fetch_completed_games() -> tuple:
+    """Return (games, failed_dates, all_failed).
 
-
-def fetch_completed_games() -> list:
-    games = []
-    today = date.today()
-    seen  = set()
-    for offset in range(1, 4):
+    failed_dates: list of %Y%m%d strings where the ESPN request threw an exception.
+    all_failed:   True only when every request in the lookback window errored.
+    """
+    games        = []
+    today        = date.today()
+    seen         = set()
+    fetch_errors = 0
+    failed_dates = []
+    for offset in range(1, LOOKBACK_DAYS + 1):
         d   = (today - timedelta(days=offset)).strftime('%Y%m%d')
         url = (f'https://site.api.espn.com/apis/site/v2/sports/basketball'
                f'/mens-college-basketball/scoreboard?dates={d}&groups=50&limit=300')
@@ -162,23 +86,14 @@ def fetch_completed_games() -> list:
             time.sleep(0.3)
         except Exception as exc:
             print(f'[NCAAM Results] ESPN fetch for {d} failed: {exc}')
+            fetch_errors += 1
+            failed_dates.append(d)
 
-    print(f'[NCAAM Results] {len(games)} completed games found in last 3 days.')
-    return games
-
-
-def _commit_with_retry(batch, label='batch'):
-    for attempt in range(1, 4):
-        try:
-            batch.commit()
-            return
-        except Exception as exc:
-            if '429' in str(exc) and attempt < 3:
-                wait = 10 * attempt
-                print(f'[{label}] 429 on commit — retrying in {wait}s...')
-                time.sleep(wait)
-            else:
-                raise
+    all_failed = (fetch_errors == LOOKBACK_DAYS)
+    if failed_dates and not all_failed:
+        print(f'::warning:: [NCAAM Results] Partial fetch failure — could not retrieve dates: {failed_dates}')
+    print(f'[NCAAM Results] {len(games)} completed games found in last {LOOKBACK_DAYS} days.')
+    return games, failed_dates, all_failed
 
 
 def update_ncaam_results():
@@ -186,8 +101,13 @@ def update_ncaam_results():
         print('[NCAAM Results] FIREBASE_SERVICE_ACCOUNT not set — skipping.')
         return
 
-    games = fetch_completed_games()
+    games, failed_dates, fetch_failed = fetch_completed_games()
+    update_freshness('ncaam_results', len(games),
+                     status='partial' if (failed_dates or fetch_failed) else 'ok')
     if not games:
+        if fetch_failed:
+            print('::error:: [NCAAM Results] All ESPN requests failed — exiting non-zero.')
+            sys.exit(1)
         print('[NCAAM Results] No completed games — nothing to update.')
         return
 
@@ -207,27 +127,10 @@ def update_ncaam_results():
         return
 
     # Build (doc_id, game) pairs and batch-read all docs at once
-    pairs    = [(_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in games]
+    pairs    = [(ncaam_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in games]
     doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
-    existing = {}
-    chunk_size = 25
-    for i in range(0, len(doc_refs), chunk_size):
-        chunk = doc_refs[i:i + chunk_size]
-        for attempt in range(1, 4):
-            try:
-                for snap in db.get_all(chunk):
-                    existing[snap.id] = snap
-                break
-            except Exception as exc:
-                if '429' in str(exc) and attempt < 3:
-                    wait = 30 * attempt
-                    print(f'[NCAAM Results] 429 on batch read — retrying in {wait}s...')
-                    time.sleep(wait)
-                else:
-                    print(f'[NCAAM Results] Batch read error: {exc}')
-                    break
-        time.sleep(0.3)
+    existing, _ = batch_get_docs(db, doc_refs, label='NCAAM Results')
 
     # Queue all writes in a single WriteBatch (max 500 ops per commit)
     batch     = db.batch()
@@ -261,12 +164,12 @@ def update_ncaam_results():
             created   += 1
 
         if batch_ops >= 500:
-            _commit_with_retry(batch, 'NCAAM Results')
+            commit_with_retry(batch, 'NCAAM Results')
             batch     = db.batch()
             batch_ops = 0
 
     if batch_ops > 0:
-        _commit_with_retry(batch, 'NCAAM Results')
+        commit_with_retry(batch, 'NCAAM Results')
 
     try:
         firebase_admin.delete_app(app)

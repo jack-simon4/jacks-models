@@ -8,45 +8,55 @@ regardless of how many games there are, avoiding 429 quota errors.
 
 import json
 import os
+import sys
 import time
 import requests
 from datetime import date, timedelta
 
-SA_JSON = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import (
+    NBA_ABBREV_TO_NAME,
+    nba_doc_id,
+    batch_get_docs,
+    commit_with_retry,
+    update_freshness,
+    derive_spread_edge,
+)
+import spread_archive
 
-ABBREV_TO_NAME = {
-    'ATL': 'Atlanta Hawks',          'BOS': 'Boston Celtics',
-    'BKN': 'Brooklyn Nets',          'CHA': 'Charlotte Hornets',
-    'CHI': 'Chicago Bulls',          'CLE': 'Cleveland Cavaliers',
-    'DAL': 'Dallas Mavericks',       'DEN': 'Denver Nuggets',
-    'DET': 'Detroit Pistons',        'GS':  'Golden State Warriors',
-    'GSW': 'Golden State Warriors',  'HOU': 'Houston Rockets',
-    'IND': 'Indiana Pacers',         'LAC': 'Los Angeles Clippers',
-    'LAL': 'Los Angeles Lakers',     'MEM': 'Memphis Grizzlies',
-    'MIA': 'Miami Heat',             'MIL': 'Milwaukee Bucks',
-    'MIN': 'Minnesota Timberwolves', 'NO':  'New Orleans Pelicans',
-    'NOP': 'New Orleans Pelicans',   'NY':  'New York Knicks',
-    'NYK': 'New York Knicks',        'OKC': 'Oklahoma City Thunder',
-    'ORL': 'Orlando Magic',          'PHI': 'Philadelphia 76ers',
-    'PHX': 'Phoenix Suns',           'POR': 'Portland Trail Blazers',
-    'SAC': 'Sacramento Kings',       'SA':  'San Antonio Spurs',
-    'SAS': 'San Antonio Spurs',      'TOR': 'Toronto Raptors',
-    'UTA': 'Utah Jazz',              'UTAH':'Utah Jazz',
-    'WAS': 'Washington Wizards',     'WSH': 'Washington Wizards',
-}
+SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+LOOKBACK_DAYS = 7
 
 
-def _doc_id(home: str, away: str, game_date: str) -> str:
-    h = home.replace(' ', '_').replace("'", '')
-    a = away.replace(' ', '_').replace("'", '')
-    return f'nba_{h}_{a}_{game_date}'
+def _maybe_add_spread_edge(d: dict, existing_data: dict) -> None:
+    """If d has vegasSpread and the existing doc has predictions without spreadEdge, compute and add it.
+
+    Called after vegasSpread is conditionally placed into d so both spread-backfill
+    paths (scores-write and spread-only) go through one place.
+    """
+    if d.get('vegasSpread') is None:
+        return
+    if existing_data.get('spreadEdge') is not None:
+        return  # already set by picks script — don't overwrite
+    ph = existing_data.get('predictedHomeScore')
+    pa = existing_data.get('predictedAwayScore')
+    se = derive_spread_edge(ph, pa, d['vegasSpread']) if (ph is not None and pa is not None) else None
+    if se is not None:
+        d['spreadEdge'] = se
 
 
-def fetch_completed_games() -> list:
-    games = []
-    today = date.today()
-    seen  = set()
-    for offset in range(1, 4):
+def fetch_completed_games() -> tuple:
+    """Return (games, failed_dates, all_failed).
+
+    failed_dates: list of %Y%m%d strings where the ESPN request threw an exception.
+    all_failed:   True only when every request in the lookback window errored.
+    """
+    games        = []
+    today        = date.today()
+    seen         = set()
+    fetch_errors = 0
+    failed_dates = []
+    for offset in range(1, LOOKBACK_DAYS + 1):
         d = (today - timedelta(days=offset)).strftime('%Y%m%d')
         try:
             url  = f'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={d}'
@@ -67,8 +77,8 @@ def fetch_completed_games() -> list:
                     continue
                 h_abbr    = (home_c.get('team') or {}).get('abbreviation', '')
                 a_abbr    = (away_c.get('team') or {}).get('abbreviation', '')
-                home_name = ABBREV_TO_NAME.get(h_abbr)
-                away_name = ABBREV_TO_NAME.get(a_abbr)
+                home_name = NBA_ABBREV_TO_NAME.get(h_abbr)
+                away_name = NBA_ABBREV_TO_NAME.get(a_abbr)
                 if not home_name or not away_name:
                     print(f'[NBA Results] Unknown abbrev: {h_abbr}/{a_abbr} — skipping.')
                     continue
@@ -98,23 +108,14 @@ def fetch_completed_games() -> list:
                 })
         except Exception as exc:
             print(f'[NBA Results] ESPN fetch for {d} failed: {exc}')
+            fetch_errors += 1
+            failed_dates.append(d)
 
-    print(f'[NBA Results] {len(games)} completed games found in last 3 days.')
-    return games
-
-
-def _commit_with_retry(batch, label='batch'):
-    for attempt in range(1, 4):
-        try:
-            batch.commit()
-            return
-        except Exception as exc:
-            if '429' in str(exc) and attempt < 3:
-                wait = 10 * attempt
-                print(f'[{label}] 429 on commit — retrying in {wait}s...')
-                time.sleep(wait)
-            else:
-                raise
+    all_failed = (fetch_errors == LOOKBACK_DAYS)
+    if failed_dates and not all_failed:
+        print(f'::warning:: [NBA Results] Partial fetch failure — could not retrieve dates: {failed_dates}')
+    print(f'[NBA Results] {len(games)} completed games found in last {LOOKBACK_DAYS} days.')
+    return games, failed_dates, all_failed
 
 
 def update_nba_results():
@@ -122,8 +123,13 @@ def update_nba_results():
         print('[NBA Results] FIREBASE_SERVICE_ACCOUNT not set — skipping.')
         return
 
-    games = fetch_completed_games()
+    games, failed_dates, fetch_failed = fetch_completed_games()
+    update_freshness('nba_results', len(games),
+                     status='partial' if (failed_dates or fetch_failed) else 'ok')
     if not games:
+        if fetch_failed:
+            print('::error:: [NBA Results] All ESPN requests failed — exiting non-zero.')
+            sys.exit(1)
         print('[NBA Results] No completed games — nothing to update.')
         return
 
@@ -143,33 +149,17 @@ def update_nba_results():
         return
 
     # Build (doc_id, game) pairs and batch-read all docs at once
-    pairs    = [(_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in games]
+    pairs    = [(nba_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in games]
     doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
-    existing   = {}
-    failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
-    chunk_size = 25
-    for i in range(0, len(doc_refs), chunk_size):
-        chunk   = doc_refs[i:i + chunk_size]
-        success = False
-        for attempt in range(1, 4):
-            try:
-                for snap in db.get_all(chunk):
-                    existing[snap.id] = snap
-                success = True
-                break
-            except Exception as exc:
-                if '429' in str(exc) and attempt < 3:
-                    wait = 30 * attempt
-                    print(f'[NBA Results] 429 on batch read — retrying in {wait}s...')
-                    time.sleep(wait)
-                else:
-                    print(f'[NBA Results] Batch read error: {exc}')
-                    break
-        if not success:
-            for ref in chunk:
-                failed_ids.add(ref.id)
-        time.sleep(0.3)
+    # Archive ESPN spreads before they disappear post-game
+    arc_entries = {did: {'vegasSpread': g['vegasSpread']}
+                   for did, g in pairs if g.get('vegasSpread') is not None}
+    if arc_entries:
+        spread_archive.merge(arc_entries)
+    archive_on_disk = spread_archive.load()
+
+    existing, failed_ids = batch_get_docs(db, doc_refs, label='NBA Results')
 
     # Queue all writes in a single WriteBatch
     batch      = db.batch()
@@ -189,19 +179,30 @@ def update_nba_results():
                     'actualHomeScore': g['homeScore'],
                     'actualAwayScore': g['awayScore'],
                 }
-                # Backfill spread if the picks script missed it and ESPN still has it
-                if existing_data.get('vegasSpread') is None and g.get('vegasSpread') is not None:
-                    update['vegasSpread'] = g['vegasSpread']
+                # Backfill spread if picks script missed it; use archive when ESPN has dropped it
+                if existing_data.get('vegasSpread') is None:
+                    vs = g.get('vegasSpread')
+                    if vs is None:
+                        vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+                    if vs is not None:
+                        update['vegasSpread'] = vs
+                _maybe_add_spread_edge(update, existing_data)
                 batch.update(doc_ref, update)
                 batch_ops += 1
                 updated   += 1
                 print(f'  [Updated] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
-            elif existing_data.get('vegasSpread') is None and g.get('vegasSpread') is not None:
-                # Scores already present but spread was never saved — backfill just the spread
-                batch.update(doc_ref, {'vegasSpread': g['vegasSpread']})
-                batch_ops += 1
-                updated   += 1
-                print(f'  [Spread backfill] {g["awayTeam"]} @ {g["homeTeam"]}: spread={g["vegasSpread"]}')
+            elif existing_data.get('vegasSpread') is None:
+                # Scores already present but spread was never saved — backfill using ESPN or archive
+                vs = g.get('vegasSpread')
+                if vs is None:
+                    vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+                if vs is not None:
+                    spread_upd = {'vegasSpread': vs}
+                    _maybe_add_spread_edge(spread_upd, existing_data)
+                    batch.update(doc_ref, spread_upd)
+                    batch_ops += 1
+                    updated   += 1
+                    print(f'  [Spread backfill] {g["awayTeam"]} @ {g["homeTeam"]}: spread={vs}')
         else:
             doc_data = {
                 'sport':           'NBA',
@@ -213,20 +214,23 @@ def update_nba_results():
                 'gameTime':        g['gameTime'],
                 'timestamp':       fb_firestore.SERVER_TIMESTAMP,
             }
-            if g.get('vegasSpread') is not None:
-                doc_data['vegasSpread'] = g['vegasSpread']
+            vs = g.get('vegasSpread')
+            if vs is None:
+                vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+            if vs is not None:
+                doc_data['vegasSpread'] = vs
             batch.set(doc_ref, doc_data, merge=True)
             batch_ops += 1
             created   += 1
             print(f'  [Created] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
 
         if batch_ops >= 500:
-            _commit_with_retry(batch, 'NBA Results')
+            commit_with_retry(batch, 'NBA Results')
             batch     = db.batch()
             batch_ops = 0
 
     if batch_ops > 0:
-        _commit_with_retry(batch, 'NBA Results')
+        commit_with_retry(batch, 'NBA Results')
 
     try:
         firebase_admin.delete_app(app)

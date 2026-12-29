@@ -28,6 +28,11 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(__file__))
 import spread_archive
+from game_common import (
+    NBA_ABBREV_TO_NAME,
+    nba_doc_id,
+    batch_get_docs,
+)
 
 ASSETS     = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 STATS_PATH = os.path.join(ASSETS, 'NBA-Stats.csv')
@@ -35,48 +40,8 @@ OUTPUT     = os.path.join(ASSETS, 'nba-picks.json')
 SA_JSON    = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 ET         = ZoneInfo('America/New_York')
 
-WIN_PROB_K   = 0.08   # logistic scaling; a 10-pt diff → ~73% win prob
-HOME_ADV     = 1.1    # points, matches Angular constant
-
-# ESPN abbreviation → our NBA-Stats.csv team name
-ABBREV_TO_NAME = {
-    'ATL':  'Atlanta Hawks',
-    'BOS':  'Boston Celtics',
-    'BKN':  'Brooklyn Nets',
-    'CHA':  'Charlotte Hornets',
-    'CHI':  'Chicago Bulls',
-    'CLE':  'Cleveland Cavaliers',
-    'DAL':  'Dallas Mavericks',
-    'DEN':  'Denver Nuggets',
-    'DET':  'Detroit Pistons',
-    'GS':   'Golden State Warriors',   # ESPN uses GS, not GSW
-    'GSW':  'Golden State Warriors',
-    'HOU':  'Houston Rockets',
-    'IND':  'Indiana Pacers',
-    'LAC':  'Los Angeles Clippers',    # CSV uses full name
-    'LAL':  'Los Angeles Lakers',
-    'MEM':  'Memphis Grizzlies',
-    'MIA':  'Miami Heat',
-    'MIL':  'Milwaukee Bucks',
-    'MIN':  'Minnesota Timberwolves',
-    'NO':   'New Orleans Pelicans',    # ESPN uses NO
-    'NOP':  'New Orleans Pelicans',
-    'NY':   'New York Knicks',         # ESPN uses NY
-    'NYK':  'New York Knicks',
-    'OKC':  'Oklahoma City Thunder',
-    'ORL':  'Orlando Magic',
-    'PHI':  'Philadelphia 76ers',
-    'PHX':  'Phoenix Suns',
-    'POR':  'Portland Trail Blazers',
-    'SAC':  'Sacramento Kings',
-    'SA':   'San Antonio Spurs',       # ESPN uses SA
-    'SAS':  'San Antonio Spurs',
-    'TOR':  'Toronto Raptors',
-    'UTA':  'Utah Jazz',
-    'UTAH': 'Utah Jazz',               # ESPN uses UTAH
-    'WAS':  'Washington Wizards',
-    'WSH':  'Washington Wizards',      # ESPN uses WSH
-}
+WIN_PROB_K = 0.08   # logistic scaling; a 10-pt diff → ~73% win prob
+HOME_ADV   = 1.1    # points, matches Angular constant
 
 
 def load_team_stats() -> dict:
@@ -171,8 +136,8 @@ def parse_event(event: dict) -> dict | None:
 
     home_abbrev = (home_comp.get('team') or {}).get('abbreviation', '')
     away_abbrev = (away_comp.get('team') or {}).get('abbreviation', '')
-    home_name   = ABBREV_TO_NAME.get(home_abbrev)
-    away_name   = ABBREV_TO_NAME.get(away_abbrev)
+    home_name   = NBA_ABBREV_TO_NAME.get(home_abbrev)
+    away_name   = NBA_ABBREV_TO_NAME.get(away_abbrev)
     if not home_name or not away_name:
         print(f'[NBA Picks] Unknown abbrev: {home_abbrev} / {away_abbrev}')
         return None
@@ -221,15 +186,14 @@ def save_to_firestore(picks_data: list):
         away     = p['awayTeam']
         gt       = p.get('gameTime', '')
         date_str = gt[:10] if gt else ''
-        h_norm   = home.replace(' ', '_').replace("'", '')
-        a_norm   = away.replace(' ', '_').replace("'", '')
-        doc_id   = f'nba_{h_norm}_{a_norm}_{date_str}'
+        doc_id   = nba_doc_id(home, away, date_str)
         if p.get('actualHomeScore') is None and p.get('vegasSpread') is not None:
             entry = {'vegasSpread': p['vegasSpread']}
             if p.get('spreadEdge') is not None:
                 entry['spreadEdge'] = p['spreadEdge']
             archive_entries[doc_id] = entry
     spread_archive.merge(archive_entries)
+    archive_on_disk = spread_archive.load()
 
     # ── 2. Write predictions to Firestore ──────────────────────────────────────
     if not SA_JSON:
@@ -256,38 +220,13 @@ def save_to_firestore(picks_data: list):
             away     = p['awayTeam']
             gt       = p.get('gameTime', '')
             date_str = gt[:10] if gt else ''
-            h_norm   = home.replace(' ', '_').replace("'", '')
-            a_norm   = away.replace(' ', '_').replace("'", '')
-            doc_id   = f'nba_{h_norm}_{a_norm}_{date_str}'
+            doc_id   = nba_doc_id(home, away, date_str)
             doc_ref  = db.collection('games').document(doc_id)
             pairs.append((doc_id, doc_ref, p))
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
-        existing   = {}
-        failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
-        all_refs   = [doc_ref for _, doc_ref, _ in pairs]
-        chunk_size = 25
-        for i in range(0, len(all_refs), chunk_size):
-            chunk   = all_refs[i:i + chunk_size]
-            success = False
-            for attempt in range(1, 4):
-                try:
-                    for snap in db.get_all(chunk):
-                        existing[snap.id] = snap
-                    success = True
-                    break
-                except Exception as exc:
-                    if '429' in str(exc) and attempt < 3:
-                        wait = 30 * attempt
-                        print(f'[NBA Picks] 429 on batch read — retrying in {wait}s...')
-                        time.sleep(wait)
-                    else:
-                        print(f'[NBA Picks] Batch read error: {exc}')
-                        break
-            if not success:
-                for ref in chunk:
-                    failed_ids.add(ref.id)
-            time.sleep(0.3)
+        all_refs             = [doc_ref for _, doc_ref, _ in pairs]
+        existing, failed_ids = batch_get_docs(db, all_refs, label='NBA Picks')
 
         # Phase 3: process each pick using the pre-fetched snapshot
         for doc_id, doc_ref, p in pairs:
@@ -324,10 +263,17 @@ def save_to_firestore(picks_data: list):
                 }
                 if actual_home is not None and existing_data.get('actualHomeScore') is None:
                     score_update = {'actualHomeScore': actual_home, 'actualAwayScore': actual_away}
-                    if existing_data.get('vegasSpread') is None and p.get('vegasSpread') is not None:
-                        score_update['vegasSpread'] = p['vegasSpread']
-                        if p.get('spreadEdge') is not None:
-                            score_update['spreadEdge'] = p['spreadEdge']
+                    if existing_data.get('vegasSpread') is None:
+                        vs = p.get('vegasSpread')
+                        se = p.get('spreadEdge')
+                        if vs is None:
+                            arch = archive_on_disk.get(doc_id, {})
+                            vs   = arch.get('vegasSpread')
+                            se   = arch.get('spreadEdge')
+                        if vs is not None:
+                            score_update['vegasSpread'] = vs
+                            if se is not None:
+                                score_update['spreadEdge'] = se
                     doc_ref.update(score_update)
                     updated += 1
                 elif existing_data.get('actualHomeScore') is None and not prediction_locked:
@@ -350,20 +296,36 @@ def save_to_firestore(picks_data: list):
                         vs = p.get('vegasSpread')
                         se = p.get('spreadEdge')
                         if vs is None:
-                            arch = archive_entries.get(doc_id) or spread_archive.load().get(doc_id, {})
+                            arch = archive_on_disk.get(doc_id, {})
                             vs   = arch.get('vegasSpread')
                             se   = arch.get('spreadEdge')
                         if vs is not None:
                             backfill['vegasSpread'] = vs
                             if se is not None:
                                 backfill['spreadEdge'] = se
+                    backfill['predictionBackfilled'] = True
                     doc_ref.update(backfill)
                     updated += 1
                 else:
-                    # Both predictions and actual scores present — restore spread from archive
-                    # if it was never saved (e.g. prior Firestore write failed).
-                    if existing_data.get('vegasSpread') is None:
-                        arch = archive_entries.get(doc_id) or spread_archive.load().get(doc_id, {})
+                    if existing_data.get('actualHomeScore') is None:
+                        # Prediction locked — still push latest spread from ESPN or archive.
+                        vs = p.get('vegasSpread')
+                        se = p.get('spreadEdge')
+                        if vs is None:
+                            arch = archive_on_disk.get(doc_id, {})
+                            vs   = arch.get('vegasSpread')
+                            se   = arch.get('spreadEdge')
+                        if vs is not None and existing_data.get('vegasSpread') != vs:
+                            lock_upd = {'vegasSpread': vs}
+                            if se is not None:
+                                lock_upd['spreadEdge'] = se
+                            doc_ref.update(lock_upd)
+                            updated += 1
+                        else:
+                            skipped += 1
+                    elif existing_data.get('vegasSpread') is None:
+                        # Completed game missing spread — restore from archive.
+                        arch = archive_on_disk.get(doc_id, {})
                         vs   = arch.get('vegasSpread')
                         if vs is not None:
                             spread_update = {'vegasSpread': vs}
@@ -389,13 +351,18 @@ def save_to_firestore(picks_data: list):
                     'gameDate':           date_str,
                     'timestamp':          fb_firestore.SERVER_TIMESTAMP,
                 }
-                if actual_home is not None:
-                    doc_data['actualHomeScore'] = actual_home
-                    doc_data['actualAwayScore'] = actual_away
-                if p.get('vegasSpread') is not None:
-                    doc_data['vegasSpread'] = p['vegasSpread']
-                    if p.get('spreadEdge') is not None:
-                        doc_data['spreadEdge'] = p['spreadEdge']
+                doc_data['actualHomeScore'] = actual_home
+                doc_data['actualAwayScore'] = actual_away
+                vs = p.get('vegasSpread')
+                se = p.get('spreadEdge')
+                if vs is None:
+                    arch = archive_on_disk.get(doc_id, {})
+                    vs   = arch.get('vegasSpread')
+                    se   = arch.get('spreadEdge')
+                if vs is not None:
+                    doc_data['vegasSpread'] = vs
+                    if se is not None:
+                        doc_data['spreadEdge'] = se
                 doc_ref.set(doc_data, merge=True)
                 created += 1
 

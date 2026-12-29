@@ -10,11 +10,15 @@ Output columns: Hitters, Homer %, Hit%, xBases  (sorted by xBases desc)
 """
 
 import os
+import sys
 from datetime import date
 
 import pandas as pd
 import statsapi
 import unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import update_freshness
 
 # PA constants by batting order position (1-9), from scoreboard.component.ts
 PA_BY_POSITION = [4.65, 4.55, 4.43, 4.33, 4.24, 4.13, 4.01, 3.90, 3.77]
@@ -256,6 +260,7 @@ def fetch_mlb_player_props():
         df = df.sort_values('xBases', ascending=False).reset_index(drop=True)
         df.to_csv(OUTPUT, index=False)
         print('[Props] Saved', len(df), 'rows ->', OUTPUT)
+        update_freshness('mlb_props', len(df))
     else:
         print('[Props] No rows generated.')
 
