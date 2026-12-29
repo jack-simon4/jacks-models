@@ -80,20 +80,28 @@ def _compute_poss(fga: float, oreb: float, to: float, fta: float) -> float:
     return fga - oreb + to + 0.44 * fta
 
 
+def _current_season() -> int:
+    """Season year from SEASON_START; cache auto-resets when this changes."""
+    return SEASON_START.year
+
+
 def _load_cache() -> dict:
-    """Load the box-score cache from disk.  Returns {} on any error."""
+    """Load box-score cache.  Returns {} if missing, corrupt, or stale (wrong season)."""
     try:
         with open(CACHE_PATH, encoding='utf-8') as f:
-            return json.load(f)
+            obj = json.load(f)
+        if obj.get('season') == _current_season():
+            return obj.get('games', {})
     except Exception:
-        return {}
+        pass
+    return {}
 
 
 def _save_cache(cache: dict) -> None:
-    """Write the box-score cache to disk."""
+    """Write box-score cache wrapped with current season metadata."""
     try:
         with open(CACHE_PATH, 'w', encoding='utf-8') as f:
-            json.dump(cache, f)
+            json.dump({'season': _current_season(), 'games': cache}, f)
     except Exception as exc:
         print(f'[NBA Stats] Cache save failed (non-fatal): {exc}')
 
@@ -194,9 +202,11 @@ def fetch_box_score(game_id: str) -> list[dict] | None:
 
 
 def aggregate_stats(game_ids: list[tuple[str, str, str]],
-                    cache: dict | None = None) -> dict:
+                    cache: dict | None = None) -> tuple[dict, int]:
     """
-    Returns {team_name: {'all': BoxAgg, 'home': BoxAgg, 'away': BoxAgg, 'last3': BoxAgg}}
+    Returns (team_data, failures) where:
+      team_data = {team_name: {'all': BoxAgg, 'home': BoxAgg, 'away': BoxAgg, 'last3': BoxAgg}}
+      failures  = count of fresh fetch attempts that returned None (never stored in cache)
     BoxAgg = {'pts', 'fga', 'oreb', 'to', 'fta', 'opp_pts', 'opp_fga', 'opp_oreb', 'opp_to', 'opp_fta', 'games'}
 
     cache: mutable dict {game_id: [team0, team1]}; cache hits skip the HTTP call.
@@ -212,6 +222,7 @@ def aggregate_stats(game_ids: list[tuple[str, str, str]],
 
     total = len(game_ids)
     new_fetches = 0
+    failures = 0
     for i, (gid, date_str, _) in enumerate(game_ids):
         if gid in cache:
             box = cache[gid]
@@ -221,6 +232,8 @@ def aggregate_stats(game_ids: list[tuple[str, str, str]],
             new_fetches += 1
             if box:
                 cache[gid] = box
+            else:
+                failures += 1   # never store a failed fetch
         if not box or len(box) != 2:
             continue
         t0, t1 = box[0], box[1]
@@ -250,8 +263,7 @@ def aggregate_stats(game_ids: list[tuple[str, str, str]],
         if (i + 1) % 10 == 0:
             print(f'[NBA Stats] Box scores processed: {i + 1}/{total} ({new_fetches} new fetches)')
 
-    print(f'[NBA Stats] Cache: {total - new_fetches} hits, {new_fetches} new fetches')
-    # Build last-3-games aggregates
+    print(f'[NBA Stats] Cache: {total - new_fetches} hits, {new_fetches} new fetches, {failures} failures')
     for team_name, game_list in team_games.items():
         game_list.sort(key=lambda x: x[0])
         last3 = game_list[-3:]
@@ -269,7 +281,7 @@ def aggregate_stats(game_ids: list[tuple[str, str, str]],
             agg['opp_fta'] += opp['fta']
             agg['games']   += 1
 
-    return data
+    return data, failures
 
 
 def compute_ratings(agg: dict) -> tuple[float, float, float]:
@@ -305,8 +317,15 @@ def main():
     cache = _load_cache()
     print(f'[NBA Stats] Fetching box scores for {len(game_ids)} games '
           f'({len(cache)} already cached)...')
-    team_data = aggregate_stats(game_ids, cache)
+    team_data, failures = aggregate_stats(game_ids, cache)
     _save_cache(cache)
+
+    if game_ids and failures / len(game_ids) > 0.05:
+        pct = failures / len(game_ids)
+        print(f'::error:: [NBA Stats] {failures}/{len(game_ids)} box scores failed '
+              f'({pct:.0%}) — aborting without overwriting CSV.')
+        update_freshness('nba_stats', 0, status='stale_kept')
+        sys.exit(1)
 
     if not team_data:
         print('[NBA Stats] No team data aggregated — aborting.')
@@ -354,6 +373,12 @@ def main():
             'Tempo':       pace,
             'adjT':        round(pace / lg_pace, 6),
         })
+
+    if len(csv_rows) < 30:
+        print(f'::error:: [NBA Stats] Only {len(csv_rows)} teams — expected ≥30. '
+              'Aborting without overwriting CSV.')
+        update_freshness('nba_stats', len(csv_rows), status='stale_kept')
+        sys.exit(1)
 
     if not check_row_regression('nba_stats', len(csv_rows)):
         update_freshness('nba_stats', len(csv_rows), status='stale_kept')
