@@ -11,6 +11,7 @@ Runs hourly alongside fetch_mlb_lineups.py.
 import json
 import os
 import sys
+import time
 
 import statsapi
 
@@ -20,6 +21,11 @@ try:
 except ImportError:
     print('[Results] firebase-admin not installed; skipping.')
     sys.exit(0)
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import commit_with_retry
+
+_BATCH_LIMIT = 400   # leave headroom below Firestore's 500-write cap
 
 
 def update_results():
@@ -47,7 +53,10 @@ def update_results():
 
     print(f'[Results] {len(pending)} pending MLB games to check.')
 
+    batch = db.batch()
+    batch_size = 0
     updated = 0
+
     for doc in pending:
         data = doc.to_dict()
         game_pk = data.get('gamePk')
@@ -60,6 +69,7 @@ def update_results():
 
         try:
             result = statsapi.schedule(game_id=game_pk)
+            time.sleep(0.1)
         except Exception as exc:
             print(f'  [Error] gamePk {game_pk}: {exc}')
             continue
@@ -82,15 +92,21 @@ def update_results():
             print(f'  [Skip] {away} @ {home} — scores missing in response.')
             continue
 
-        try:
-            doc.reference.update({
-                'actualHomeScore': int(home_score),
-                'actualAwayScore': int(away_score),
-            })
-            print(f'  [Updated] {away} @ {home}: {away_score}-{home_score}')
-            updated += 1
-        except Exception as exc:
-            print(f'  [Error] updating {away} @ {home}: {exc}')
+        batch.update(doc.reference, {
+            'actualHomeScore': int(home_score),
+            'actualAwayScore': int(away_score),
+        })
+        batch_size += 1
+        updated += 1
+        print(f'  [Staged] {away} @ {home}: {away_score}-{home_score}')
+
+        if batch_size >= _BATCH_LIMIT:
+            commit_with_retry(batch, 'mlb_results')
+            batch = db.batch()
+            batch_size = 0
+
+    if batch_size > 0:
+        commit_with_retry(batch, 'mlb_results')
 
     try:
         firebase_admin.delete_app(app)
