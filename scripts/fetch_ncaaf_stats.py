@@ -141,6 +141,29 @@ def _api(endpoint: str, params: dict = None, retries: int = 3) -> list:
     return []
 
 
+def _validate_key() -> bool:
+    """
+    Cheap /teams probe to confirm the API key is accepted before the expensive
+    week-by-week fetch.  Returns False on 401/403; True on success or network error
+    (network errors are non-fatal — let the main fetch attempt proceed).
+    """
+    try:
+        resp = requests.get(
+            f'{BASE}/teams',
+            headers={'Authorization': f'Bearer {API_KEY}'},
+            params={'limit': 1},
+            timeout=10,
+        )
+        if resp.status_code in (401, 403):
+            print(f'::error:: [NCAAF] CFBD_API_KEY rejected (HTTP {resp.status_code}) — '
+                  f'key is invalid or expired. Renew at https://collegefootballdata.com/key')
+            return False
+        return True
+    except requests.RequestException as exc:
+        print(f'[NCAAF] Key validation network error (non-fatal): {exc}')
+        return True   # don't block on transient network issues
+
+
 def _safe(val, fallback: float) -> float:
     try:
         v = float(val)
@@ -449,6 +472,11 @@ def compute_team_stats(off_games: list, def_games: list, national_avg: float, lg
 def build():
     if not API_KEY:
         print('[NCAAF] CFBD_API_KEY not set — skipping.')
+        sys.exit(0)
+
+    if not _validate_key():
+        update_freshness('ncaaf_stats', 0, status='stale_kept')
+        print('::warning:: [NCAAF] Invalid API key — keeping existing CSV unchanged.')
         sys.exit(0)
 
     # Load existing CSV for team list and HomeAdv (which we preserve across seasons)
