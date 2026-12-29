@@ -213,6 +213,10 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/generate_nba_picks.py
 
+      - name: Generate NBA over/under total report
+        continue-on-error: true
+        run: python scripts/generate_nba_total_report.py
+
       - name: Generate NCAAM picks + backfill results (Firestore)
         continue-on-error: true
         env:
