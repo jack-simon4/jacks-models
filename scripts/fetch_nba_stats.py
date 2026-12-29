@@ -27,6 +27,7 @@ Column mapping written to CSV:
 """
 
 import csv
+import json
 import os
 import sys
 import time
@@ -39,6 +40,8 @@ from game_common import NBA_ABBREV_TO_NAME, check_row_regression, update_freshne
 
 ASSETS = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 OUTPUT = os.path.join(ASSETS, 'NBA-Stats.csv')
+# Cache lives in scripts/ so it's not served as a web asset.
+CACHE_PATH = os.path.normpath(os.path.join(os.path.dirname(__file__), 'nba-boxscore-cache.json'))
 
 # ESPN abbreviation → CSV team name — from game_common
 ABBREV_TO_NAME = NBA_ABBREV_TO_NAME
@@ -75,6 +78,24 @@ def _parse_stat(stats_list: list, name: str) -> float:
 
 def _compute_poss(fga: float, oreb: float, to: float, fta: float) -> float:
     return fga - oreb + to + 0.44 * fta
+
+
+def _load_cache() -> dict:
+    """Load the box-score cache from disk.  Returns {} on any error."""
+    try:
+        with open(CACHE_PATH, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def _save_cache(cache: dict) -> None:
+    """Write the box-score cache to disk."""
+    try:
+        with open(CACHE_PATH, 'w', encoding='utf-8') as f:
+            json.dump(cache, f)
+    except Exception as exc:
+        print(f'[NBA Stats] Cache save failed (non-fatal): {exc}')
 
 
 def fetch_game_ids(season_dates: list[str]) -> list[tuple[str, str, str]]:
@@ -172,11 +193,17 @@ def fetch_box_score(game_id: str) -> list[dict] | None:
     return None
 
 
-def aggregate_stats(game_ids: list[tuple[str, str, str]]) -> dict:
+def aggregate_stats(game_ids: list[tuple[str, str, str]],
+                    cache: dict | None = None) -> dict:
     """
     Returns {team_name: {'all': BoxAgg, 'home': BoxAgg, 'away': BoxAgg, 'last3': BoxAgg}}
     BoxAgg = {'pts', 'fga', 'oreb', 'to', 'fta', 'opp_pts', 'opp_fga', 'opp_oreb', 'opp_to', 'opp_fta', 'games'}
+
+    cache: mutable dict {game_id: [team0, team1]}; cache hits skip the HTTP call.
     """
+    if cache is None:
+        cache = {}
+
     def new_agg():
         return defaultdict(float)
 
@@ -184,8 +211,16 @@ def aggregate_stats(game_ids: list[tuple[str, str, str]]) -> dict:
     team_games = defaultdict(list)   # team_name → list of (date, agg_slot)
 
     total = len(game_ids)
+    new_fetches = 0
     for i, (gid, date_str, _) in enumerate(game_ids):
-        box = fetch_box_score(gid)
+        if gid in cache:
+            box = cache[gid]
+        else:
+            box = fetch_box_score(gid)
+            time.sleep(0.15)
+            new_fetches += 1
+            if box:
+                cache[gid] = box
         if not box or len(box) != 2:
             continue
         t0, t1 = box[0], box[1]
@@ -212,10 +247,10 @@ def aggregate_stats(game_ids: list[tuple[str, str, str]]) -> dict:
                 agg['games']   += 1
             team_games[name].append((date_str, t, opp))
 
-        time.sleep(0.15)
         if (i + 1) % 10 == 0:
-            print(f'[NBA Stats] Box scores fetched: {i + 1}/{total}')
+            print(f'[NBA Stats] Box scores processed: {i + 1}/{total} ({new_fetches} new fetches)')
 
+    print(f'[NBA Stats] Cache: {total - new_fetches} hits, {new_fetches} new fetches')
     # Build last-3-games aggregates
     for team_name, game_list in team_games.items():
         game_list.sort(key=lambda x: x[0])
@@ -267,8 +302,11 @@ def main():
         print('[NBA Stats] No completed games found — aborting.')
         sys.exit(1)
 
-    print(f'[NBA Stats] Fetching box scores for {len(game_ids)} games...')
-    team_data = aggregate_stats(game_ids)
+    cache = _load_cache()
+    print(f'[NBA Stats] Fetching box scores for {len(game_ids)} games '
+          f'({len(cache)} already cached)...')
+    team_data = aggregate_stats(game_ids, cache)
+    _save_cache(cache)
 
     if not team_data:
         print('[NBA Stats] No team data aggregated — aborting.')
