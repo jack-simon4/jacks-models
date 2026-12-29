@@ -35,6 +35,43 @@ OUTPUT     = os.path.join(ASSETS, 'ncaaf-picks.json')
 # CFBD API team names → NCAAF-Stats.csv — from game_common
 CFBD_TO_CSV = NCAAF_CFBD_TO_CSV
 
+_cfbd_paused = False   # set to True after first 429; callers check before each request
+
+
+def _log_cfbd_error(resp, label: str) -> None:
+    """Print status, first 300 chars of body, rate-limit headers. Never the key."""
+    rl = {k: v for k, v in resp.headers.items()
+          if k.lower().startswith('x-ratelimit') or k.lower() == 'retry-after'}
+    print(f'[NCAAF Picks] CFBD HTTP {resp.status_code} ← {label}')
+    print(f'[NCAAF Picks] Body: {resp.text[:300]}')
+    if rl:
+        print(f'[NCAAF Picks] Rate-limit headers: {rl}')
+    if resp.status_code == 429:
+        print('::warning:: [NCAAF Picks] 429 — stopping all CFBD calls for this run.')
+
+
+def _cfbd_get(url: str, params: dict, label: str) -> tuple:
+    """
+    GET from CFBD API with diagnostic logging.
+    Returns (response_object, ok: bool).  Sets _cfbd_paused on 429.
+    """
+    global _cfbd_paused
+    if _cfbd_paused:
+        return None, False
+    headers = {'Authorization': f'Bearer {API_KEY}'}
+    try:
+        resp = requests.get(url, params=params, headers=headers, timeout=15)
+        if resp.status_code == 429:
+            _cfbd_paused = True
+            _log_cfbd_error(resp, label)
+            return resp, False
+        if resp.status_code != 200:
+            _log_cfbd_error(resp, label)
+        return resp, resp.status_code == 200
+    except Exception as exc:
+        print(f'[NCAAF Picks] CFBD {label} error: {exc}')
+        return None, False
+
 
 def load_stats() -> dict:
     """Parse NCAAF-Stats.csv by column position (has duplicate 'Last 3' headers)."""
@@ -100,54 +137,42 @@ def fetch_schedule(year: int, weeks: list) -> list:
     if not API_KEY:
         print('[NCAAF] CFBD_API_KEY not set — no schedule available.')
         return []
-    headers = {'Authorization': f'Bearer {API_KEY}'}
-    games   = []
-    seen    = set()
+    games = []
+    seen  = set()
     for week in weeks:
+        if _cfbd_paused:
+            break
         fetched = False
         for params in [
             {'year': year, 'week': week, 'seasonType': 'regular', 'classification': 'fbs'},
             {'year': year, 'week': week, 'seasonType': 'regular'},
             {'year': year, 'week': week},
         ]:
-            try:
-                resp = requests.get(f'{BASE}/games', params=params, headers=headers, timeout=15)
-                if resp.status_code == 200:
-                    batch = resp.json()
-                    if not isinstance(batch, list):
-                        print(f'[NCAAF] w{week} unexpected API response type: {str(batch)[:200]}')
-                        break
-                    if batch:
-                        added = 0
-                        for g in batch:
-                            gid = g.get('id')
-                            if gid not in seen:
-                                seen.add(gid)
-                                games.append(g)
-                                added += 1
-                        param_keys = '+'.join(k for k in params if k not in ('year', 'week'))
-                        print(f'[NCAAF] w{week} ({param_keys}): {len(batch)} games, {added} new')
-                        fetched = True
-                        break  # Only break when we actually got games
-                    else:
-                        param_keys = '+'.join(k for k in params if k not in ('year', 'week'))
-                        print(f'[NCAAF] w{week} ({param_keys}): empty — trying next params')
-                else:
-                    print(f'[NCAAF] w{week} HTTP {resp.status_code} ({params}): {resp.text[:200]}')
-            except Exception as exc:
-                print(f'[NCAAF] w{week} error: {exc}')
+            if _cfbd_paused:
+                break
+            resp, ok = _cfbd_get(f'{BASE}/games', params, f'w{week}')
+            if not ok:
+                break
+            batch = resp.json()
+            if not isinstance(batch, list):
+                print(f'[NCAAF] w{week} unexpected response type: {str(batch)[:200]}')
+                break
+            if batch:
+                added = sum(1 for g in batch if g.get('id') not in seen
+                            and not seen.add(g.get('id')) and games.append(g) is None)
+                print(f'[NCAAF] w{week}: {len(batch)} games, {added} new')
+                fetched = True
                 break
             time.sleep(0.3)
-        if not fetched:
+        if not fetched and not _cfbd_paused:
             print(f'[NCAAF] w{week}: no games returned for {year}.')
         time.sleep(0.2)
 
-    # Also fetch postseason (bowl games + CFP) — not part of the regular-season week schedule
-    try:
-        resp = requests.get(f'{BASE}/games',
-                            params={'year': year, 'seasonType': 'postseason'},
-                            headers=headers, timeout=15)
-        if resp.status_code == 200:
+    # Also fetch postseason (bowl games + CFP)
+    if not _cfbd_paused:
+        resp, ok = _cfbd_get(f'{BASE}/games',
+                             {'year': year, 'seasonType': 'postseason'}, 'postseason')
+        if ok:
             post_added = 0
             for g in resp.json():
                 gid = g.get('id')
@@ -156,10 +181,6 @@ def fetch_schedule(year: int, weeks: list) -> list:
                     games.append(g)
                     post_added += 1
             print(f'[NCAAF] postseason: {post_added} games')
-        else:
-            print(f'[NCAAF] postseason HTTP {resp.status_code}')
-    except Exception as exc:
-        print(f'[NCAAF] postseason fetch error: {exc}')
 
     print(f'[NCAAF] Fetched {len(games)} total games (regular + postseason).')
     return games
@@ -449,19 +470,18 @@ def save_to_firestore(games_data: list):
 def load_lines(year: int, weeks: list) -> dict:
     """Returns {game_id: vegasHomeMargin} — positive = home favored.
     Calls CFBD /lines; negative CFBD spread means home is favorite."""
-    if not API_KEY:
+    if not API_KEY or _cfbd_paused:
         return {}
-    headers   = {'Authorization': f'Bearer {API_KEY}'}
     lines_map = {}
     for week in weeks:
+        if _cfbd_paused:
+            break
+        resp, ok = _cfbd_get(f'{BASE}/lines',
+                             {'year': year, 'week': week, 'seasonType': 'regular'},
+                             f'lines w{week}')
+        if not ok:
+            continue
         try:
-            resp = requests.get(
-                f'{BASE}/lines',
-                params={'year': year, 'week': week, 'seasonType': 'regular'},
-                headers=headers, timeout=15,
-            )
-            if resp.status_code != 200:
-                continue
             for game in resp.json():
                 gid   = game.get('id')
                 lines = game.get('lines') or []
@@ -480,13 +500,10 @@ def load_lines(year: int, weeks: list) -> dict:
         time.sleep(0.2)
 
     # Also load postseason lines (bowl games + CFP)
-    try:
-        resp = requests.get(
-            f'{BASE}/lines',
-            params={'year': year, 'seasonType': 'postseason'},
-            headers=headers, timeout=15,
-        )
-        if resp.status_code == 200:
+    if not _cfbd_paused:
+        resp, ok = _cfbd_get(f'{BASE}/lines',
+                             {'year': year, 'seasonType': 'postseason'}, 'lines postseason')
+        if ok:
             post_lines = 0
             for game in resp.json():
                 gid   = game.get('id')
@@ -503,8 +520,6 @@ def load_lines(year: int, weeks: list) -> dict:
                         except (ValueError, TypeError):
                             pass
             print(f'[NCAAF] Postseason lines: {post_lines} games')
-    except Exception as exc:
-        print(f'[NCAAF] Postseason lines error: {exc}')
 
     print(f'[NCAAF] Loaded Vegas lines for {len(lines_map)} games.')
     return lines_map
@@ -584,8 +599,8 @@ def generate_ncaaf_picks():
     year       = now.year if now.month >= 8 else now.year - 1
     weeks      = current_ncaaf_weeks(now)
     games      = fetch_schedule(year, weeks)
-    if not games:
-        print('[NCAAF] CFBD returned no games — trying ESPN fallback.')
+    if not games or _cfbd_paused:
+        print('[NCAAF] CFBD returned no games (or rate-limited) — trying ESPN fallback.')
         games = fetch_schedule_espn(weeks)
     if not games:
         print('[NCAAF] No games from any source — keeping existing picks unchanged.')

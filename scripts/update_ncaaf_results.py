@@ -20,16 +20,35 @@ CFBD_API_KEY = os.environ.get('CFBD_API_KEY', '')
 SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 CFBD_BASE    = 'https://api.collegefootballdata.com'
 
+_cfbd_paused = False   # set to True after first 429
+
+
+def _log_cfbd_error(resp, path: str) -> None:
+    rl = {k: v for k, v in resp.headers.items()
+          if k.lower().startswith('x-ratelimit') or k.lower() == 'retry-after'}
+    print(f'[NCAAF Results] CFBD HTTP {resp.status_code} ← {path}')
+    print(f'[NCAAF Results] Body: {resp.text[:300]}')
+    if rl:
+        print(f'[NCAAF Results] Rate-limit headers: {rl}')
+
 
 def _cfbd_get(path: str, params: dict) -> tuple:
-    """Return (data, had_error). had_error=True means HTTP failure, not empty data."""
+    """Return (data, had_error). On 429: sets _cfbd_paused, returns ([], True)."""
+    global _cfbd_paused
+    if _cfbd_paused:
+        return [], True
     headers = {'Authorization': f'Bearer {CFBD_API_KEY}'}
     try:
         resp = requests.get(f'{CFBD_BASE}{path}', params=params, headers=headers, timeout=15)
-        if resp.status_code == 200:
-            return (resp.json() if isinstance(resp.json(), list) else []), False
-        print(f'[NCAAF Results] CFBD {path} HTTP {resp.status_code}')
-        return [], True
+        if resp.status_code == 429:
+            _cfbd_paused = True
+            _log_cfbd_error(resp, path)
+            print('::warning:: [NCAAF Results] 429 — stopping all CFBD calls for this run.')
+            return [], True
+        if resp.status_code != 200:
+            _log_cfbd_error(resp, path)
+            return [], True
+        return (resp.json() if isinstance(resp.json(), list) else []), False
     except Exception as exc:
         print(f'[NCAAF Results] CFBD {path} error: {exc}')
         return [], True
@@ -131,6 +150,10 @@ def update_ncaaf_results():
         return
 
     games, failed_weeks, fetch_failed = fetch_completed_games()
+    if _cfbd_paused:
+        update_freshness('ncaaf_results', 0, status='stale_kept')
+        print('[NCAAF Results] CFBD rate-limited — keeping existing results unchanged.')
+        return
     update_freshness('ncaaf_results', len(games),
                      status='partial' if (failed_weeks or fetch_failed) else 'ok')
     if not games:

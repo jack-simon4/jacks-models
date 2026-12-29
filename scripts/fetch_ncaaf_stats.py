@@ -210,20 +210,40 @@ def _parse_teams_response(raw: list) -> dict:
     return result
 
 
+_cfbd_paused = False   # set to True after first 429; all subsequent _api() calls no-op
+
+
+def _log_cfbd_error(resp, endpoint: str) -> None:
+    """Print status, first 300 chars of body, and rate-limit headers. Never the key."""
+    rl = {k: v for k, v in resp.headers.items()
+          if k.lower().startswith('x-ratelimit') or k.lower() == 'retry-after'}
+    print(f'[NCAAF] CFBD HTTP {resp.status_code} ← {endpoint}')
+    print(f'[NCAAF] Body: {resp.text[:300]}')
+    if rl:
+        print(f'[NCAAF] Rate-limit headers: {rl}')
+
+
 def _api(endpoint: str, params: dict = None, retries: int = 3) -> list:
-    """GET from cfbd API; retries on 429 or network errors only. 5xx fails immediately."""
+    """GET from CFBD API. On 429: sets _cfbd_paused and returns []. On other non-200: logs and raises."""
+    global _cfbd_paused
+    if _cfbd_paused:
+        return []
     headers = {'Authorization': f'Bearer {API_KEY}'}
     for attempt in range(retries):
         try:
             resp = requests.get(f'{BASE}{endpoint}', headers=headers,
                                 params=params or {}, timeout=15)
             if resp.status_code == 429:
-                time.sleep(5 * (attempt + 1))
-                continue
+                _cfbd_paused = True
+                _log_cfbd_error(resp, endpoint)
+                print('::warning:: [NCAAF] 429 — stopping all CFBD calls for this run.')
+                return []
+            if resp.status_code != 200:
+                _log_cfbd_error(resp, endpoint)
             resp.raise_for_status()
             return resp.json()
         except requests.exceptions.HTTPError:
-            raise  # 4xx/5xx — server error, retrying won't help
+            raise  # caller decides how to handle
         except requests.RequestException as exc:
             if attempt == retries - 1:
                 raise
@@ -233,25 +253,22 @@ def _api(endpoint: str, params: dict = None, retries: int = 3) -> list:
 
 def _validate_key() -> bool:
     """
-    Cheap /teams probe to confirm the API key is accepted before the expensive
-    week-by-week fetch.  Returns False on 401/403; True on success or network error
-    (network errors are non-fatal — let the main fetch attempt proceed).
+    Cheap /teams probe before the expensive per-week fetch.
+    Returns False on 401/403; True otherwise. Non-200 is logged by _api().
     """
     try:
-        resp = requests.get(
-            f'{BASE}/teams',
-            headers={'Authorization': f'Bearer {API_KEY}'},
-            params={'limit': 1},
-            timeout=10,
-        )
-        if resp.status_code in (401, 403):
-            print(f'::error:: [NCAAF] CFBD_API_KEY rejected (HTTP {resp.status_code}) — '
-                  f'key is invalid or expired. Renew at https://collegefootballdata.com/key')
-            return False
+        _api('/teams', {'limit': 1})
         return True
-    except requests.RequestException as exc:
-        print(f'[NCAAF] Key validation network error (non-fatal): {exc}')
-        return True   # don't block on transient network issues
+    except requests.exceptions.HTTPError as exc:
+        code = exc.response.status_code if exc.response else 0
+        if code in (401, 403):
+            print(f'::error:: [NCAAF] CFBD_API_KEY rejected (HTTP {code}) — '
+                  f'renew at https://collegefootballdata.com/key')
+            return False
+        return True   # other HTTP errors: let main fetch attempt proceed
+    except requests.RequestException:
+        print('[NCAAF] _validate_key: network error (non-fatal).')
+        return True
 
 
 def _safe(val, fallback: float) -> float:
@@ -569,6 +586,10 @@ def build():
     # Always fetch current-season game data
     print(f'[NCAAF] Fetching {SEASON_YEAR} (current) and {PRIOR_YEAR} (baseline) data...')
     cur_game_data   = fetch_game_stats(SEASON_YEAR)
+    if _cfbd_paused:
+        update_freshness('ncaaf_stats', 0, status='stale_kept')
+        print('::warning:: [NCAAF] CFBD rate-limited — keeping existing CSV unchanged.')
+        sys.exit(0)
     prior_game_data = fetch_game_stats(PRIOR_YEAR)
 
     if not cur_game_data and not prior_game_data:
