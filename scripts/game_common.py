@@ -316,7 +316,9 @@ def derive_spread_edge(pred_home: float, pred_away: float, vegas_home) -> 'float
 
 # ── HTTP session ──────────────────────────────────────────────────────────────
 
-_FRESHNESS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data-freshness.json')
+_FRESHNESS_PATH = os.path.normpath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'assets', 'data-freshness.json')
+)
 
 
 def update_freshness(key: str, rows: int, status: str = 'ok', path: str = None) -> None:

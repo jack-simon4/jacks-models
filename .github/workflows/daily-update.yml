@@ -2,10 +2,7 @@ name: Daily Sports Update
 
 # Single workflow that handles ALL sports in guaranteed order:
 #   Job 1 — update-stats:   fetch fresh data + update Firestore results
-#   Job 2 — picks-deploy:   generate picks + email + deploy  (needs: job 1)
-#
-# The `needs:` dependency means job 2 never starts before job 1 finishes,
-# eliminating the timing races that plagued the old per-sport schedule.
+#   Job 2 — picks-deploy:   generate picks + build/deploy + newsletter
 #
 # Every external API step uses continue-on-error: true so a sport that is
 # in its off-season (or whose API is down) never blocks the other sports.
@@ -15,7 +12,7 @@ on:
 
 # Prevent two runs from stepping on each other.
 # cancel-in-progress: false → queue the new run rather than cancelling the
-# in-flight one (we don't want to lose a completed-stats commit).
+# in-flight one (we don't want to lose an in-progress stats commit).
 concurrency:
   group: daily-update
   cancel-in-progress: false
@@ -42,18 +39,22 @@ jobs:
           cache: 'pip'
 
       - name: Install Python dependencies
+        timeout-minutes: 5
         run: pip install -r requirements.txt
 
       # ── NFL ─────────────────────────────────────────────────────────────────
       - name: Fetch NFL team stats
+        timeout-minutes: 8
         continue-on-error: true
         run: python scripts/fetch_nfl_stats.py
 
       - name: Fetch NFL player stats (QBs / RBs / WRs)
+        timeout-minutes: 8
         continue-on-error: true
         run: python scripts/fetch_nfl_players.py
 
       - name: Update NFL actual results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
@@ -61,10 +62,12 @@ jobs:
 
       # ── NBA ─────────────────────────────────────────────────────────────────
       - name: Fetch NBA team stats
+        timeout-minutes: 8
         continue-on-error: true
         run: python scripts/fetch_nba_stats.py
 
       - name: Update NBA actual results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
@@ -72,6 +75,7 @@ jobs:
 
       # ── NHL ─────────────────────────────────────────────────────────────────
       - name: Fetch NHL team + goalie stats
+        timeout-minutes: 8
         continue-on-error: true
         run: python scripts/fetch_nhl_stats.py
 
@@ -79,6 +83,7 @@ jobs:
         run: sleep 60
 
       - name: Update NHL actual results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
@@ -86,10 +91,12 @@ jobs:
 
       # ── NCAAM ───────────────────────────────────────────────────────────────
       - name: Fetch NCAAM stats (Barttorvik)
+        timeout-minutes: 8
         continue-on-error: true
         run: python scripts/fetch_ncaam_stats.py
 
       - name: Update NCAAM actual results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
@@ -97,12 +104,14 @@ jobs:
 
       # ── NCAAF ───────────────────────────────────────────────────────────────
       - name: Fetch NCAAF stats (CFBD)
+        timeout-minutes: 8
         continue-on-error: true
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
         run: python scripts/fetch_ncaaf_stats.py
 
       - name: Update NCAAF actual results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
@@ -111,6 +120,7 @@ jobs:
 
       # ── Soccer / EPL ────────────────────────────────────────────────────────
       - name: Fetch soccer / EPL stats
+        timeout-minutes: 8
         continue-on-error: true
         env:
           FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
@@ -119,21 +129,26 @@ jobs:
 
       # ── MLB (seasonal — no-ops gracefully in off-season) ───────────────────
       - name: Update MLB stats
+        timeout-minutes: 8
         continue-on-error: true
         run: python scripts/update_mlb.py
 
       - name: Update MLB actual results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/update_results.py
 
-      # ── Commit all updated stat CSVs ─────────────────────────────────────────
+      # ── Commit all updated stat CSVs ──────────────────────────────────────
+      # if: always() ensures this runs even when upstream fetch steps fail or
+      # time out — we want to commit whatever data was successfully fetched.
       - name: Commit updated stats
+        if: always()
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          echo '{"date": "'$(date +'%B %-d, %Y')'"}' > src/assets/last-updated.json
+          python scripts/generate_last_updated.py
           git add src/assets/
           if git diff --staged --quiet; then
             echo "No stat changes — nothing to commit."
@@ -141,35 +156,28 @@ jobs:
             git commit -m "chore: auto-update stats $(date -u +%Y-%m-%d)"
             echo "Changed files:"
             git diff HEAD~1 --name-only
-            # Retry push up to 3 times to handle concurrent push races
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main
-              git push origin HEAD:main && { echo "Push succeeded on attempt $attempt."; break; }
-              echo "Push attempt $attempt failed; will retry..."
-              sleep 10
-            done
+            bash scripts/ci_push.sh
           fi
 
-      # ── Upload freshness data for job 2 ─────────────────────────────────────
-      # data-freshness.json is untracked (not committed to git), so it only
-      # exists on this runner.  Upload it as an artifact so picks-and-deploy
-      # can run the data-health check and surface any stale-data warnings.
-      - name: Upload data-freshness artifact
+      # ── Upload src/assets as artifact for job 2 ───────────────────────────
+      # Uploaded after the commit so job 2 always has fresh CSVs even when
+      # the git push fails (e.g., a simultaneous push race).
+      # data-freshness.json is now inside src/assets/ so it's included here.
+      - name: Upload stats assets artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data-freshness
-          path: scripts/data-freshness.json
+          name: stats-assets
+          path: src/assets/
           if-no-files-found: warn
           retention-days: 3
 
   # ═══════════════════════════════════════════════════════════════════════════
-  # JOB 2 — Generate picks for every sport, send email, build + deploy
+  # JOB 2 — Generate picks for every sport, build + deploy, send newsletter
   # ═══════════════════════════════════════════════════════════════════════════
   picks-and-deploy:
     name: Generate Picks & Deploy
-    needs: update-stats          # always runs after job 1 finishes
+    needs: update-stats
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -181,7 +189,17 @@ jobs:
 
       # Pull the stat CSVs committed by job 1
       - name: Pull latest stats from job 1
+        timeout-minutes: 5
         run: git pull origin main
+
+      # Overlay the artifact on top of git pull in case the push raced.
+      # continue-on-error: true so a missing artifact doesn't kill the job.
+      - name: Download stats assets from job 1
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: stats-assets
+          path: src/assets/
 
       - uses: actions/setup-python@v5
         with:
@@ -189,43 +207,43 @@ jobs:
           cache: 'pip'
 
       - name: Install Python dependencies
+        timeout-minutes: 5
         run: pip install -r requirements.txt
 
-      # ── Data health check ──────────────────────────────────────────────────
-      # Download the freshness artifact from job 1 and report on data quality.
-      # Warnings appear as annotations in the Actions UI; never blocks the run.
-      - name: Download data-freshness artifact
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: data-freshness
-          path: scripts/
-
+      # ── Data health check ─────────────────────────────────────────────────
+      # Reads src/assets/data-freshness.json (from artifact), prints a table,
+      # writes src/assets/data-health.json, and sets output degraded=true|false.
+      # send_newsletter.py reads data-health.json to decide draft vs confirmed.
       - name: Check data health
+        id: data-health
         continue-on-error: true
         run: python scripts/check_data_health.py
 
       # ── Generate picks (each sport is independent; failures are non-fatal) ──
 
       - name: Generate NBA picks + backfill results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/generate_nba_picks.py
 
       - name: Generate NCAAM picks + backfill results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/generate_ncaam_picks.py
 
       - name: Generate NHL picks + backfill results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/generate_nhl_picks.py
 
       - name: Generate NCAAF picks + backfill results (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
@@ -233,31 +251,38 @@ jobs:
         run: python scripts/generate_ncaaf_picks.py
 
       - name: Generate NFL picks + ATS edges (Firestore)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/generate_nfl_picks.py
 
       - name: Generate NFL player props
+        timeout-minutes: 5
         continue-on-error: true
         run: python scripts/generate_nfl_props.py
 
       - name: Generate MLB top picks (Firestore — no-op in off-season)
+        timeout-minutes: 5
         continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/generate_top_picks.py
 
-      # ── Content + email ────────────────────────────────────────────────────
+      # ── Content ────────────────────────────────────────────────────────────
 
       - name: Generate picks-data.ts for prerender
+        timeout-minutes: 3
+        continue-on-error: true
         run: python scripts/generate_picks_content.py
 
       - name: Generate social share cards
+        timeout-minutes: 3
         continue-on-error: true
         run: python scripts/generate_social_cards.py
 
       - name: Send daily email report
+        timeout-minutes: 5
         continue-on-error: true
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
@@ -266,16 +291,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: python scripts/send_daily_email.py
 
-      - name: Send subscriber newsletter (Beehiiv)
-        continue-on-error: true
-        env:
-          BEEHIIV_API_KEY: ${{ secrets.BEEHIIV_API_KEY }}
-          BEEHIIV_PUBLICATION_ID: ${{ secrets.BEEHIIV_PUBLICATION_ID }}
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
-          NEWSLETTER_STATUS: confirmed
-        run: python scripts/send_newsletter.py
-
-      # ── Show which picks files changed (always visible in logs) ──────────────
+      # ── Show which picks files changed ────────────────────────────────────
       - name: Show picks diff summary
         continue-on-error: true
         run: |
@@ -284,9 +300,11 @@ jobs:
           echo "=== Untracked picks files ==="
           git status --short -- src/assets/ src/app/generated/ || true
 
-      # ── Commit picks JSON + generated TS ──────────────────────────────────
-
+      # ── Commit picks JSON + generated TS ─────────────────────────────────
+      # if: always() so a failed generate_picks_content step doesn't skip
+      # committing the JSON picks files that actually matter for the site.
       - name: Commit picks and generated content
+        if: always()
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
@@ -297,14 +315,7 @@ jobs:
             git commit -m "chore: auto-update picks $(date -u +%Y-%m-%d)"
             echo "Changed files:"
             git diff HEAD~1 --name-only
-            # Retry push up to 3 times to handle concurrent push races
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main
-              git push origin HEAD:main && { echo "Push succeeded on attempt $attempt."; break; }
-              echo "Push attempt $attempt failed; will retry..."
-              sleep 10
-            done
+            bash scripts/ci_push.sh
           fi
 
       # ── Build + deploy ────────────────────────────────────────────────────
@@ -315,15 +326,36 @@ jobs:
           cache: 'npm'
 
       - name: Install Node dependencies
+        timeout-minutes: 15
         run: npm ci
 
       - name: Prerender and build
+        timeout-minutes: 15
         run: npm run prerender
 
       - name: Deploy to Firebase Hosting
+        timeout-minutes: 10
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: |
           printf '%s' "$FIREBASE_SA" > /tmp/gsa.json
           GOOGLE_APPLICATION_CREDENTIALS=/tmp/gsa.json npx --yes firebase-tools@13 deploy --only hosting --project jesimon4-scoreboard
           rm -f /tmp/gsa.json
+
+      # ── Newsletter (after deploy so the site is live first) ───────────────
+      # Gate: check_data_health.py sets steps.data-health.outputs.degraded.
+      # send_newsletter.py reads src/assets/data-health.json for per-sport
+      # stale checks, enforces idempotency via Firestore newsletters/{date},
+      # and downgrades NEWSLETTER_STATUS confirmed→draft when data is bad.
+      - name: Send subscriber newsletter (Beehiiv)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          BEEHIIV_API_KEY: ${{ secrets.BEEHIIV_API_KEY }}
+          BEEHIIV_PUBLICATION_ID: ${{ secrets.BEEHIIV_PUBLICATION_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          NEWSLETTER_STATUS: confirmed
+        run: python scripts/send_newsletter.py

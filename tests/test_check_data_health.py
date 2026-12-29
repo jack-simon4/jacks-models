@@ -8,6 +8,9 @@ Covers:
   - run() handles missing file gracefully
   - run() handles corrupt JSON gracefully
   - OK_STATUSES whitelist (ok, approximated, fallback_prior_season pass; others warn)
+  - data-health.json written by run() with correct structure
+  - MLB off-season suppression: stale MLB keys do not degrade during Nov 15–Feb 15
+  - is_mlb_offseason() boundary dates
 """
 
 import json
@@ -137,3 +140,104 @@ class TestEdgeCases:
         })
         warnings = check_data_health.run(p)
         assert warnings == 0   # unknown age doesn't trigger stale warning
+
+
+class TestDataHealthJson:
+    """run() writes data-health.json when health_output_path is provided."""
+
+    def test_writes_health_json_on_ok(self, tmp_path):
+        fp = _write_freshness(str(tmp_path), {
+            'nba_stats': {'status': 'ok', 'rows': 30, 'timestamp': _ts(1)},
+        })
+        out = str(tmp_path / 'data-health.json')
+        check_data_health.run(fp, health_output_path=out)
+        with open(out) as f:
+            h = json.load(f)
+        assert h['degraded'] is False
+        assert h['reasons'] == []
+        assert 'nba_stats' in h['entries']
+
+    def test_degraded_true_in_health_json_when_stale(self, tmp_path):
+        fp = _write_freshness(str(tmp_path), {
+            'nba_stats': {'status': 'ok', 'rows': 30,
+                          'timestamp': _ts(check_data_health.STALE_HOURS + 1)},
+        })
+        out = str(tmp_path / 'data-health.json')
+        check_data_health.run(fp, health_output_path=out)
+        with open(out) as f:
+            h = json.load(f)
+        assert h['degraded'] is True
+        assert len(h['reasons']) == 1
+
+    def test_entries_contain_stale_flag(self, tmp_path):
+        fp = _write_freshness(str(tmp_path), {
+            'nba_stats': {'status': 'ok', 'rows': 30,
+                          'timestamp': _ts(check_data_health.STALE_HOURS + 2)},
+        })
+        out = str(tmp_path / 'data-health.json')
+        check_data_health.run(fp, health_output_path=out)
+        with open(out) as f:
+            h = json.load(f)
+        assert h['entries']['nba_stats']['stale'] is True
+
+    def test_no_output_when_path_is_none(self, tmp_path):
+        fp = _write_freshness(str(tmp_path), {
+            'nba_stats': {'status': 'ok', 'rows': 30, 'timestamp': _ts(1)},
+        })
+        check_data_health.run(fp, health_output_path=None)
+        assert not os.path.exists(str(tmp_path / 'data-health.json'))
+
+
+class TestMlbOffseason:
+    """MLB keys are exempt from the degraded/stale calc during the off-season."""
+
+    def test_mlb_stale_in_offseason_does_not_warn(self, tmp_path):
+        fp = _write_freshness(str(tmp_path), {
+            'mlb_stats': {'status': 'ok', 'rows': 30,
+                          'timestamp': _ts(check_data_health.STALE_HOURS + 2)},
+        })
+        # Patch now to a date in MLB off-season (December)
+        import unittest.mock as mock
+        dec = datetime(2025, 12, 15, tzinfo=timezone.utc)
+        with mock.patch('check_data_health.is_mlb_offseason', return_value=True):
+            warnings = check_data_health.run(fp)
+        assert warnings == 0
+
+    def test_mlb_stale_in_season_warns(self, tmp_path):
+        fp = _write_freshness(str(tmp_path), {
+            'mlb_stats': {'status': 'ok', 'rows': 30,
+                          'timestamp': _ts(check_data_health.STALE_HOURS + 2)},
+        })
+        import unittest.mock as mock
+        with mock.patch('check_data_health.is_mlb_offseason', return_value=False):
+            warnings = check_data_health.run(fp)
+        assert warnings == 1
+
+    def test_non_mlb_key_still_warns_in_offseason(self, tmp_path):
+        fp = _write_freshness(str(tmp_path), {
+            'nba_stats': {'status': 'ok', 'rows': 30,
+                          'timestamp': _ts(check_data_health.STALE_HOURS + 2)},
+        })
+        import unittest.mock as mock
+        with mock.patch('check_data_health.is_mlb_offseason', return_value=True):
+            warnings = check_data_health.run(fp)
+        assert warnings == 1
+
+
+class TestIsMlbOffseason:
+    """Boundary-condition tests for is_mlb_offseason()."""
+
+    @pytest.mark.parametrize('month,day,expected', [
+        (11, 14, False),   # Nov 14 — in-season
+        (11, 15, True),    # Nov 15 — first day off-season
+        (12, 1,  True),
+        (1,  1,  True),
+        (2,  15, True),    # Feb 15 — last day off-season
+        (2,  16, False),   # Feb 16 — back in-season
+        (3,  1,  False),
+        (7,  4,  False),
+    ])
+    def test_boundary(self, month, day, expected):
+        year = 2026 if month <= 7 else 2025
+        dt   = datetime(year, month, day, tzinfo=timezone.utc)
+        assert check_data_health.is_mlb_offseason(dt) == expected
