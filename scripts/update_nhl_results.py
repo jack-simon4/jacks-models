@@ -6,9 +6,13 @@ on the Results page.
 
 import json
 import os
+import sys
 import time
 import requests
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import commit_with_retry
 
 SA_JSON    = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 SCORE_BASE = 'https://api-web.nhle.com/v1/score'
@@ -86,22 +90,12 @@ def update_nhl_results():
                 updated   += 1
                 print(f'  [Updated] {data.get("awayTeam")} @ {data.get("homeTeam")}: {a_score}-{h_score}')
                 if batch_ops >= 500:
-                    batch.commit()
+                    commit_with_retry(batch, 'NHL Results')
                     batch     = db.batch()
                     batch_ops = 0
 
         if batch_ops > 0:
-            for attempt in range(1, 4):
-                try:
-                    batch.commit()
-                    break
-                except Exception as exc:
-                    if '429' in str(exc) and attempt < 3:
-                        wait = 10 * attempt
-                        print(f'[NHL Results] 429 on commit — retrying in {wait}s...')
-                        time.sleep(wait)
-                    else:
-                        raise
+            commit_with_retry(batch, 'NHL Results')
 
         firebase_admin.delete_app(app)
         print(f'[NHL Results] Done. Updated {updated} game(s).')

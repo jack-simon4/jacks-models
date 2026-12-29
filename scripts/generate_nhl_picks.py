@@ -16,6 +16,14 @@ import time
 import requests
 from datetime import datetime, timedelta, timezone
 
+import sys
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import (
+    NHL_ABBREV_TO_NAME,
+    nhl_doc_id,
+    batch_get_docs,
+)
+
 ASSETS       = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 STATS_PATH   = os.path.join(ASSETS, 'NHL-Stats.csv')
 GOALIES_PATH = os.path.join(ASSETS, 'NHL-Goalies.csv')
@@ -25,41 +33,6 @@ SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 NHL_SCHEDULE = 'https://api-web.nhle.com/v1/schedule'
 
 LG_SHOTS = 28.25  # league-average shots on goal per game (Angular model constant)
-
-ABBREV_TO_NAME = {
-    'ANA': 'Anaheim Ducks',
-    'BOS': 'Boston Bruins',
-    'BUF': 'Buffalo Sabres',
-    'CGY': 'Calgary Flames',
-    'CAR': 'Carolina Hurricanes',
-    'CHI': 'Chicago Blackhawks',
-    'COL': 'Colorado Avalanche',
-    'CBJ': 'Columbus Blue Jackets',
-    'DAL': 'Dallas Stars',
-    'DET': 'Detroit Red Wings',
-    'EDM': 'Edmonton Oilers',
-    'FLA': 'Florida Panthers',
-    'LAK': 'Los Angeles Kings',
-    'MIN': 'Minnesota Wild',
-    'MTL': 'Montréal Canadiens',
-    'NSH': 'Nashville Predators',
-    'NJD': 'New Jersey Devils',
-    'NYI': 'New York Islanders',
-    'NYR': 'New York Rangers',
-    'OTT': 'Ottawa Senators',
-    'PHI': 'Philadelphia Flyers',
-    'PIT': 'Pittsburgh Penguins',
-    'SJS': 'San Jose Sharks',
-    'SEA': 'Seattle Kraken',
-    'STL': 'St. Louis Blues',
-    'TBL': 'Tampa Bay Lightning',
-    'TOR': 'Toronto Maple Leafs',
-    'UTA': 'Utah Mammoth',
-    'VAN': 'Vancouver Canucks',
-    'VGK': 'Vegas Golden Knights',
-    'WSH': 'Washington Capitals',
-    'WPG': 'Winnipeg Jets',
-}
 
 # League-average goalie used when no team goalie data is available
 LG_AVG_GOALIE = {'name': 'TBD', 'gaa': 2.90, 'sv': 0.906}
@@ -192,36 +165,13 @@ def save_to_firestore(games_data: list):
         # Phase 1: build (doc_id, doc_ref, entry) tuples
         pairs = []
         for entry in games_data:
-            doc_id  = f'nhl_{entry["gameId"]}'
+            doc_id  = nhl_doc_id(entry['gameId'])
             doc_ref = db.collection('games').document(doc_id)
             pairs.append((doc_id, doc_ref, entry))
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
-        existing   = {}
-        failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
-        all_refs   = [doc_ref for _, doc_ref, _ in pairs]
-        chunk_size = 25
-        for i in range(0, len(all_refs), chunk_size):
-            chunk   = all_refs[i:i + chunk_size]
-            success = False
-            for attempt in range(1, 4):
-                try:
-                    for snap in db.get_all(chunk):
-                        existing[snap.id] = snap
-                    success = True
-                    break
-                except Exception as exc:
-                    if '429' in str(exc) and attempt < 3:
-                        wait = 30 * attempt
-                        print(f'[NHL Picks] 429 on batch read — retrying in {wait}s...')
-                        time.sleep(wait)
-                    else:
-                        print(f'[NHL Picks] Batch read error: {exc}')
-                        break
-            if not success:
-                for ref in chunk:
-                    failed_ids.add(ref.id)
-            time.sleep(0.3)
+        all_refs             = [doc_ref for _, doc_ref, _ in pairs]
+        existing, failed_ids = batch_get_docs(db, all_refs, label='NHL Picks')
 
         # Phase 3: process each entry using the pre-fetched snapshot
         for doc_id, doc_ref, entry in pairs:
@@ -321,8 +271,8 @@ def main():
         home_abbrev = home_info.get('abbrev', '')
         away_abbrev = away_info.get('abbrev', '')
 
-        home_name = ABBREV_TO_NAME.get(home_abbrev)
-        away_name = ABBREV_TO_NAME.get(away_abbrev)
+        home_name = NHL_ABBREV_TO_NAME.get(home_abbrev)
+        away_name = NHL_ABBREV_TO_NAME.get(away_abbrev)
         if not home_name or not away_name:
             print(f'[NHL Picks] Unknown abbrev: {home_abbrev} / {away_abbrev}')
             skipped += 1

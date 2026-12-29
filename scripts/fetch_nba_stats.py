@@ -34,29 +34,14 @@ import requests
 from collections import defaultdict
 from datetime import date, timedelta, datetime
 
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import NBA_ABBREV_TO_NAME
+
 ASSETS = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 OUTPUT = os.path.join(ASSETS, 'NBA-Stats.csv')
 
-# ESPN abbreviation → CSV team name (must match NBA-Teams.csv / NBA-Stats.csv)
-ABBREV_TO_NAME = {
-    'ATL': 'Atlanta Hawks', 'BOS': 'Boston Celtics', 'BKN': 'Brooklyn Nets',
-    'CHA': 'Charlotte Hornets', 'CHI': 'Chicago Bulls', 'CLE': 'Cleveland Cavaliers',
-    'DAL': 'Dallas Mavericks', 'DEN': 'Denver Nuggets', 'DET': 'Detroit Pistons',
-    'GS':  'Golden State Warriors', 'GSW': 'Golden State Warriors',
-    'HOU': 'Houston Rockets', 'IND': 'Indiana Pacers',
-    'LAC': 'Los Angeles Clippers', 'LAL': 'Los Angeles Lakers',
-    'MEM': 'Memphis Grizzlies', 'MIA': 'Miami Heat', 'MIL': 'Milwaukee Bucks',
-    'MIN': 'Minnesota Timberwolves',
-    'NO':  'New Orleans Pelicans', 'NOP': 'New Orleans Pelicans',
-    'NY':  'New York Knicks',      'NYK': 'New York Knicks',
-    'OKC': 'Oklahoma City Thunder', 'ORL': 'Orlando Magic',
-    'PHI': 'Philadelphia 76ers', 'PHX': 'Phoenix Suns',
-    'POR': 'Portland Trail Blazers', 'SAC': 'Sacramento Kings',
-    'SA':  'San Antonio Spurs',   'SAS': 'San Antonio Spurs',
-    'TOR': 'Toronto Raptors',
-    'UTA': 'Utah Jazz',           'UTAH': 'Utah Jazz',
-    'WAS': 'Washington Wizards',  'WSH': 'Washington Wizards',
-}
+# ESPN abbreviation → CSV team name — from game_common
+ABBREV_TO_NAME = NBA_ABBREV_TO_NAME
 
 SEASON_START = date(2026, 10, 22)   # adjust if season starts on a different date
 

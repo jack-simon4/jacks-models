@@ -23,6 +23,7 @@ import requests
 
 sys.path.insert(0, os.path.dirname(__file__))
 import spread_archive
+from game_common import NCAAF_CFBD_TO_CSV, ncaaf_doc_id, batch_get_docs
 
 API_KEY    = os.environ.get('CFBD_API_KEY', '')
 SA_JSON    = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
@@ -31,58 +32,8 @@ ASSETS     = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src
 STATS_PATH = os.path.join(ASSETS, 'NCAAF-Stats.csv')
 OUTPUT     = os.path.join(ASSETS, 'ncaaf-picks.json')
 
-# Maps CFBD API team names → NCAAF-Stats.csv team names (inverse of fetch_ncaaf_stats.TEAM_NAME_MAP)
-CFBD_TO_CSV: dict[str, str] = {
-    'Appalachian State':    'App State',
-    'Arizona State':        'Arizona St',
-    'Arkansas State':       'Arkansas St',
-    'Ball State':           'Ball St',
-    'Boise State':          'Boise St',
-    'Central Michigan':     'C Michigan',
-    'Coastal Carolina':     'Coastal Car',
-    'Colorado State':       'Colorado St',
-    'East Carolina':        'E Carolina',
-    'Eastern Michigan':     'E Michigan',
-    'Florida International':'Florida Intl',
-    'Florida State':        'Florida St',
-    'Fresno State':         'Fresno St',
-    'Georgia Southern':     'Georgia So',
-    'Georgia State':        'Georgia St',
-    'Hawaii':               "Hawai'i",
-    'Iowa State':           'Iowa St',
-    'James Madison':        'J Madison',
-    'Jacksonville State':   'Jacksonville St',
-    'Kansas State':         'Kansas St',
-    'Kennesaw State':       'Kennesaw St',
-    'Kent State':           'Kent St',
-    'Miami (OH)':           'Miami OH',
-    'Michigan State':       'Michigan St',
-    'Middle Tennessee':     'Middle Tenn',
-    'Ole Miss':             'Mississippi',
-    'Mississippi State':    'Mississippi St',
-    'Missouri State':       'Missouri St',
-    'Northern Illinois':    'N Illinois',
-    'North Texas':          'N Texas',
-    'New Mexico State':     'New Mexico St',
-    'Ohio State':           'Ohio St',
-    'Oklahoma State':       'Oklahoma St',
-    'Oregon State':         'Oregon St',
-    'Penn State':           'Penn St',
-    'Sam Houston State':    'Sam Houston',
-    'South Alabama':        'S Alabama',
-    'South Florida':        'S Florida',
-    'Southern Mississippi': 'Southern Miss',
-    'San Diego State':      'San Diego St',
-    'San Jose State':       'San Jose St',
-    'Texas State':          'Texas St',
-    'Connecticut':          'UConn',
-    'Louisiana Monroe':     'UL Monroe',
-    'Massachusetts':        'UMass',
-    'Utah State':           'Utah St',
-    'Western Kentucky':     'W Kentucky',
-    'Western Michigan':     'W Michigan',
-    'Washington State':     'Washington St',
-}
+# CFBD API team names → NCAAF-Stats.csv — from game_common
+CFBD_TO_CSV = NCAAF_CFBD_TO_CSV
 
 
 def load_stats() -> dict:
@@ -336,7 +287,7 @@ def save_to_firestore(games_data: list):
     # ── 1. Always update spread archive (independent of Firestore availability) ─
     archive_entries = {}
     for entry in games_data:
-        doc_id = f'ncaaf_{entry["gameId"]}'
+        doc_id = ncaaf_doc_id(entry['gameId'])
         if entry.get('actualHomeScore') is None and entry.get('vegasSpread') is not None:
             arc = {'vegasSpread': entry['vegasSpread']}
             if entry.get('spreadEdge') is not None:
@@ -354,36 +305,13 @@ def save_to_firestore(games_data: list):
         # Phase 1: build (doc_id, doc_ref, entry) tuples
         pairs = []
         for entry in games_data:
-            doc_id  = f'ncaaf_{entry["gameId"]}'
+            doc_id  = ncaaf_doc_id(entry['gameId'])
             doc_ref = db.collection('games').document(doc_id)
             pairs.append((doc_id, doc_ref, entry))
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
-        existing   = {}
-        failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
-        all_refs   = [doc_ref for _, doc_ref, _ in pairs]
-        chunk_size = 25
-        for i in range(0, len(all_refs), chunk_size):
-            chunk   = all_refs[i:i + chunk_size]
-            success = False
-            for attempt in range(1, 4):
-                try:
-                    for snap in db.get_all(chunk):
-                        existing[snap.id] = snap
-                    success = True
-                    break
-                except Exception as exc:
-                    if '429' in str(exc) and attempt < 3:
-                        wait = 30 * attempt
-                        print(f'[NCAAF Picks] 429 on batch read — retrying in {wait}s...')
-                        time.sleep(wait)
-                    else:
-                        print(f'[NCAAF Picks] Batch read error: {exc}')
-                        break
-            if not success:
-                for ref in chunk:
-                    failed_ids.add(ref.id)
-            time.sleep(0.3)
+        all_refs             = [doc_ref for _, doc_ref, _ in pairs]
+        existing, failed_ids = batch_get_docs(db, all_refs, label='NCAAF Picks')
 
         # Phase 3: process each entry using the pre-fetched snapshot
         for doc_id, doc_ref, entry in pairs:

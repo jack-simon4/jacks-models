@@ -26,6 +26,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 import spread_archive
+from game_common import nfl_doc_id, batch_get_docs
 
 ASSETS     = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 STATS_PATH = os.path.join(ASSETS, 'NFL-Stats.csv')
@@ -216,9 +217,7 @@ def save_to_firestore(picks: list):
         away     = p['awayTeam']
         gt       = p.get('gameTime', '')
         date_str = gt[:10] if gt else ''
-        h_norm   = home.replace(' ', '_').replace("'", '')
-        a_norm   = away.replace(' ', '_').replace("'", '')
-        doc_id   = f'nfl_{h_norm}_{a_norm}_{date_str}'
+        doc_id   = nfl_doc_id(home, away, date_str)
         if p.get('vegasSpread') is not None:
             entry = {'vegasSpread': p['vegasSpread']}
             if p.get('spreadEdge') is not None:
@@ -240,38 +239,13 @@ def save_to_firestore(picks: list):
             away     = p['awayTeam']
             gt       = p.get('gameTime', '')
             date_str = gt[:10] if gt else ''
-            h_norm   = home.replace(' ', '_').replace("'", '')
-            a_norm   = away.replace(' ', '_').replace("'", '')
-            doc_id   = f'nfl_{h_norm}_{a_norm}_{date_str}'
+            doc_id   = nfl_doc_id(home, away, date_str)
             doc_ref  = db.collection('games').document(doc_id)
             pairs.append((doc_id, doc_ref, p))
 
         # Phase 2: batch-read all existing docs in chunks (avoid 429 quota exhaustion)
-        existing   = {}
-        failed_ids = set()  # doc IDs whose batch-read chunk failed — skip to prevent overwrite
-        all_refs   = [doc_ref for _, doc_ref, _ in pairs]
-        chunk_size = 25
-        for i in range(0, len(all_refs), chunk_size):
-            chunk   = all_refs[i:i + chunk_size]
-            success = False
-            for attempt in range(1, 4):
-                try:
-                    for snap in db.get_all(chunk):
-                        existing[snap.id] = snap
-                    success = True
-                    break
-                except Exception as exc:
-                    if '429' in str(exc) and attempt < 3:
-                        wait = 30 * attempt
-                        print(f'[NFL Picks] 429 on batch read — retrying in {wait}s...')
-                        time.sleep(wait)
-                    else:
-                        print(f'[NFL Picks] Batch read error: {exc}')
-                        break
-            if not success:
-                for ref in chunk:
-                    failed_ids.add(ref.id)
-            time.sleep(0.5)
+        all_refs             = [doc_ref for _, doc_ref, _ in pairs]
+        existing, failed_ids = batch_get_docs(db, all_refs, label='NFL Picks')
 
         # Phase 3: process each pick using the pre-fetched snapshot
         for doc_id, doc_ref, p in pairs:

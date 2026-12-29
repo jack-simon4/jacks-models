@@ -22,6 +22,9 @@ except ImportError:
     print('[NFL] nfl-data-py not installed; skipping.')
     sys.exit(0)
 
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import NFL_TEAM_NAMES
+
 ASSETS = os.path.normpath(
     os.path.join(os.path.dirname(__file__), '..', 'src', 'assets')
 )
@@ -50,25 +53,8 @@ LG = {
     'oPlaysGame':    62.084,
 }
 
-# ── nfl_data_py abbreviation → display name (matches NFL-Teams.csv) ──────────
-TEAM_NAMES = {
-    'ARI': 'Arizona Cardinals',    'ATL': 'Atlanta Falcons',
-    'BAL': 'Baltimore Ravens',     'BUF': 'Buffalo Bills',
-    'CAR': 'Carolina Panthers',    'CHI': 'Chicago Bears',
-    'CIN': 'Cincinnati Bengals',   'CLE': 'Cleveland Browns',
-    'DAL': 'Dallas Cowboys',       'DEN': 'Denver Broncos',
-    'DET': 'Detroit Lions',        'GB':  'Green Bay Packers',
-    'HOU': 'Houston Texans',       'IND': 'Indianapolis Colts',
-    'JAX': 'Jacksonville Jaguars', 'KC':  'Kansas City Chiefs',
-    'LV':  'Las Vegas Raiders',    'LAC': 'Los Angeles Chargers',
-    'LA':  'Los Angeles Rams',     'MIA': 'Miami Dolphins',
-    'MIN': 'Minnesota Vikings',    'NE':  'New England Patriots',
-    'NO':  'New Orleans Saints',   'NYG': 'New York Giants',
-    'NYJ': 'New York Jets',        'PHI': 'Philadelphia Eagles',
-    'PIT': 'Pittsburgh Steelers',  'SF':  'San Francisco 49ers',
-    'SEA': 'Seattle Seahawks',     'TB':  'Tampa Bay Buccaneers',
-    'TEN': 'Tennessee Titans',     'WAS': 'Washington Commanders',
-}
+# nfl_data_py abbreviation → display name (matches NFL-Teams.csv) — from game_common
+TEAM_NAMES = NFL_TEAM_NAMES
 
 
 def _safe(val, fallback: float) -> float:

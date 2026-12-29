@@ -9,8 +9,12 @@ Outputs:
 
 import csv
 import os
+import sys
 import time
 import requests
+
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import NHL_ABBREV_TO_NAME
 
 ASSETS         = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 STATS_OUTPUT   = os.path.join(ASSETS, 'NHL-Stats.csv')
@@ -21,41 +25,8 @@ BASE_URL = 'https://api-web.nhle.com/v1'
 # League-average PP opportunities per team per game (used to estimate PP%)
 LG_PP_OPP_PER_GAME = 3.4
 
-ABBREV_TO_NAME = {
-    'ANA': 'Anaheim Ducks',
-    'BOS': 'Boston Bruins',
-    'BUF': 'Buffalo Sabres',
-    'CGY': 'Calgary Flames',
-    'CAR': 'Carolina Hurricanes',
-    'CHI': 'Chicago Blackhawks',
-    'COL': 'Colorado Avalanche',
-    'CBJ': 'Columbus Blue Jackets',
-    'DAL': 'Dallas Stars',
-    'DET': 'Detroit Red Wings',
-    'EDM': 'Edmonton Oilers',
-    'FLA': 'Florida Panthers',
-    'LAK': 'Los Angeles Kings',
-    'MIN': 'Minnesota Wild',
-    'MTL': 'Montréal Canadiens',
-    'NSH': 'Nashville Predators',
-    'NJD': 'New Jersey Devils',
-    'NYI': 'New York Islanders',
-    'NYR': 'New York Rangers',
-    'OTT': 'Ottawa Senators',
-    'PHI': 'Philadelphia Flyers',
-    'PIT': 'Pittsburgh Penguins',
-    'SJS': 'San Jose Sharks',
-    'SEA': 'Seattle Kraken',
-    'STL': 'St. Louis Blues',
-    'TBL': 'Tampa Bay Lightning',
-    'TOR': 'Toronto Maple Leafs',
-    'UTA': 'Utah Mammoth',
-    'VAN': 'Vancouver Canucks',
-    'VGK': 'Vegas Golden Knights',
-    'WSH': 'Washington Capitals',
-    'WPG': 'Winnipeg Jets',
-}
-
+# Abbreviation → team name — from game_common
+ABBREV_TO_NAME = NHL_ABBREV_TO_NAME
 
 def _str_name(val) -> str:
     if isinstance(val, dict):

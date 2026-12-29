@@ -8,9 +8,13 @@ Uses batch reads (get_all) + WriteBatch to avoid 429 quota errors.
 
 import json
 import os
+import sys
 import time
 import requests
 from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import ncaaf_doc_id, batch_get_docs, commit_with_retry
 
 CFBD_API_KEY = os.environ.get('CFBD_API_KEY', '')
 SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
@@ -91,20 +95,6 @@ def fetch_completed_games() -> list:
     return games
 
 
-def _commit_with_retry(batch, label='batch'):
-    for attempt in range(1, 4):
-        try:
-            batch.commit()
-            return
-        except Exception as exc:
-            if '429' in str(exc) and attempt < 3:
-                wait = 10 * attempt
-                print(f'[{label}] 429 on commit — retrying in {wait}s...')
-                time.sleep(wait)
-            else:
-                raise
-
-
 def update_ncaaf_results():
     if not SA_JSON:
         print('[NCAAF Results] FIREBASE_SERVICE_ACCOUNT not set — skipping.')
@@ -132,27 +122,10 @@ def update_ncaaf_results():
 
     # Batch-read all candidate docs at once (retry on 429 — quota may be saturated
     # by earlier results scripts running in the same job)
-    pairs    = [(f'ncaaf_{g["gameId"]}', g) for g in games]
+    pairs    = [(ncaaf_doc_id(g['gameId']), g) for g in games]
     doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
-    existing = {}
-    chunk_size = 25
-    for i in range(0, len(doc_refs), chunk_size):
-        chunk = doc_refs[i:i + chunk_size]
-        for attempt in range(1, 4):
-            try:
-                for snap in db.get_all(chunk):
-                    existing[snap.id] = snap
-                break
-            except Exception as exc:
-                if '429' in str(exc) and attempt < 3:
-                    wait = 30 * attempt
-                    print(f'[NCAAF Results] 429 on batch read — retrying in {wait}s...')
-                    time.sleep(wait)
-                else:
-                    print(f'[NCAAF Results] Batch read error: {exc}')
-                    break
-        time.sleep(0.5)
+    existing, _ = batch_get_docs(db, doc_refs, label='NCAAF Results')
 
     batch     = db.batch()
     batch_ops = 0
@@ -174,12 +147,12 @@ def update_ncaaf_results():
         updated   += 1
 
         if batch_ops >= 500:
-            _commit_with_retry(batch, 'NCAAF Results')
+            commit_with_retry(batch, 'NCAAF Results')
             batch     = db.batch()
             batch_ops = 0
 
     if batch_ops > 0:
-        _commit_with_retry(batch, 'NCAAF Results')
+        commit_with_retry(batch, 'NCAAF Results')
 
     try:
         firebase_admin.delete_app(app)

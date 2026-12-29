@@ -34,6 +34,9 @@ except ImportError:
     print('[NFLPlayers] nfl-data-py not installed; skipping.')
     sys.exit(0)
 
+sys.path.insert(0, os.path.dirname(__file__))
+from game_common import NFL_TEAM_NAMES
+
 ASSETS     = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 QB_OUTPUT  = os.path.join(ASSETS, 'NFL-QBs.csv')
 RB_OUTPUT  = os.path.join(ASSETS, 'NFL-RBs.csv')
@@ -70,24 +73,7 @@ LG_RUSH_APG = 6.5    # per-RB share (team total ~27 split among ~3-4 backs)
 LG_RUSH_TD_PER_ATT = 0.033   # ~1 rushing TD per 30 carries (league average)
 LG_REC_TD_PER_TGT  = 0.045   # ~1 receiving TD per 22 targets (league average)
 
-TEAM_NAMES = {
-    'ARI': 'Arizona Cardinals',    'ATL': 'Atlanta Falcons',
-    'BAL': 'Baltimore Ravens',     'BUF': 'Buffalo Bills',
-    'CAR': 'Carolina Panthers',    'CHI': 'Chicago Bears',
-    'CIN': 'Cincinnati Bengals',   'CLE': 'Cleveland Browns',
-    'DAL': 'Dallas Cowboys',       'DEN': 'Denver Broncos',
-    'DET': 'Detroit Lions',        'GB':  'Green Bay Packers',
-    'HOU': 'Houston Texans',       'IND': 'Indianapolis Colts',
-    'JAX': 'Jacksonville Jaguars', 'KC':  'Kansas City Chiefs',
-    'LV':  'Las Vegas Raiders',    'LAC': 'Los Angeles Chargers',
-    'LA':  'Los Angeles Rams',     'MIA': 'Miami Dolphins',
-    'MIN': 'Minnesota Vikings',    'NE':  'New England Patriots',
-    'NO':  'New Orleans Saints',   'NYG': 'New York Giants',
-    'NYJ': 'New York Jets',        'PHI': 'Philadelphia Eagles',
-    'PIT': 'Pittsburgh Steelers',  'SF':  'San Francisco 49ers',
-    'SEA': 'Seattle Seahawks',     'TB':  'Tampa Bay Buccaneers',
-    'TEN': 'Tennessee Titans',     'WAS': 'Washington Commanders',
-}
+TEAM_NAMES = NFL_TEAM_NAMES
 
 
 def _safe(val, fallback: float) -> float:
