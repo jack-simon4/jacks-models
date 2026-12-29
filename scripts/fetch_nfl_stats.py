@@ -364,12 +364,15 @@ def build():
         sys.exit(1)
 
     if not check_row_regression('nfl_stats', len(rows)):
+        update_freshness('nfl_stats', len(rows), status='stale_kept')
+        print('::warning:: [NFL] Row-count regression — keeping existing CSV.')
         sys.exit(0)
 
     df = pd.DataFrame(rows)
     df.to_csv(OUTPUT, index=False)
     print(f'[NFL] Wrote {len(rows)} teams -> {OUTPUT}')
-    update_freshness('nfl_stats', len(rows))
+    nfl_status = 'fallback_prior_season' if using_prior_year else 'ok'
+    update_freshness('nfl_stats', len(rows), status=nfl_status)
 
 
 def _spreads_from_espn() -> list:

@@ -9,8 +9,10 @@ Covers:
      commit_with_retry() retry logic; derive_spread_edge() sign convention.
 """
 
+import json
 import os
 import sys
+import tempfile
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -31,6 +33,8 @@ from game_common import (
     batch_get_docs,
     commit_with_retry,
     derive_spread_edge,
+    update_freshness,
+    check_row_regression,
 )
 
 
@@ -569,3 +573,142 @@ def test_derive_spread_edge_symmetry():
     e2 = derive_spread_edge(20, 30, 5.0)   # away wins by 10; edge = -15
     assert e1 == 5.0
     assert e2 == -15.0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 4. update_freshness / check_row_regression
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _tmp_path() -> str:
+    """Return a path to a temp file that does NOT yet exist (deleted after mkstemp)."""
+    fd, path = tempfile.mkstemp(suffix='.json')
+    os.close(fd)
+    os.unlink(path)
+    return path
+
+
+# ── update_freshness ──────────────────────────────────────────────────────────
+
+def test_freshness_creates_new_file():
+    path = _tmp_path()
+    try:
+        update_freshness('k', 42, path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert data['k']['rows'] == 42
+        assert data['k']['status'] == 'ok'
+        assert 'timestamp' in data['k']
+        assert data['k']['timestamp'].endswith('Z')
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_freshness_preserves_other_keys():
+    """Two sequential writes to different keys must not clobber each other."""
+    path = _tmp_path()
+    try:
+        update_freshness('key_a', 10, path=path)
+        update_freshness('key_b', 20, path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert data['key_a']['rows'] == 10
+        assert data['key_b']['rows'] == 20
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_freshness_overwrites_same_key():
+    path = _tmp_path()
+    try:
+        update_freshness('k', 10, path=path)
+        update_freshness('k', 20, status='partial', path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert data['k']['rows'] == 20
+        assert data['k']['status'] == 'partial'
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+@pytest.mark.parametrize('status', [
+    'ok', 'stale_kept', 'partial', 'approximated', 'fallback_prior_season',
+])
+def test_freshness_all_status_values(status):
+    path = _tmp_path()
+    try:
+        update_freshness('k', 5, status=status, path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert data['k']['status'] == status
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_freshness_survives_corrupt_json():
+    """Corrupt existing file should be treated as empty rather than raising."""
+    fd, path = tempfile.mkstemp(suffix='.json')
+    try:
+        os.write(fd, b'not-valid-json{{{{')
+        os.close(fd)
+        update_freshness('k', 5, path=path)   # must not raise
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert data['k']['rows'] == 5
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+# ── check_row_regression ──────────────────────────────────────────────────────
+
+def test_regression_no_prior_data_always_ok():
+    """No existing freshness file → first run, always healthy."""
+    path = _tmp_path()
+    try:
+        result = check_row_regression('x', 30, path=path)
+        assert result is True
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_regression_prior_zero_always_ok():
+    """Prior rows == 0 (stale_kept run) must not block a real fetch."""
+    path = _tmp_path()
+    try:
+        update_freshness('x', 0, status='stale_kept', path=path)
+        assert check_row_regression('x', 1, path=path) is True
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_regression_healthy_count():
+    path = _tmp_path()
+    try:
+        update_freshness('x', 30, path=path)
+        assert check_row_regression('x', 25, path=path) is True   # 25 >= 15
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_regression_exactly_at_boundary():
+    """new_rows == 50% of prior is NOT a regression (boundary is strict <)."""
+    path = _tmp_path()
+    try:
+        update_freshness('x', 30, path=path)
+        assert check_row_regression('x', 15, path=path) is True    # 15 == 50% → ok
+        assert check_row_regression('x', 14, path=path) is False   # 14 < 15 → regression
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_regression_below_threshold_returns_false():
+    path = _tmp_path()
+    try:
+        update_freshness('x', 30, path=path)
+        assert check_row_regression('x', 10, path=path) is False
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)

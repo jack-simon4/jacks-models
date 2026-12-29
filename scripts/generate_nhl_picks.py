@@ -59,7 +59,7 @@ def load_team_stats() -> dict:
 
 
 def load_goalies() -> dict:
-    """Returns {team_name: [goalie, ...]} sorted by GAA asc (best = lowest first)."""
+    """Returns {team_name: [goalie, ...]} sorted by games started desc, GAA asc."""
     team_goalies: dict = {}
     if not os.path.exists(GOALIES_PATH):
         print('[NHL Picks] NHL-Goalies.csv not found.')
@@ -71,13 +71,14 @@ def load_goalies() -> dict:
             try:
                 gaa = float(row['GAA'])
                 sv  = float(row['Sv%'])
+                gs  = int(row.get('GS', 0) or 0)
             except (ValueError, KeyError):
                 continue
             if not name or not team:
                 continue
-            team_goalies.setdefault(team, []).append({'name': name, 'gaa': gaa, 'sv': sv})
+            team_goalies.setdefault(team, []).append({'name': name, 'gaa': gaa, 'sv': sv, 'gs': gs})
     for team in team_goalies:
-        team_goalies[team].sort(key=lambda g: g['gaa'])
+        team_goalies[team].sort(key=lambda g: (-g['gs'], g['gaa']))
     print(f'[NHL Picks] Loaded goalies for {len(team_goalies)} teams.')
     return team_goalies
 

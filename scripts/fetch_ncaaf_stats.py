@@ -464,7 +464,8 @@ def build():
     prior_game_data = fetch_game_stats(PRIOR_YEAR)
 
     if not cur_game_data and not prior_game_data:
-        print('[NCAAF] No game data available from API — keeping existing CSV unchanged.')
+        update_freshness('ncaaf_stats', 0, status='stale_kept')
+        print('::warning:: [NCAAF] No game data from API — keeping existing CSV unchanged.')
         sys.exit(0)
 
     # Check how many CSV teams are actually matched in cur_game_data.
@@ -633,6 +634,8 @@ def build():
         sys.exit(1)
 
     if not check_row_regression('ncaaf_stats', len(rows)):
+        update_freshness('ncaaf_stats', len(rows), status='stale_kept')
+        print('::warning:: [NCAAF] Row-count regression — keeping existing CSV.')
         sys.exit(0)
 
     df = pd.DataFrame(rows)

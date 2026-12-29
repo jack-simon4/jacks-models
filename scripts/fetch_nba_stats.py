@@ -318,6 +318,8 @@ def main():
         })
 
     if not check_row_regression('nba_stats', len(csv_rows)):
+        update_freshness('nba_stats', len(csv_rows), status='stale_kept')
+        print('::warning:: [NBA Stats] Row-count regression — keeping existing CSV.')
         sys.exit(0)
 
     with open(OUTPUT, 'w', newline='', encoding='utf-8') as f:

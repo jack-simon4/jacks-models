@@ -11,6 +11,7 @@ Shared utilities for all scripts/*.py
 
 import json
 import os
+import tempfile
 import time
 from datetime import datetime, timezone
 
@@ -319,7 +320,11 @@ _FRESHNESS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data
 
 
 def update_freshness(key: str, rows: int, status: str = 'ok', path: str = None) -> None:
-    """Write a freshness record so pick scripts and dashboards can detect stale data."""
+    """Write a freshness record so pick scripts and dashboards can detect stale data.
+
+    Read-modify-write is atomic via tempfile + os.replace so two scripts updating
+    different keys in sequence never clobber each other's data.
+    """
     fp = path or _FRESHNESS_PATH
     try:
         with open(fp, 'r', encoding='utf-8') as f:
@@ -331,8 +336,18 @@ def update_freshness(key: str, rows: int, status: str = 'ok', path: str = None) 
         'rows': rows,
         'status': status,
     }
-    with open(fp, 'w', encoding='utf-8') as f:
-        json.dump(data, f, indent=2)
+    dir_ = os.path.dirname(os.path.abspath(fp))
+    fd, tmp = tempfile.mkstemp(dir=dir_, suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as tf:
+            json.dump(data, tf, indent=2)
+        os.replace(tmp, fp)
+    except Exception:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def check_row_regression(key: str, new_rows: int, min_fraction: float = 0.5,

@@ -133,7 +133,8 @@ def main():
     if not rows:
         # Barttorvik blocks GitHub Actions IPs; keep the existing CSV rather than failing the workflow.
         if os.path.exists(OUTPUT):
-            print('[NCAAM Stats] Fetch failed — keeping existing CSV (Barttorvik may be blocking this IP).')
+            update_freshness('ncaam_stats', 0, status='stale_kept')
+            print('::warning:: [NCAAM Stats] Fetch failed — keeping existing CSV (Barttorvik may be blocking).')
             sys.exit(0)
         print('[NCAAM Stats] No data and no existing CSV — aborting.')
         sys.exit(1)
@@ -181,6 +182,8 @@ def main():
     csv_rows.sort(key=lambda r: r['Team'])
 
     if not check_row_regression('ncaam_stats', len(csv_rows)):
+        update_freshness('ncaam_stats', len(csv_rows), status='stale_kept')
+        print('::warning:: [NCAAM Stats] Row-count regression — keeping existing CSV.')
         sys.exit(0)
 
     with open(OUTPUT, 'w', newline='', encoding='utf-8') as f:
