@@ -67,6 +67,9 @@ jobs:
         continue-on-error: true
         run: python scripts/fetch_nhl_stats.py
 
+      - name: Wait for NHL API rate-limit window to clear
+        run: sleep 60
+
       - name: Update NHL actual results (Firestore)
         continue-on-error: true
         env:

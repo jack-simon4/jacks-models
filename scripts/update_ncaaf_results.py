@@ -21,16 +21,18 @@ SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 CFBD_BASE    = 'https://api.collegefootballdata.com'
 
 
-def _cfbd_get(path: str, params: dict) -> list:
+def _cfbd_get(path: str, params: dict) -> tuple:
+    """Return (data, had_error). had_error=True means HTTP failure, not empty data."""
     headers = {'Authorization': f'Bearer {CFBD_API_KEY}'}
     try:
         resp = requests.get(f'{CFBD_BASE}{path}', params=params, headers=headers, timeout=15)
         if resp.status_code == 200:
-            return resp.json() if isinstance(resp.json(), list) else []
+            return (resp.json() if isinstance(resp.json(), list) else []), False
         print(f'[NCAAF Results] CFBD {path} HTTP {resp.status_code}')
+        return [], True
     except Exception as exc:
         print(f'[NCAAF Results] CFBD {path} error: {exc}')
-    return []
+        return [], True
 
 
 def current_week(now: datetime) -> int:
@@ -38,61 +40,73 @@ def current_week(now: datetime) -> int:
     return max(1, (now - start).days // 7)
 
 
-def fetch_completed_games() -> list:
-    """Return completed NCAAF games from the last 3 weeks via CFBD."""
+def fetch_completed_games() -> tuple:
+    """Return (games, all_failed). all_failed=True when every CFBD request errored."""
     if not CFBD_API_KEY:
         print('[NCAAF Results] CFBD_API_KEY not set — skipping.')
-        return []
+        return [], False  # not a fetch failure; just a no-op environment
 
     now  = datetime.now(timezone.utc)
     year = now.year
     week = current_week(now)
-    # Check the current week plus 2 prior weeks to catch recently finished games
     weeks_to_check = [w for w in range(max(1, week - 2), week + 2)]
 
-    games = []
-    seen  = set()
+    games           = []
+    seen            = set()
+    total_requests  = 0
+    request_errors  = 0
+
     for w in weeks_to_check:
         for params in [
             {'year': year, 'week': w, 'seasonType': 'regular', 'classification': 'fbs'},
             {'year': year, 'week': w, 'seasonType': 'regular'},
             {'year': year, 'week': w},
         ]:
-            raw = _cfbd_get('/games', params)
+            total_requests += 1
+            raw, had_error = _cfbd_get('/games', params)
+            if had_error:
+                request_errors += 1
+                time.sleep(0.2)
+                continue
             if raw:
                 for g in raw:
                     gid = g.get('id')
                     if gid in seen:
                         continue
                     if g.get('homePoints') is None or g.get('awayPoints') is None:
-                        continue   # not yet played
+                        continue
                     seen.add(gid)
                     games.append({
                         'gameId':    gid,
                         'homeScore': int(g['homePoints']),
                         'awayScore': int(g['awayPoints']),
                     })
-                break  # got results for this week — no need to try other params
+                break  # got results for this week
             time.sleep(0.2)
         time.sleep(0.2)
 
     # Also check postseason (bowl games / conference championships)
-    post = _cfbd_get('/games', {'year': year, 'seasonType': 'postseason'})
-    for g in post:
-        gid = g.get('id')
-        if gid in seen:
-            continue
-        if g.get('homePoints') is None or g.get('awayPoints') is None:
-            continue
-        seen.add(gid)
-        games.append({
-            'gameId':    gid,
-            'homeScore': int(g['homePoints']),
-            'awayScore': int(g['awayPoints']),
-        })
+    total_requests += 1
+    post, had_error = _cfbd_get('/games', {'year': year, 'seasonType': 'postseason'})
+    if had_error:
+        request_errors += 1
+    else:
+        for g in post:
+            gid = g.get('id')
+            if gid in seen:
+                continue
+            if g.get('homePoints') is None or g.get('awayPoints') is None:
+                continue
+            seen.add(gid)
+            games.append({
+                'gameId':    gid,
+                'homeScore': int(g['homePoints']),
+                'awayScore': int(g['awayPoints']),
+            })
 
+    all_failed = (total_requests > 0 and request_errors == total_requests)
     print(f'[NCAAF Results] {len(games)} completed games found.')
-    return games
+    return games, all_failed
 
 
 def update_ncaaf_results():
@@ -100,8 +114,11 @@ def update_ncaaf_results():
         print('[NCAAF Results] FIREBASE_SERVICE_ACCOUNT not set — skipping.')
         return
 
-    games = fetch_completed_games()
+    games, fetch_failed = fetch_completed_games()
     if not games:
+        if fetch_failed:
+            print('::error:: [NCAAF Results] All CFBD requests failed — exiting non-zero.')
+            sys.exit(1)
         print('[NCAAF Results] No completed games — nothing to update.')
         return
 

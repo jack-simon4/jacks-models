@@ -25,18 +25,20 @@ from game_common import (
     commit_with_retry,
 )
 
-SA_JSON = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+SA_JSON       = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+LOOKBACK_DAYS = 7
 
 
 def resolve_name(espn_short: str) -> str:
     return NCAAM_ESPN_TO_CSV.get(espn_short, espn_short)
 
 
-def fetch_completed_games() -> list:
-    games = []
-    today = date.today()
-    seen  = set()
-    for offset in range(1, 4):
+def fetch_completed_games() -> tuple:
+    games        = []
+    today        = date.today()
+    seen         = set()
+    fetch_errors = 0
+    for offset in range(1, LOOKBACK_DAYS + 1):
         d   = (today - timedelta(days=offset)).strftime('%Y%m%d')
         url = (f'https://site.api.espn.com/apis/site/v2/sports/basketball'
                f'/mens-college-basketball/scoreboard?dates={d}&groups=50&limit=300')
@@ -77,9 +79,11 @@ def fetch_completed_games() -> list:
             time.sleep(0.3)
         except Exception as exc:
             print(f'[NCAAM Results] ESPN fetch for {d} failed: {exc}')
+            fetch_errors += 1
 
-    print(f'[NCAAM Results] {len(games)} completed games found in last 3 days.')
-    return games
+    all_failed = (fetch_errors == LOOKBACK_DAYS)
+    print(f'[NCAAM Results] {len(games)} completed games found in last {LOOKBACK_DAYS} days.')
+    return games, all_failed
 
 
 def update_ncaam_results():
@@ -87,8 +91,11 @@ def update_ncaam_results():
         print('[NCAAM Results] FIREBASE_SERVICE_ACCOUNT not set — skipping.')
         return
 
-    games = fetch_completed_games()
+    games, fetch_failed = fetch_completed_games()
     if not games:
+        if fetch_failed:
+            print('::error:: [NCAAM Results] All ESPN requests failed — exiting non-zero.')
+            sys.exit(1)
         print('[NCAAM Results] No completed games — nothing to update.')
         return
 

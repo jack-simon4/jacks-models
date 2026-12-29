@@ -14,18 +14,20 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(__file__))
 from game_common import commit_with_retry
 
-SA_JSON    = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
-SCORE_BASE = 'https://api-web.nhle.com/v1/score'
+SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+SCORE_BASE   = 'https://api-web.nhle.com/v1/score'
+LOOKBACK_DAYS = 3  # NHL games are keyed by game_id; 3 days is sufficient
 
 
-def fetch_scores(date_str: str) -> list:
+def fetch_scores(date_str: str) -> tuple:
+    """Return (games, had_error). had_error=True means the HTTP request itself failed."""
     try:
         resp = requests.get(f'{SCORE_BASE}/{date_str}', timeout=15)
         resp.raise_for_status()
-        return resp.json().get('games', [])
+        return resp.json().get('games', []), False
     except Exception as exc:
         print(f'[NHL Results] Score fetch error for {date_str}: {exc}')
-        return []
+        return [], True
 
 
 def update_nhl_results():
@@ -34,22 +36,28 @@ def update_nhl_results():
         return
 
     now = datetime.now(timezone.utc)
-    # Check the last 3 days to catch any games that finished recently
-    dates = [(now - timedelta(days=d)).strftime('%Y-%m-%d') for d in range(1, 4)]
+    dates = [(now - timedelta(days=d)).strftime('%Y-%m-%d') for d in range(1, LOOKBACK_DAYS + 1)]
 
     # game_id → (home_score, away_score) for all final games
     score_lookup: dict = {}
+    fetch_errors = 0
     for date_str in dates:
-        for g in fetch_scores(date_str):
+        games, had_error = fetch_scores(date_str)
+        if had_error:
+            fetch_errors += 1
+        for g in games:
             if g.get('gameState') in ('FINAL', 'OFF', 'CRIT'):
                 gid = g.get('id')
                 h   = (g.get('homeTeam') or {}).get('score')
                 a   = (g.get('awayTeam') or {}).get('score')
                 if gid and h is not None and a is not None:
                     score_lookup[gid] = (int(h), int(a))
-    print(f'[NHL Results] {len(score_lookup)} final games found in the last 3 days.')
+    print(f'[NHL Results] {len(score_lookup)} final games found in the last {LOOKBACK_DAYS} days.')
 
     if not score_lookup:
+        if fetch_errors == LOOKBACK_DAYS:
+            print('::error:: [NHL Results] All NHL API requests failed — exiting non-zero.')
+            sys.exit(1)
         print('[NHL Results] No completed games — nothing to update.')
         return
 

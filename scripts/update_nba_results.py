@@ -21,14 +21,16 @@ from game_common import (
     commit_with_retry,
 )
 
-SA_JSON = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+LOOKBACK_DAYS = 7
 
 
-def fetch_completed_games() -> list:
-    games = []
-    today = date.today()
-    seen  = set()
-    for offset in range(1, 4):
+def fetch_completed_games() -> tuple:
+    games        = []
+    today        = date.today()
+    seen         = set()
+    fetch_errors = 0
+    for offset in range(1, LOOKBACK_DAYS + 1):
         d = (today - timedelta(days=offset)).strftime('%Y%m%d')
         try:
             url  = f'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={d}'
@@ -80,9 +82,11 @@ def fetch_completed_games() -> list:
                 })
         except Exception as exc:
             print(f'[NBA Results] ESPN fetch for {d} failed: {exc}')
+            fetch_errors += 1
 
-    print(f'[NBA Results] {len(games)} completed games found in last 3 days.')
-    return games
+    all_failed = (fetch_errors == LOOKBACK_DAYS)
+    print(f'[NBA Results] {len(games)} completed games found in last {LOOKBACK_DAYS} days.')
+    return games, all_failed
 
 
 def update_nba_results():
@@ -90,8 +94,11 @@ def update_nba_results():
         print('[NBA Results] FIREBASE_SERVICE_ACCOUNT not set — skipping.')
         return
 
-    games = fetch_completed_games()
+    games, fetch_failed = fetch_completed_games()
     if not games:
+        if fetch_failed:
+            print('::error:: [NBA Results] All ESPN requests failed — exiting non-zero.')
+            sys.exit(1)
         print('[NBA Results] No completed games — nothing to update.')
         return
 

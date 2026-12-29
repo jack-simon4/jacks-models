@@ -70,14 +70,14 @@ def fetch_results_pbp(season: int) -> dict:
     return results
 
 
-def fetch_espn_full_games() -> list:
-    """Return completed NFL games with full metadata from ESPN for the last 3 weeks.
+def fetch_espn_full_games() -> tuple:
+    """Return (games, all_failed). all_failed=True when every ESPN week request errored.
     Queries by week number (not calendar date) because NFL plays Thu/Sun/Mon only.
     """
     import requests
-    games      = []
+    games       = []
     seen_events = set()
-    base_url   = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'
+    base_url    = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'
 
     # Discover current week/year from ESPN's default scoreboard response
     current_week = 14
@@ -91,9 +91,10 @@ def fetch_espn_full_games() -> list:
     except Exception as exc:
         print(f'[NFL Results] ESPN meta fetch failed: {exc}')
 
-    weeks_to_check = range(max(1, current_week - 2), current_week + 1)
-    print(f'[NFL Results] Checking weeks {list(weeks_to_check)} of {season_year}...')
+    weeks_to_check = list(range(max(1, current_week - 2), current_week + 1))
+    print(f'[NFL Results] Checking weeks {weeks_to_check} of {season_year}...')
 
+    fetch_errors = 0
     for week_num in weeks_to_check:
         url = f'{base_url}?week={week_num}&seasontype=2&year={season_year}'
         try:
@@ -127,7 +128,7 @@ def fetch_espn_full_games() -> list:
                 try:
                     odds = comp.get('odds', [])
                     if odds and odds[0].get('spread') is not None:
-                        vegas_spread = round(-float(odds[0]['spread']), 1)  # negate: positive = home favored
+                        vegas_spread = round(-float(odds[0]['spread']), 1)
                 except (ValueError, TypeError):
                     pass
                 game_time = event.get('date', '')
@@ -142,9 +143,11 @@ def fetch_espn_full_games() -> list:
                 })
         except Exception as exc:
             print(f'[NFL Results] ESPN fetch for week {week_num} failed: {exc}')
+            fetch_errors += 1
 
+    all_failed = (len(weeks_to_check) > 0 and fetch_errors == len(weeks_to_check))
     print(f'[NFL Results] ESPN: {len(games)} completed games found.')
-    return games
+    return games, all_failed
 
 
 def update_nfl_results():
@@ -204,8 +207,12 @@ def update_nfl_results():
     else:
         # ESPN fallback: batch read + batch write
         print('[NFL Results] PBP returned no data — trying ESPN fallback.')
-        espn_games = fetch_espn_full_games()
+        espn_games, espn_all_failed = fetch_espn_full_games()
         if not espn_games:
+            if espn_all_failed:
+                print('::error:: [NFL Results] All ESPN requests failed — exiting non-zero.')
+                firebase_admin.delete_app(app)
+                sys.exit(1)
             print('[NFL Results] No completed games found.')
             firebase_admin.delete_app(app)
             return
@@ -250,7 +257,7 @@ def update_nfl_results():
                 created   += 1
 
             if batch_ops >= 500:
-                _commit_with_retry(batch, 'NFL Results')
+                commit_with_retry(batch, 'NFL Results')
                 batch     = db.batch()
                 batch_ops = 0
 
