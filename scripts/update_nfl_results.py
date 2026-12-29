@@ -20,6 +20,7 @@ from game_common import (
     commit_with_retry,
     update_freshness,
 )
+import spread_archive
 
 try:
     import nfl_data_py as nfl
@@ -230,6 +231,13 @@ def update_nfl_results():
         pairs    = [(nfl_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in espn_games]
         doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
+        # Archive ESPN spreads before they disappear post-game
+        arc_entries = {did: {'vegasSpread': g['vegasSpread']}
+                       for did, g in pairs if g.get('vegasSpread') is not None}
+        if arc_entries:
+            spread_archive.merge(arc_entries)
+        archive_on_disk = spread_archive.load()
+
         existing, failed_ids = batch_get_docs(db, doc_refs, label='NFL Results')
 
         batch     = db.batch()
@@ -240,11 +248,19 @@ def update_nfl_results():
             doc_ref = db.collection('games').document(doc_id)
             snap    = existing.get(doc_id)
             if snap and snap.exists:
-                if snap.to_dict().get('actualHomeScore') is None:
-                    batch.update(doc_ref, {
+                existing_data = snap.to_dict()
+                if existing_data.get('actualHomeScore') is None:
+                    score_update = {
                         'actualHomeScore': g['homeScore'],
                         'actualAwayScore': g['awayScore'],
-                    })
+                    }
+                    if existing_data.get('vegasSpread') is None:
+                        vs = g.get('vegasSpread')
+                        if vs is None:
+                            vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+                        if vs is not None:
+                            score_update['vegasSpread'] = vs
+                    batch.update(doc_ref, score_update)
                     print(f'  [Updated] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
                     batch_ops += 1
                     updated   += 1
@@ -259,8 +275,11 @@ def update_nfl_results():
                     'gameTime':        g['gameTime'],
                     'timestamp':       fb_firestore.SERVER_TIMESTAMP,
                 }
-                if g.get('vegasSpread') is not None:
-                    doc_data['vegasSpread'] = g['vegasSpread']
+                vs = g.get('vegasSpread')
+                if vs is None:
+                    vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+                if vs is not None:
+                    doc_data['vegasSpread'] = vs
                 batch.set(doc_ref, doc_data, merge=True)
                 print(f'  [Created] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
                 batch_ops += 1

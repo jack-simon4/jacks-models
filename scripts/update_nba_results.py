@@ -22,6 +22,7 @@ from game_common import (
     update_freshness,
     derive_spread_edge,
 )
+import spread_archive
 
 SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 LOOKBACK_DAYS = 7
@@ -151,6 +152,13 @@ def update_nba_results():
     pairs    = [(nba_doc_id(g['homeTeam'], g['awayTeam'], g['gameDate']), g) for g in games]
     doc_refs = [db.collection('games').document(did) for did, _ in pairs]
 
+    # Archive ESPN spreads before they disappear post-game
+    arc_entries = {did: {'vegasSpread': g['vegasSpread']}
+                   for did, g in pairs if g.get('vegasSpread') is not None}
+    if arc_entries:
+        spread_archive.merge(arc_entries)
+    archive_on_disk = spread_archive.load()
+
     existing, failed_ids = batch_get_docs(db, doc_refs, label='NBA Results')
 
     # Queue all writes in a single WriteBatch
@@ -171,22 +179,30 @@ def update_nba_results():
                     'actualHomeScore': g['homeScore'],
                     'actualAwayScore': g['awayScore'],
                 }
-                # Backfill spread if the picks script missed it and ESPN still has it
-                if existing_data.get('vegasSpread') is None and g.get('vegasSpread') is not None:
-                    update['vegasSpread'] = g['vegasSpread']
+                # Backfill spread if picks script missed it; use archive when ESPN has dropped it
+                if existing_data.get('vegasSpread') is None:
+                    vs = g.get('vegasSpread')
+                    if vs is None:
+                        vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+                    if vs is not None:
+                        update['vegasSpread'] = vs
                 _maybe_add_spread_edge(update, existing_data)
                 batch.update(doc_ref, update)
                 batch_ops += 1
                 updated   += 1
                 print(f'  [Updated] {g["awayTeam"]} @ {g["homeTeam"]}: {g["awayScore"]}-{g["homeScore"]}')
-            elif existing_data.get('vegasSpread') is None and g.get('vegasSpread') is not None:
-                # Scores already present but spread was never saved — backfill just the spread
-                spread_upd = {'vegasSpread': g['vegasSpread']}
-                _maybe_add_spread_edge(spread_upd, existing_data)
-                batch.update(doc_ref, spread_upd)
-                batch_ops += 1
-                updated   += 1
-                print(f'  [Spread backfill] {g["awayTeam"]} @ {g["homeTeam"]}: spread={g["vegasSpread"]}')
+            elif existing_data.get('vegasSpread') is None:
+                # Scores already present but spread was never saved — backfill using ESPN or archive
+                vs = g.get('vegasSpread')
+                if vs is None:
+                    vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+                if vs is not None:
+                    spread_upd = {'vegasSpread': vs}
+                    _maybe_add_spread_edge(spread_upd, existing_data)
+                    batch.update(doc_ref, spread_upd)
+                    batch_ops += 1
+                    updated   += 1
+                    print(f'  [Spread backfill] {g["awayTeam"]} @ {g["homeTeam"]}: spread={vs}')
         else:
             doc_data = {
                 'sport':           'NBA',
@@ -198,8 +214,11 @@ def update_nba_results():
                 'gameTime':        g['gameTime'],
                 'timestamp':       fb_firestore.SERVER_TIMESTAMP,
             }
-            if g.get('vegasSpread') is not None:
-                doc_data['vegasSpread'] = g['vegasSpread']
+            vs = g.get('vegasSpread')
+            if vs is None:
+                vs = archive_on_disk.get(doc_id, {}).get('vegasSpread')
+            if vs is not None:
+                doc_data['vegasSpread'] = vs
             batch.set(doc_ref, doc_data, merge=True)
             batch_ops += 1
             created   += 1

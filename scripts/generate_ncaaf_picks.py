@@ -294,6 +294,7 @@ def save_to_firestore(games_data: list):
                 arc['spreadEdge'] = entry['spreadEdge']
             archive_entries[doc_id] = arc
     spread_archive.merge(archive_entries)
+    archive_on_disk = spread_archive.load()
 
     try:
         cred = credentials.Certificate(json.loads(SA_JSON))
@@ -334,11 +335,23 @@ def save_to_firestore(games_data: list):
             if snap and snap.exists:
                 existing_data = snap.to_dict()
                 if actual_home is not None and existing_data.get('actualHomeScore') is None:
-                    # Game just finished — write actual scores and freeze the prediction
-                    doc_ref.update({
+                    # Game just finished — write actual scores and backfill spread if missing.
+                    score_update = {
                         'actualHomeScore': actual_home,
                         'actualAwayScore': actual_away,
-                    })
+                    }
+                    if existing_data.get('vegasSpread') is None:
+                        vs = entry.get('vegasSpread')
+                        se = entry.get('spreadEdge')
+                        if vs is None:
+                            arch = archive_on_disk.get(doc_id, {})
+                            vs   = arch.get('vegasSpread')
+                            se   = arch.get('spreadEdge')
+                        if vs is not None:
+                            score_update['vegasSpread'] = vs
+                            if se is not None:
+                                score_update['spreadEdge'] = se
+                    doc_ref.update(score_update)
                     print(f'  [Updated] {entry["awayTeam"]} @ {entry["homeTeam"]}: {actual_away}-{actual_home}')
                     updated += 1
                 elif existing_data.get('actualHomeScore') is None:
@@ -346,10 +359,16 @@ def save_to_firestore(games_data: list):
                     # spread with None (ESPN may not publish odds for games 2+ days out).
                     update = {k: v for k, v in pred_fields.items()
                               if k not in ('vegasSpread', 'spreadEdge')}
-                    if entry.get('vegasSpread') is not None:
-                        update['vegasSpread'] = entry['vegasSpread']
-                        if entry.get('spreadEdge') is not None:
-                            update['spreadEdge'] = entry['spreadEdge']
+                    vs = entry.get('vegasSpread')
+                    se = entry.get('spreadEdge')
+                    if vs is None:
+                        arch = archive_on_disk.get(doc_id, {})
+                        vs   = arch.get('vegasSpread')
+                        se   = arch.get('spreadEdge')
+                    if vs is not None:
+                        update['vegasSpread'] = vs
+                        if se is not None:
+                            update['spreadEdge'] = se
                     doc_ref.update(update)
                     updated += 1
                 elif existing_data.get('predictedHomeScore') is None:
@@ -361,7 +380,7 @@ def save_to_firestore(games_data: list):
                         vs = entry.get('vegasSpread')
                         se = entry.get('spreadEdge')
                         if vs is None:
-                            arch = archive_entries.get(doc_id) or spread_archive.load().get(doc_id, {})
+                            arch = archive_on_disk.get(doc_id, {})
                             vs   = arch.get('vegasSpread')
                             se   = arch.get('spreadEdge')
                         if vs is not None:
@@ -375,7 +394,7 @@ def save_to_firestore(games_data: list):
                     # Both predictions and actual scores present — restore spread from archive
                     # if it was never saved.
                     if existing_data.get('vegasSpread') is None:
-                        arch = archive_entries.get(doc_id) or spread_archive.load().get(doc_id, {})
+                        arch = archive_on_disk.get(doc_id, {})
                         vs   = arch.get('vegasSpread')
                         if vs is not None:
                             spread_update = {'vegasSpread': vs}
@@ -404,10 +423,16 @@ def save_to_firestore(games_data: list):
                 if actual_home is not None:
                     doc_data['actualHomeScore'] = actual_home
                     doc_data['actualAwayScore'] = actual_away
-                if entry.get('vegasSpread') is not None:
-                    doc_data['vegasSpread'] = entry['vegasSpread']
-                    if entry.get('spreadEdge') is not None:
-                        doc_data['spreadEdge'] = entry['spreadEdge']
+                vs = entry.get('vegasSpread')
+                se = entry.get('spreadEdge')
+                if vs is None:
+                    arch = archive_on_disk.get(doc_id, {})
+                    vs   = arch.get('vegasSpread')
+                    se   = arch.get('spreadEdge')
+                if vs is not None:
+                    doc_data['vegasSpread'] = vs
+                    if se is not None:
+                        doc_data['spreadEdge'] = se
                 doc_ref.set(doc_data, merge=True)
                 label = f'{actual_away}-{actual_home}' if actual_home is not None else 'upcoming'
                 print(f'  [Saved] {entry["awayTeam"]} @ {entry["homeTeam"]} ({label})')
