@@ -44,7 +44,7 @@ def fetch_results_pbp(season: int) -> dict:
         print(f'[NFL Results] PBP fetch failed: {exc}')
         return {}
 
-    pbp = pbp[pbp['season_type'] == 'REG'].copy()
+    pbp = pbp[pbp['season_type'].isin(['REG', 'POST'])].copy()
     if pbp.empty:
         return {}
 

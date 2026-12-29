@@ -338,6 +338,8 @@ def save_to_firestore(picks: list):
                     'winProb':            p.get('winProb', 0),
                     'spread':             p.get('spread', 0),
                     'confidence':         p.get('confidence', ''),
+                    'actualHomeScore':    None,
+                    'actualAwayScore':    None,
                     'gameTime':           gt,
                     'gameDate':           date_str,
                     'timestamp':          fb_firestore.SERVER_TIMESTAMP,

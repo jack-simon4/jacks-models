@@ -36,7 +36,9 @@ def _cfbd_get(path: str, params: dict) -> tuple:
 
 
 def current_week(now: datetime) -> int:
-    start = datetime(now.year, 8, 24, tzinfo=timezone.utc)
+    # Bowl games in Jan belong to the prior season — use season year, not calendar year.
+    season_year = now.year if now.month >= 8 else now.year - 1
+    start       = datetime(season_year, 8, 24, tzinfo=timezone.utc)
     return max(1, (now - start).days // 7)
 
 
@@ -51,7 +53,7 @@ def fetch_completed_games() -> tuple:
         return [], [], False  # not a fetch failure; just a no-op environment
 
     now  = datetime.now(timezone.utc)
-    year = now.year
+    year = now.year if now.month >= 8 else now.year - 1
     week = current_week(now)
     weeks_to_check = [w for w in range(max(1, week - 2), week + 2)]
 

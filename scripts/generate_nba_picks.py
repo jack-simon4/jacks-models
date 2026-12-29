@@ -350,9 +350,8 @@ def save_to_firestore(picks_data: list):
                     'gameDate':           date_str,
                     'timestamp':          fb_firestore.SERVER_TIMESTAMP,
                 }
-                if actual_home is not None:
-                    doc_data['actualHomeScore'] = actual_home
-                    doc_data['actualAwayScore'] = actual_away
+                doc_data['actualHomeScore'] = actual_home
+                doc_data['actualAwayScore'] = actual_away
                 vs = p.get('vegasSpread')
                 se = p.get('spreadEdge')
                 if vs is None:

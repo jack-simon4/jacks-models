@@ -265,7 +265,9 @@ def current_ncaaf_weeks(now: datetime) -> list:
     """Return all weeks from 1 through next_week.
     Fetching all completed weeks ensures Firestore captures every finished game,
     not just the rolling 3-week window, so the Results page fills in correctly."""
-    start_of_week0 = datetime(now.year, 8, 24, tzinfo=timezone.utc)
+    # Bowl games in Jan belong to the prior season — use season year, not calendar year.
+    season_year    = now.year if now.month >= 8 else now.year - 1
+    start_of_week0 = datetime(season_year, 8, 24, tzinfo=timezone.utc)
     days_in        = max(0, (now - start_of_week0).days)
     current_week   = days_in // 7
     next_week      = current_week + 1
@@ -420,9 +422,8 @@ def save_to_firestore(games_data: list):
                     'gameDate':           entry.get('gameTime', '')[:10],
                     'timestamp':          fb_firestore.SERVER_TIMESTAMP,
                 }
-                if actual_home is not None:
-                    doc_data['actualHomeScore'] = actual_home
-                    doc_data['actualAwayScore'] = actual_away
+                doc_data['actualHomeScore'] = actual_home
+                doc_data['actualAwayScore'] = actual_away
                 vs = entry.get('vegasSpread')
                 se = entry.get('spreadEdge')
                 if vs is None:
