@@ -12,7 +12,7 @@ import requests
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
-from game_common import commit_with_retry
+from game_common import commit_with_retry, update_freshness
 
 SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
 SCORE_BASE   = 'https://api-web.nhle.com/v1/score'
@@ -41,10 +41,12 @@ def update_nhl_results():
     # game_id → (home_score, away_score) for all final games
     score_lookup: dict = {}
     fetch_errors = 0
+    failed_dates = []
     for date_str in dates:
         games, had_error = fetch_scores(date_str)
         if had_error:
             fetch_errors += 1
+            failed_dates.append(date_str)
         for g in games:
             if g.get('gameState') in ('FINAL', 'OFF', 'CRIT'):
                 gid = g.get('id')
@@ -54,8 +56,14 @@ def update_nhl_results():
                     score_lookup[gid] = (int(h), int(a))
     print(f'[NHL Results] {len(score_lookup)} final games found in the last {LOOKBACK_DAYS} days.')
 
+    all_dates_failed = (fetch_errors == LOOKBACK_DAYS)
+    if failed_dates and not all_dates_failed:
+        print(f'::warning:: [NHL Results] Partial fetch failure — could not retrieve dates: {failed_dates}')
+    update_freshness('nhl_results', len(score_lookup),
+                     status='partial' if (failed_dates or all_dates_failed) else 'ok')
+
     if not score_lookup:
-        if fetch_errors == LOOKBACK_DAYS:
+        if all_dates_failed:
             print('::error:: [NHL Results] All NHL API requests failed — exiting non-zero.')
             sys.exit(1)
         print('[NHL Results] No completed games — nothing to update.')

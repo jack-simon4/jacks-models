@@ -18,6 +18,7 @@ from game_common import (
     nfl_doc_id,
     batch_get_docs,
     commit_with_retry,
+    update_freshness,
 )
 
 try:
@@ -71,7 +72,10 @@ def fetch_results_pbp(season: int) -> dict:
 
 
 def fetch_espn_full_games() -> tuple:
-    """Return (games, all_failed). all_failed=True when every ESPN week request errored.
+    """Return (games, failed_weeks, all_failed).
+
+    failed_weeks: list of week numbers where the ESPN request threw an exception.
+    all_failed:   True only when every week request errored.
     Queries by week number (not calendar date) because NFL plays Thu/Sun/Mon only.
     """
     import requests
@@ -95,6 +99,7 @@ def fetch_espn_full_games() -> tuple:
     print(f'[NFL Results] Checking weeks {weeks_to_check} of {season_year}...')
 
     fetch_errors = 0
+    failed_weeks = []
     for week_num in weeks_to_check:
         url = f'{base_url}?week={week_num}&seasontype=2&year={season_year}'
         try:
@@ -144,10 +149,13 @@ def fetch_espn_full_games() -> tuple:
         except Exception as exc:
             print(f'[NFL Results] ESPN fetch for week {week_num} failed: {exc}')
             fetch_errors += 1
+            failed_weeks.append(week_num)
 
     all_failed = (len(weeks_to_check) > 0 and fetch_errors == len(weeks_to_check))
+    if failed_weeks and not all_failed:
+        print(f'::warning:: [NFL Results] Partial fetch failure — could not retrieve weeks: {failed_weeks}')
     print(f'[NFL Results] ESPN: {len(games)} completed games found.')
-    return games, all_failed
+    return games, failed_weeks, all_failed
 
 
 def update_nfl_results():
@@ -207,7 +215,9 @@ def update_nfl_results():
     else:
         # ESPN fallback: batch read + batch write
         print('[NFL Results] PBP returned no data — trying ESPN fallback.')
-        espn_games, espn_all_failed = fetch_espn_full_games()
+        espn_games, espn_failed_weeks, espn_all_failed = fetch_espn_full_games()
+        update_freshness('nfl_results', len(espn_games),
+                         status='partial' if (espn_failed_weeks or espn_all_failed) else 'ok')
         if not espn_games:
             if espn_all_failed:
                 print('::error:: [NFL Results] All ESPN requests failed — exiting non-zero.')

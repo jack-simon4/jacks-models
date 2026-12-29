@@ -14,7 +14,7 @@ import requests
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
-from game_common import ncaaf_doc_id, batch_get_docs, commit_with_retry
+from game_common import ncaaf_doc_id, batch_get_docs, commit_with_retry, update_freshness
 
 CFBD_API_KEY = os.environ.get('CFBD_API_KEY', '')
 SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
@@ -41,10 +41,14 @@ def current_week(now: datetime) -> int:
 
 
 def fetch_completed_games() -> tuple:
-    """Return (games, all_failed). all_failed=True when every CFBD request errored."""
+    """Return (games, failed_weeks, all_failed).
+
+    failed_weeks: list of week numbers where every CFBD request variant errored.
+    all_failed:   True only when every request across all weeks errored.
+    """
     if not CFBD_API_KEY:
         print('[NCAAF Results] CFBD_API_KEY not set — skipping.')
-        return [], False  # not a fetch failure; just a no-op environment
+        return [], [], False  # not a fetch failure; just a no-op environment
 
     now  = datetime.now(timezone.utc)
     year = now.year
@@ -55,17 +59,22 @@ def fetch_completed_games() -> tuple:
     seen            = set()
     total_requests  = 0
     request_errors  = 0
+    failed_weeks    = []
 
     for w in weeks_to_check:
-        for params in [
+        week_errors   = 0
+        week_got_data = False
+        param_list    = [
             {'year': year, 'week': w, 'seasonType': 'regular', 'classification': 'fbs'},
             {'year': year, 'week': w, 'seasonType': 'regular'},
             {'year': year, 'week': w},
-        ]:
+        ]
+        for params in param_list:
             total_requests += 1
             raw, had_error = _cfbd_get('/games', params)
             if had_error:
                 request_errors += 1
+                week_errors    += 1
                 time.sleep(0.2)
                 continue
             if raw:
@@ -81,8 +90,11 @@ def fetch_completed_games() -> tuple:
                         'homeScore': int(g['homePoints']),
                         'awayScore': int(g['awayPoints']),
                     })
+                week_got_data = True
                 break  # got results for this week
             time.sleep(0.2)
+        if week_errors == len(param_list) and not week_got_data:
+            failed_weeks.append(w)
         time.sleep(0.2)
 
     # Also check postseason (bowl games / conference championships)
@@ -105,8 +117,10 @@ def fetch_completed_games() -> tuple:
             })
 
     all_failed = (total_requests > 0 and request_errors == total_requests)
+    if failed_weeks and not all_failed:
+        print(f'::warning:: [NCAAF Results] Partial fetch failure — could not retrieve weeks: {failed_weeks}')
     print(f'[NCAAF Results] {len(games)} completed games found.')
-    return games, all_failed
+    return games, failed_weeks, all_failed
 
 
 def update_ncaaf_results():
@@ -114,7 +128,9 @@ def update_ncaaf_results():
         print('[NCAAF Results] FIREBASE_SERVICE_ACCOUNT not set — skipping.')
         return
 
-    games, fetch_failed = fetch_completed_games()
+    games, failed_weeks, fetch_failed = fetch_completed_games()
+    update_freshness('ncaaf_results', len(games),
+                     status='partial' if (failed_weeks or fetch_failed) else 'ok')
     if not games:
         if fetch_failed:
             print('::error:: [NCAAF Results] All CFBD requests failed — exiting non-zero.')

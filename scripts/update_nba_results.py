@@ -19,6 +19,7 @@ from game_common import (
     nba_doc_id,
     batch_get_docs,
     commit_with_retry,
+    update_freshness,
 )
 
 SA_JSON      = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
@@ -26,10 +27,16 @@ LOOKBACK_DAYS = 7
 
 
 def fetch_completed_games() -> tuple:
+    """Return (games, failed_dates, all_failed).
+
+    failed_dates: list of %Y%m%d strings where the ESPN request threw an exception.
+    all_failed:   True only when every request in the lookback window errored.
+    """
     games        = []
     today        = date.today()
     seen         = set()
     fetch_errors = 0
+    failed_dates = []
     for offset in range(1, LOOKBACK_DAYS + 1):
         d = (today - timedelta(days=offset)).strftime('%Y%m%d')
         try:
@@ -83,10 +90,13 @@ def fetch_completed_games() -> tuple:
         except Exception as exc:
             print(f'[NBA Results] ESPN fetch for {d} failed: {exc}')
             fetch_errors += 1
+            failed_dates.append(d)
 
     all_failed = (fetch_errors == LOOKBACK_DAYS)
+    if failed_dates and not all_failed:
+        print(f'::warning:: [NBA Results] Partial fetch failure — could not retrieve dates: {failed_dates}')
     print(f'[NBA Results] {len(games)} completed games found in last {LOOKBACK_DAYS} days.')
-    return games, all_failed
+    return games, failed_dates, all_failed
 
 
 def update_nba_results():
@@ -94,7 +104,9 @@ def update_nba_results():
         print('[NBA Results] FIREBASE_SERVICE_ACCOUNT not set — skipping.')
         return
 
-    games, fetch_failed = fetch_completed_games()
+    games, failed_dates, fetch_failed = fetch_completed_games()
+    update_freshness('nba_results', len(games),
+                     status='partial' if (failed_dates or fetch_failed) else 'ok')
     if not games:
         if fetch_failed:
             print('::error:: [NBA Results] All ESPN requests failed — exiting non-zero.')
