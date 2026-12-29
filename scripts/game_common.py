@@ -9,7 +9,11 @@ Shared utilities for all scripts/*.py
 - make_session() — requests.Session with User-Agent and retry adapter
 """
 
+import json
+import os
 import time
+from datetime import datetime, timezone
+
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -310,6 +314,48 @@ def derive_spread_edge(pred_home: float, pred_away: float, vegas_home) -> 'float
 
 
 # ── HTTP session ──────────────────────────────────────────────────────────────
+
+_FRESHNESS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data-freshness.json')
+
+
+def update_freshness(key: str, rows: int, status: str = 'ok', path: str = None) -> None:
+    """Write a freshness record so pick scripts and dashboards can detect stale data."""
+    fp = path or _FRESHNESS_PATH
+    try:
+        with open(fp, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        data = {}
+    data[key] = {
+        'timestamp': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'rows': rows,
+        'status': status,
+    }
+    with open(fp, 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2)
+
+
+def check_row_regression(key: str, new_rows: int, min_fraction: float = 0.5,
+                         path: str = None) -> bool:
+    """Return False (and print a warning) if new_rows dropped below min_fraction of
+    the last known row count — indicating a likely fetch failure.  Returns True when
+    there is no prior record (first run) or when the count looks healthy."""
+    fp = path or _FRESHNESS_PATH
+    try:
+        with open(fp, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        last = data.get(key, {}).get('rows', 0)
+        if last > 0 and new_rows < last * min_fraction:
+            print(
+                f'[Freshness] Row-count regression for {key}: '
+                f'{new_rows} rows < {last * min_fraction:.0f} (50 % of {last}) '
+                f'— keeping existing CSV.'
+            )
+            return False
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
+    return True
+
 
 def make_session() -> requests.Session:
     """Return a requests Session with User-Agent header and automatic retry on

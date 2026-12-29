@@ -35,7 +35,7 @@ from collections import defaultdict
 from datetime import date, timedelta, datetime
 
 sys.path.insert(0, os.path.dirname(__file__))
-from game_common import NBA_ABBREV_TO_NAME
+from game_common import NBA_ABBREV_TO_NAME, check_row_regression, update_freshness
 
 ASSETS = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 OUTPUT = os.path.join(ASSETS, 'NBA-Stats.csv')
@@ -317,12 +317,16 @@ def main():
             'adjT':        round(pace / lg_pace, 6),
         })
 
+    if not check_row_regression('nba_stats', len(csv_rows)):
+        sys.exit(0)
+
     with open(OUTPUT, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(csv_rows)
 
     print(f'[NBA Stats] Wrote {len(csv_rows)} teams -> {OUTPUT}')
+    update_freshness('nba_stats', len(csv_rows))
 
 
 if __name__ == '__main__':

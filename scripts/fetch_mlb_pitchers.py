@@ -17,6 +17,9 @@ import pandas as pd
 import pybaseball
 import statsapi
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import update_freshness
+
 OUTPUT = os.path.normpath(
     os.path.join(os.path.dirname(__file__), '..', 'src', 'assets', 'MLB-Pitchers.csv')
 )
@@ -235,6 +238,7 @@ def fetch_mlb_pitchers():
     result['Name'] = result['Name'].map(_fix_name)
     result.to_csv(OUTPUT, index=False, encoding='utf-8')
     print('[Pitchers] Saved', len(result), 'rows ->', OUTPUT)
+    update_freshness('mlb_pitchers', len(result))
 
 
 if __name__ == '__main__':

@@ -14,7 +14,7 @@ import time
 import requests
 
 sys.path.insert(0, os.path.dirname(__file__))
-from game_common import NHL_ABBREV_TO_NAME
+from game_common import NHL_ABBREV_TO_NAME, check_row_regression, update_freshness
 
 ASSETS         = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
 STATS_OUTPUT   = os.path.join(ASSETS, 'NHL-Stats.csv')
@@ -102,7 +102,7 @@ def process_team(abbrev: str, data: dict) -> tuple:
         gs = int(g.get('gamesStarted', 0) or 0)
         if gs < 1 or sv >= 1.0 or (gaa == 0 and sv == 0):
             continue
-        goalie_rows.append({'Player': name, 'GAA': gaa, 'Sv%': sv, 'Team': team_name})
+        goalie_rows.append({'Player': name, 'GAA': gaa, 'Sv%': sv, 'Team': team_name, 'GS': gs})
 
     return team_row, goalie_rows
 
@@ -122,18 +122,25 @@ def main():
         time.sleep(0.1)
 
     team_rows.sort(key=lambda r: r['Team'])
+    if not check_row_regression('nhl_stats', len(team_rows)):
+        sys.exit(0)
     with open(STATS_OUTPUT, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=['Team', 'ShotsF', 'PP', 'ShotsA', 'S%'])
         writer.writeheader()
         writer.writerows(team_rows)
     print(f'[NHL Stats] Wrote {len(team_rows)} teams -> {STATS_OUTPUT}')
+    update_freshness('nhl_stats', len(team_rows))
 
-    goalie_rows.sort(key=lambda r: r['Player'])
+    # Sort goalies by most games started (most reliable sample first)
+    goalie_rows.sort(key=lambda r: -r['GS'])
+    if not check_row_regression('nhl_goalies', len(goalie_rows)):
+        sys.exit(0)
     with open(GOALIES_OUTPUT, 'w', newline='', encoding='utf-8') as f:
-        writer = csv.DictWriter(f, fieldnames=['Player', 'GAA', 'Sv%', 'Team'])
+        writer = csv.DictWriter(f, fieldnames=['Player', 'GAA', 'Sv%', 'Team', 'GS'])
         writer.writeheader()
         writer.writerows(goalie_rows)
     print(f'[NHL Stats] Wrote {len(goalie_rows)} goalies -> {GOALIES_OUTPUT}')
+    update_freshness('nhl_goalies', len(goalie_rows))
 
 
 if __name__ == '__main__':

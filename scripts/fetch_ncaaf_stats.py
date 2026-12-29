@@ -28,6 +28,9 @@ from datetime import date
 import pandas as pd
 import requests
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import check_row_regression, update_freshness
+
 API_KEY = os.environ.get('CFBD_API_KEY', '')
 BASE = 'https://api.collegefootballdata.com'
 
@@ -629,6 +632,9 @@ def build():
         print('[NCAAF] No rows generated. Aborting.')
         sys.exit(1)
 
+    if not check_row_regression('ncaaf_stats', len(rows)):
+        sys.exit(0)
+
     df = pd.DataFrame(rows)
     df.columns = [
         'Team', 'SOS', 'oRating', 'dRating',
@@ -640,6 +646,7 @@ def build():
     ]
     df.to_csv(OUTPUT, index=False)
     print(f'[NCAAF] Wrote {len(rows)} teams -> {OUTPUT}')
+    update_freshness('ncaaf_stats', len(rows))
 
 
 if __name__ == '__main__':

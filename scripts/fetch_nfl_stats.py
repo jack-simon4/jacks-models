@@ -23,7 +23,7 @@ except ImportError:
     sys.exit(0)
 
 sys.path.insert(0, os.path.dirname(__file__))
-from game_common import NFL_TEAM_NAMES
+from game_common import NFL_TEAM_NAMES, check_row_regression, update_freshness
 
 ASSETS = os.path.normpath(
     os.path.join(os.path.dirname(__file__), '..', 'src', 'assets')
@@ -363,9 +363,13 @@ def build():
         print('[NFL] No rows generated. Aborting.')
         sys.exit(1)
 
+    if not check_row_regression('nfl_stats', len(rows)):
+        sys.exit(0)
+
     df = pd.DataFrame(rows)
     df.to_csv(OUTPUT, index=False)
     print(f'[NFL] Wrote {len(rows)} teams -> {OUTPUT}')
+    update_freshness('nfl_stats', len(rows))
 
 
 def _spreads_from_espn() -> list:
@@ -483,6 +487,7 @@ def update_spreads_csv(year: int):
         df_out = pd.DataFrame(rows, columns=['Team', 'Spread', 'Opponent', 'GameTime', 'IsHome'])
         df_out.to_csv(SPREADS_OUTPUT, index=False)
         print(f'[NFL] NFL-Spreads.csv: {len(rows) // 2} games written.')
+        update_freshness('nfl_spreads', len(rows) // 2)
     else:
         print('[NFL] No upcoming games found — NFL-Spreads.csv not updated.')
 

@@ -27,6 +27,9 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import update_freshness
+
 API_KEY     = os.environ.get('FOOTBALL_DATA_API_KEY', '')
 SA_JSON_STR = os.environ.get('FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD', '')
 BASE        = 'https://api.football-data.org/v4'
@@ -827,6 +830,8 @@ def main():
 
     if league_results:
         update_csv(league_results, league_wratings)
+        team_count = sum(len(v) for v in league_results.values())
+        update_freshness('soccer_stats', team_count)
 
     stats = load_stats()
     if all_matches:

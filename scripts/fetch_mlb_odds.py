@@ -14,8 +14,12 @@ Free tier: 500 requests/month.  This script makes 1 request per run.
 
 import json
 import os
+import sys
 
 import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import update_freshness
 
 ASSETS = os.path.normpath(
     os.path.join(os.path.dirname(__file__), '..', 'src', 'assets')
@@ -117,6 +121,7 @@ def fetch_mlb_odds():
     with open(OUTPUT, 'w', encoding='utf-8') as f:
         json.dump(result, f, indent=2)
     print(f'[Odds] Saved {len(result)} games -> {OUTPUT}')
+    update_freshness('mlb_odds', len(result))
 
 
 if __name__ == '__main__':

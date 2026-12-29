@@ -26,6 +26,9 @@ import time
 
 import requests
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game_common import update_freshness
+
 API_KEY       = os.environ.get('FOOTBALL_DATA_API_KEY', '')
 SA_JSON_STR   = os.environ.get('FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD', '')
 BASE          = 'https://api.football-data.org/v4'
@@ -378,6 +381,7 @@ def main():
     # Step 1: update CSV with blended stats
     if finished_results:
         update_csv(finished_results)
+        update_freshness('wc_stats', len(finished_results))
     else:
         print('[WC] No finished matches yet — CSV unchanged.')
 
