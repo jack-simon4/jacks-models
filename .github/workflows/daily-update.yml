@@ -12,6 +12,15 @@ name: Daily Sports Update
 
 on:
   workflow_dispatch:
+    inputs:
+      newsletter_provider:
+        description: 'Newsletter delivery method'
+        required: false
+        default: 'beehiiv'
+        type: choice
+        options:
+          - beehiiv
+          - none
 
 # Prevent two runs from stepping on each other.
 # cancel-in-progress: false → queue the new run rather than cancelling the
@@ -272,8 +281,21 @@ jobs:
           BEEHIIV_API_KEY: ${{ secrets.BEEHIIV_API_KEY }}
           BEEHIIV_PUBLICATION_ID: ${{ secrets.BEEHIIV_PUBLICATION_ID }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
           NEWSLETTER_STATUS: confirmed
+          NEWSLETTER_PROVIDER: ${{ github.event.inputs.newsletter_provider || 'beehiiv' }}
         run: python scripts/send_newsletter.py
+
+      - name: Upload newsletter preview artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newsletter-preview
+          path: scripts/newsletter_preview.html
+          if-no-files-found: warn
+          retention-days: 7
 
       # ── Show which picks files changed (always visible in logs) ──────────────
       - name: Show picks diff summary
