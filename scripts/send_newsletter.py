@@ -33,6 +33,9 @@ ASSETS = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', '
 BEEHIIV_API_KEY        = os.environ.get('BEEHIIV_API_KEY', '')
 BEEHIIV_PUBLICATION_ID = os.environ.get('BEEHIIV_PUBLICATION_ID', '')
 NEWSLETTER_STATUS      = os.environ.get('NEWSLETTER_STATUS', 'draft')
+GMAIL_USER             = os.environ.get('GMAIL_USER', '')
+GMAIL_APP_PASSWORD     = os.environ.get('GMAIL_APP_PASSWORD', '')
+EMAIL_TO               = os.environ.get('EMAIL_TO', '')
 SITE_URL               = 'https://jacksmodels.com'
 
 # ── Colors ────────────────────────────────────────────────────────────────────
@@ -790,6 +793,53 @@ def build_html(yesterday_html: str, pick_of_day_html: str, upset_html: str,
 
 # ── Delivery ──────────────────────────────────────────────────────────────────
 
+def _email_operator_on_failure(reason: str, html: str) -> None:
+    """Email the operator with the failure reason and newsletter HTML as attachment.
+
+    Called when a Beehiiv post fails so the HTML can be pasted into Beehiiv manually.
+    Silently skips if Gmail credentials are not set.
+    """
+    if not GMAIL_USER or not GMAIL_APP_PASSWORD or not EMAIL_TO:
+        print('[Newsletter] Operator email skipped — GMAIL_USER/GMAIL_APP_PASSWORD/EMAIL_TO not set.')
+        return
+    import smtplib
+    from email.mime.base import MIMEBase
+    from email.mime.multipart import MIMEMultipart
+    from email.mime.text import MIMEText
+    from email import encoders
+
+    today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    msg            = MIMEMultipart()
+    msg['Subject'] = f'[Newsletter] Beehiiv post failed {today} — {reason[:120]}'
+    msg['From']    = GMAIL_USER
+    msg['To']      = EMAIL_TO
+
+    body = (
+        f'The newsletter could not be posted to Beehiiv automatically.\n\n'
+        f'Reason: {reason}\n\n'
+        f'The newsletter HTML is attached. To send manually:\n'
+        f'  1. Open beehiiv.com and create a new post.\n'
+        f'  2. Switch to the HTML editor and paste the attachment contents.\n'
+        f'  3. Send or schedule as normal.\n'
+    )
+    msg.attach(MIMEText(body, 'plain'))
+
+    att = MIMEBase('text', 'html')
+    att.set_payload(html.encode('utf-8'))
+    encoders.encode_base64(att)
+    att.add_header('Content-Disposition', 'attachment',
+                   filename=f'newsletter_{today}.html')
+    msg.attach(att)
+
+    try:
+        with smtplib.SMTP_SSL('smtp.gmail.com', 465) as server:
+            server.login(GMAIL_USER, GMAIL_APP_PASSWORD)
+            server.sendmail(GMAIL_USER, [EMAIL_TO], msg.as_string())
+        print(f'[Newsletter] Operator email sent -> {EMAIL_TO}')
+    except Exception as exc:
+        print(f'[Newsletter] Operator email failed: {exc}')
+
+
 def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
     if not BEEHIIV_API_KEY or not BEEHIIV_PUBLICATION_ID:
         print('[Newsletter] BEEHIIV_API_KEY or BEEHIIV_PUBLICATION_ID not set — skipping.')
@@ -839,6 +889,7 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
                     ' NEWSLETTER_PROVIDER=none to skip posting and email'
                     ' the HTML to the operator instead.')
         print(f'::error::{msg}')
+        _email_operator_on_failure(msg, html)
         sys.exit(1)
 
 

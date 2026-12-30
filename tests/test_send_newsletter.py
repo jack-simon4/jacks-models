@@ -118,6 +118,80 @@ class TestPostToBeehiiv:
             'urllib.request.urlopen',
             mock.Mock(side_effect=_http_error(403, {'errors': [{'code': 'X'}]})),
         )
+        monkeypatch.setattr(send_newsletter, 'GMAIL_USER', '')
         with pytest.raises(SystemExit):
             send_newsletter.post_to_beehiiv('subj', '<html/>', 'prev')
         # If the exception were re-raised, pytest would see HTTPError not SystemExit
+
+
+# ── Step 2: operator email on failure ─────────────────────────────────────────
+
+class TestEmailOperatorOnFailure:
+
+    def _patch_smtp(self, monkeypatch):
+        smtp_mock = mock.MagicMock()
+        smtp_ctx  = mock.MagicMock()
+        smtp_ctx.__enter__ = mock.Mock(return_value=smtp_mock)
+        smtp_ctx.__exit__  = mock.Mock(return_value=False)
+        monkeypatch.setattr('smtplib.SMTP_SSL', mock.Mock(return_value=smtp_ctx))
+        return smtp_mock
+
+    def _patch_creds(self, monkeypatch):
+        monkeypatch.setattr(send_newsletter, 'GMAIL_USER',         'sender@example.com')
+        monkeypatch.setattr(send_newsletter, 'GMAIL_APP_PASSWORD', 'pw')
+        monkeypatch.setattr(send_newsletter, 'EMAIL_TO',           'operator@example.com')
+
+    def test_skips_when_creds_missing(self, monkeypatch, capsys):
+        monkeypatch.setattr(send_newsletter, 'GMAIL_USER',         '')
+        monkeypatch.setattr(send_newsletter, 'GMAIL_APP_PASSWORD', '')
+        monkeypatch.setattr(send_newsletter, 'EMAIL_TO',           '')
+        send_newsletter._email_operator_on_failure('some reason', '<html/>')
+        out = capsys.readouterr().out
+        assert 'skipped' in out
+
+    def test_sends_email_with_html_attachment(self, monkeypatch, capsys):
+        import email as email_lib
+        from email.header import decode_header
+        self._patch_creds(monkeypatch)
+        smtp_mock = self._patch_smtp(monkeypatch)
+        send_newsletter._email_operator_on_failure('HTTP 403 — FORBIDDEN', '<p>body</p>')
+        smtp_mock.login.assert_called_once()
+        smtp_mock.sendmail.assert_called_once()
+        from_addr, to_list, raw_msg = smtp_mock.sendmail.call_args.args
+        assert 'operator@example.com' in to_list
+        # Attachment filename is in plaintext inside the MIME headers
+        assert 'newsletter_' in raw_msg
+        # Subject contains the error reason (may be q/b encoded)
+        parsed   = email_lib.message_from_string(raw_msg)
+        subj_raw = parsed['Subject']
+        subj     = ''.join(
+            part.decode(enc or 'utf-8') if isinstance(part, bytes) else part
+            for part, enc in decode_header(subj_raw)
+        )
+        assert 'HTTP 403' in subj
+
+    def test_smtp_failure_is_non_fatal(self, monkeypatch, capsys):
+        self._patch_creds(monkeypatch)
+        smtp_ctx = mock.MagicMock()
+        smtp_ctx.__enter__ = mock.Mock(side_effect=OSError('connection refused'))
+        smtp_ctx.__exit__  = mock.Mock(return_value=False)
+        monkeypatch.setattr('smtplib.SMTP_SSL', mock.Mock(return_value=smtp_ctx))
+        # Should not raise
+        send_newsletter._email_operator_on_failure('reason', '<html/>')
+        out = capsys.readouterr().out
+        assert 'failed' in out
+
+    def test_post_failure_triggers_operator_email(self, monkeypatch, capsys):
+        """post_to_beehiiv calls _email_operator_on_failure before exiting."""
+        _patch_keys(monkeypatch)
+        monkeypatch.setattr(
+            'urllib.request.urlopen',
+            mock.Mock(side_effect=_http_error(403, {'errors': [{'code': 'ERR'}]})),
+        )
+        email_calls = []
+        monkeypatch.setattr(send_newsletter, '_email_operator_on_failure',
+                            lambda reason, html: email_calls.append(reason))
+        with pytest.raises(SystemExit):
+            send_newsletter.post_to_beehiiv('subj', '<p>content</p>', 'prev')
+        assert len(email_calls) == 1
+        assert '403' in email_calls[0]
