@@ -10,6 +10,7 @@ import sys
 import io
 import urllib.error
 import unittest.mock as mock
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -190,7 +191,7 @@ class TestEmailOperatorOnFailure:
         )
         email_calls = []
         monkeypatch.setattr(send_newsletter, '_email_operator_on_failure',
-                            lambda reason, html: email_calls.append(reason))
+                            lambda reason, html, **kw: email_calls.append(reason))
         with pytest.raises(SystemExit):
             send_newsletter.post_to_beehiiv('subj', '<p>content</p>', 'prev')
         assert len(email_calls) == 1
@@ -362,7 +363,7 @@ class TestSentRecord:
     def test_sent_record_written_after_successful_post(self, monkeypatch, tmp_path):
         self._mock_main_full(monkeypatch, tmp_path)
         # post_to_beehiiv succeeds (returns normally)
-        monkeypatch.setattr(send_newsletter, 'post_to_beehiiv', lambda *a: None)
+        monkeypatch.setattr(send_newsletter, 'post_to_beehiiv', lambda *a, **kw: None)
         record_calls = []
         monkeypatch.setattr(send_newsletter, '_write_sent_record',
                             lambda db, d: record_calls.append(d))
@@ -373,7 +374,7 @@ class TestSentRecord:
         self._mock_main_full(monkeypatch, tmp_path)
         # post_to_beehiiv raises SystemExit(1) to simulate failure
         monkeypatch.setattr(send_newsletter, 'post_to_beehiiv',
-                            lambda *a: (_ for _ in ()).throw(SystemExit(1)))
+                            lambda *a, **kw: (_ for _ in ()).throw(SystemExit(1)))
         record_calls = []
         monkeypatch.setattr(send_newsletter, '_write_sent_record',
                             lambda db, d: record_calls.append(d))
@@ -392,3 +393,150 @@ class TestSentRecord:
             send_newsletter.main()
         assert exc.value.code == 0
         assert record_calls == []
+
+
+# ── Step 10: per-sport staleness degradation ──────────────────────────────────
+
+class TestStaleSports:
+    """_stale_sports() returns a note for each sport exceeding its threshold."""
+
+    def _write_freshness(self, tmp_path, entries: dict) -> str:
+        import json as _json
+        p = str(tmp_path / 'data-freshness.json')
+        with open(p, 'w') as f:
+            _json.dump(entries, f)
+        return p
+
+    def _ts(self, hours_ago: float) -> str:
+        t = datetime.now(timezone.utc) - timedelta(hours=hours_ago)
+        return t.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+    def test_fresh_sport_not_stale(self, tmp_path):
+        p = self._write_freshness(tmp_path, {
+            'nba_stats': {'lastSuccessAt': self._ts(1), 'rows': 30, 'status': 'ok'},
+        })
+        result = send_newsletter._stale_sports(p)
+        assert 'NBA' not in result
+
+    def test_nba_stale_at_49h(self, tmp_path):
+        p = self._write_freshness(tmp_path, {
+            'nba_stats': {'lastSuccessAt': self._ts(49), 'rows': 30, 'status': 'ok'},
+        })
+        result = send_newsletter._stale_sports(p)
+        assert 'NBA' in result
+        assert 'paused' in result['NBA']
+
+    def test_nhl_stale_threshold_48h(self, tmp_path):
+        p = self._write_freshness(tmp_path, {
+            'nhl_stats': {'lastSuccessAt': self._ts(49), 'rows': 32, 'status': 'ok'},
+        })
+        result = send_newsletter._stale_sports(p)
+        assert 'NHL' in result
+
+    def test_ncaam_stale_threshold_48h(self, tmp_path):
+        p = self._write_freshness(tmp_path, {
+            'ncaam_stats': {'lastSuccessAt': self._ts(50), 'rows': 300, 'status': 'ok'},
+        })
+        assert 'NCAAM' in send_newsletter._stale_sports(p)
+
+    def test_nfl_threshold_is_8_days(self, tmp_path):
+        # 7 days = 168h: should NOT be stale for NFL
+        p1 = self._write_freshness(tmp_path, {
+            'nfl_stats': {'lastSuccessAt': self._ts(168), 'rows': 32, 'status': 'ok'},
+        })
+        assert 'NFL' not in send_newsletter._stale_sports(p1)
+        # 9 days = 216h: should be stale
+        p2 = self._write_freshness(tmp_path, {
+            'nfl_stats': {'lastSuccessAt': self._ts(216), 'rows': 32, 'status': 'ok'},
+        })
+        assert 'NFL' in send_newsletter._stale_sports(p2)
+
+    def test_missing_freshness_file_returns_empty(self, tmp_path):
+        result = send_newsletter._stale_sports(str(tmp_path / 'nonexistent.json'))
+        assert result == {}
+
+    def test_missing_last_success_at_not_flagged(self, tmp_path):
+        """Sport with no timestamp at all should not be flagged as stale."""
+        p = self._write_freshness(tmp_path, {
+            'nba_stats': {'rows': 30, 'status': 'ok'},   # no timestamp
+        })
+        result = send_newsletter._stale_sports(p)
+        assert 'NBA' not in result
+
+
+class TestBuildStaleNotesHtml:
+    def test_empty_list_returns_empty_string(self):
+        assert send_newsletter._build_stale_notes_html([]) == ''
+
+    def test_single_note_included(self):
+        html = send_newsletter._build_stale_notes_html(['NBA picks paused'])
+        assert 'NBA picks paused' in html
+
+    def test_multiple_notes(self):
+        html = send_newsletter._build_stale_notes_html(['NBA picks paused', 'NHL picks paused'])
+        assert 'NBA' in html
+        assert 'NHL' in html
+
+
+class TestStaleIntegration:
+    """main() drops stale sports from picks and treats all-stale as picks_count=0."""
+
+    def _mock_main_full(self, monkeypatch, tmp_path, provider='beehiiv',
+                        by_sport=None, freshness_path=None):
+        monkeypatch.setattr(send_newsletter, 'NEWSLETTER_PROVIDER', provider)
+        monkeypatch.setattr(send_newsletter, 'init_firestore', lambda: (mock.MagicMock(), None))
+        monkeypatch.setattr(send_newsletter, 'fetch_yesterday_games', lambda db, d: [])
+        monkeypatch.setattr(send_newsletter, 'fetch_ats_history', lambda db: {})
+        monkeypatch.setattr(send_newsletter, 'build_yesterday_section', lambda g, d: '')
+        monkeypatch.setattr(send_newsletter, 'load_picks_by_sport',
+                            lambda d: (by_sport or {}, []))
+        monkeypatch.setattr(send_newsletter, 'build_pick_of_day', lambda p: '')
+        monkeypatch.setattr(send_newsletter, 'build_upset_alerts', lambda p: '')
+        monkeypatch.setattr(send_newsletter, 'build_all_sport_picks', lambda b, a: '')
+        monkeypatch.setattr(send_newsletter, 'build_html', lambda *a: '<html/>')
+        monkeypatch.setattr(send_newsletter.os.path, 'dirname', lambda p: str(tmp_path))
+        if freshness_path:
+            monkeypatch.setattr(send_newsletter, '_FRESHNESS_PATH_NL', freshness_path)
+        else:
+            monkeypatch.setattr(send_newsletter, '_FRESHNESS_PATH_NL',
+                                str(tmp_path / 'nonexistent.json'))
+
+    def test_stale_sport_excluded_from_by_sport(self, monkeypatch, tmp_path):
+        import json as _j
+        p = str(tmp_path / 'freshness.json')
+        ts_old = (datetime.now(timezone.utc) - timedelta(hours=100)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        with open(p, 'w') as f:
+            _j.dump({'nba_stats': {'lastSuccessAt': ts_old, 'rows': 30, 'status': 'ok'}}, f)
+
+        by_sport_data = {'NBA': [{'gameId': 'g1'}], 'NFL': [{'gameId': 'g2'}]}
+        self._mock_main_full(monkeypatch, tmp_path, by_sport=by_sport_data, freshness_path=p)
+        monkeypatch.setattr(send_newsletter, 'post_to_beehiiv', lambda *a, **kw: None)
+        monkeypatch.setattr(send_newsletter, '_write_sent_record', lambda db, d: None)
+        captured_by_sport = {}
+
+        def _mock_build(by_sport, ats):
+            captured_by_sport.update(by_sport)
+            return ''
+        monkeypatch.setattr(send_newsletter, 'build_all_sport_picks', _mock_build)
+        send_newsletter.main()
+        assert 'NBA' not in captured_by_sport
+        assert 'NFL' in captured_by_sport
+
+    def test_all_stale_gives_zero_picks_count(self, monkeypatch, tmp_path):
+        import json as _j
+        p = str(tmp_path / 'freshness.json')
+        ts_old = (datetime.now(timezone.utc) - timedelta(hours=100)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        with open(p, 'w') as f:
+            _j.dump({'nba_stats': {'lastSuccessAt': ts_old, 'rows': 30, 'status': 'ok'}}, f)
+
+        by_sport_data = {'NBA': [{'gameId': 'g1'}]}
+        self._mock_main_full(monkeypatch, tmp_path, by_sport=by_sport_data, freshness_path=p)
+
+        preview_texts = []
+        def _mock_post(subject, html, preview, omitted_sports=None):
+            preview_texts.append(preview)
+        monkeypatch.setattr(send_newsletter, 'post_to_beehiiv', _mock_post)
+        monkeypatch.setattr(send_newsletter, '_write_sent_record', lambda db, d: None)
+        send_newsletter.main()
+        # picks_count should be 0 since NBA was the only sport and it's stale
+        assert any('0 picks' in t for t in preview_texts)
