@@ -8,8 +8,8 @@
     "pick": "Louisville",
     "winProb": 0.792,
     "confidence": "Elite",
-    "vegasSpread": 12.5,
-    "spreadEdge": -23.6,
+    "vegasSpread": 14.5,
+    "spreadEdge": -25.6,
     "gameTime": "2026-12-30T16:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
@@ -24,8 +24,8 @@
     "pick": "LSU",
     "winProb": 0.965,
     "confidence": "Elite",
-    "vegasSpread": 7.0,
-    "spreadEdge": 20.6,
+    "vegasSpread": 6.5,
+    "spreadEdge": 21.1,
     "gameTime": "2027-01-03T00:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
@@ -48,22 +48,6 @@
     "rank": 3
   },
   {
-    "gameId": "401874433",
-    "homeTeam": "Louisiana Tech",
-    "awayTeam": "Memphis",
-    "predictedHomeScore": 32.15,
-    "predictedAwayScore": 29.03,
-    "pick": "Louisiana Tech",
-    "winProb": 0.593,
-    "confidence": "Elite",
-    "vegasSpread": -10.5,
-    "spreadEdge": 13.6,
-    "gameTime": "2027-01-02T20:30Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 4
-  },
-  {
     "gameId": "401874321",
     "homeTeam": "Wake Forest",
     "awayTeam": "Texas",
@@ -77,39 +61,23 @@
     "gameTime": "2027-01-02T01:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
+    "rank": 4
+  },
+  {
+    "gameId": "401874433",
+    "homeTeam": "Louisiana Tech",
+    "awayTeam": "Memphis",
+    "predictedHomeScore": 32.15,
+    "predictedAwayScore": 29.03,
+    "pick": "Louisiana Tech",
+    "winProb": 0.593,
+    "confidence": "Elite",
+    "vegasSpread": -10.0,
+    "spreadEdge": 13.1,
+    "gameTime": "2027-01-02T20:30Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
     "rank": 5
-  },
-  {
-    "gameId": "401874425",
-    "homeTeam": "Clemson",
-    "awayTeam": "Oklahoma St",
-    "predictedHomeScore": 26.02,
-    "predictedAwayScore": 34.01,
-    "pick": "Oklahoma St",
-    "winProb": 0.723,
-    "confidence": "Elite",
-    "vegasSpread": 3.0,
-    "spreadEdge": -11.0,
-    "gameTime": "2026-12-29T22:30Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 6
-  },
-  {
-    "gameId": "401874428",
-    "homeTeam": "Kentucky",
-    "awayTeam": "Penn St",
-    "predictedHomeScore": 23.83,
-    "predictedAwayScore": 28.03,
-    "pick": "Penn St",
-    "winProb": 0.623,
-    "confidence": "Elite",
-    "vegasSpread": 5.5,
-    "spreadEdge": -9.7,
-    "gameTime": "2026-12-30T20:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 7
   },
   {
     "gameId": "401874432",
@@ -125,7 +93,7 @@
     "gameTime": "2027-01-02T17:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 8
+    "rank": 6
   },
   {
     "gameId": "401874431",
@@ -141,7 +109,23 @@
     "gameTime": "2027-01-01T00:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 9
+    "rank": 7
+  },
+  {
+    "gameId": "401874428",
+    "homeTeam": "Kentucky",
+    "awayTeam": "Penn St",
+    "predictedHomeScore": 23.83,
+    "predictedAwayScore": 28.03,
+    "pick": "Penn St",
+    "winProb": 0.623,
+    "confidence": "Strong",
+    "vegasSpread": 1.5,
+    "spreadEdge": -5.7,
+    "gameTime": "2026-12-30T20:00Z",
+    "actualHomeScore": null,
+    "actualAwayScore": null,
+    "rank": 8
   },
   {
     "gameId": "401874342",
@@ -157,23 +141,7 @@
     "gameTime": "2027-01-01T21:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 10
-  },
-  {
-    "gameId": "401874426",
-    "homeTeam": "Oregon",
-    "awayTeam": "Houston",
-    "predictedHomeScore": 30.16,
-    "predictedAwayScore": 28.9,
-    "pick": "Oregon",
-    "winProb": 0.538,
-    "confidence": "Lean",
-    "vegasSpread": 4.5,
-    "spreadEdge": -3.2,
-    "gameTime": "2026-12-30T02:00Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 11
+    "rank": 9
   },
   {
     "gameId": "401874320",
@@ -189,23 +157,7 @@
     "gameTime": "2027-01-01T17:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 12
-  },
-  {
-    "gameId": "401874299",
-    "homeTeam": "Utah",
-    "awayTeam": "Miami",
-    "predictedHomeScore": 29.89,
-    "predictedAwayScore": 28.78,
-    "pick": "Utah",
-    "winProb": 0.533,
-    "confidence": "Lean",
-    "vegasSpread": -1.5,
-    "spreadEdge": 2.6,
-    "gameTime": "2026-12-31T00:30Z",
-    "actualHomeScore": null,
-    "actualAwayScore": null,
-    "rank": 13
+    "rank": 10
   },
   {
     "gameId": "401874396",
@@ -221,23 +173,23 @@
     "gameTime": "2026-12-31T19:00Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 14
+    "rank": 11
   },
   {
-    "gameId": "401874424",
-    "homeTeam": "South Carolina",
-    "awayTeam": "E Carolina",
-    "predictedHomeScore": 35.01,
-    "predictedAwayScore": 21.54,
-    "pick": "South Carolina",
-    "winProb": 0.834,
+    "gameId": "401874299",
+    "homeTeam": "Utah",
+    "awayTeam": "Miami",
+    "predictedHomeScore": 29.89,
+    "predictedAwayScore": 28.78,
+    "pick": "Utah",
+    "winProb": 0.533,
     "confidence": "",
-    "vegasSpread": 14.0,
-    "spreadEdge": -0.5,
-    "gameTime": "2026-12-29T19:00Z",
+    "vegasSpread": 1.5,
+    "spreadEdge": -0.4,
+    "gameTime": "2026-12-31T00:30Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 15
+    "rank": 12
   },
   {
     "gameId": "401874430",
@@ -253,6 +205,6 @@
     "gameTime": "2026-12-31T20:45Z",
     "actualHomeScore": null,
     "actualAwayScore": null,
-    "rank": 16
+    "rank": 13
   }
 ]
