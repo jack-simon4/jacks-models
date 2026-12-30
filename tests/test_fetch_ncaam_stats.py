@@ -13,6 +13,7 @@ import os
 import sys
 import types
 import unittest.mock as mock
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -151,3 +152,92 @@ class TestFetchCsv:
         fetch_ncaam_stats.fetch_csv(2027)
         out = capsys.readouterr().out
         assert 'Just a moment' in out
+
+
+# ── _try_storage_fallback ─────────────────────────────────────────────────────
+
+_VALID_CSV = b'Team,AdjO,AdjD,AdjT,Orank,Drank,Trank,HomeAdv\nDuke,120.0,90.0,70.0,1.1,0.9,1.0,3.5\n'
+
+
+def _make_blob_mock(content=_VALID_CSV, updated_ago_secs=3600):
+    blob = mock.MagicMock()
+    blob.download_as_bytes.return_value = content
+    blob.updated = datetime.now(timezone.utc) - timedelta(seconds=updated_ago_secs)
+    blob.reload.return_value = None
+    return blob
+
+
+import types as _types
+
+
+def _make_firebase_mocks(blob=None):
+    """Return (fa_mod, fb_storage_mod, creds_mod) fake firebase_admin modules."""
+    if blob is None:
+        blob = _make_blob_mock()
+    bucket_mock = mock.MagicMock()
+    bucket_mock.blob.return_value = blob
+    fa_mod            = _types.ModuleType('firebase_admin')
+    fa_mod.initialize_app = mock.Mock(return_value=mock.MagicMock())
+    fa_mod.delete_app     = mock.Mock()
+    fa_mod.get_app        = mock.Mock(side_effect=ValueError('no app'))
+    fb_storage_mod        = _types.ModuleType('firebase_admin.storage')
+    fb_storage_mod.bucket = mock.Mock(return_value=bucket_mock)
+    creds_mod             = _types.ModuleType('firebase_admin.credentials')
+    creds_mod.Certificate = mock.Mock(return_value=mock.MagicMock())
+    fa_mod.credentials    = creds_mod
+    fa_mod.storage        = fb_storage_mod
+    return fa_mod, fb_storage_mod, creds_mod
+
+
+class TestTryStorageFallback:
+
+    def test_skips_when_no_service_account(self, monkeypatch, tmp_path, capsys):
+        monkeypatch.setenv('FIREBASE_SERVICE_ACCOUNT', '')
+        result = fetch_ncaam_stats._try_storage_fallback(str(tmp_path / 'out.csv'))
+        assert result is False
+        assert 'not set' in capsys.readouterr().out
+
+    def test_downloads_and_writes_csv(self, monkeypatch, tmp_path):
+        monkeypatch.setenv('FIREBASE_SERVICE_ACCOUNT', '{"type":"service_account"}')
+        fa_mod, fb_storage_mod, creds_mod = _make_firebase_mocks()
+        out_path = str(tmp_path / 'NCAAM-Stats.csv')
+        freshness_calls = []
+        monkeypatch.setattr(fetch_ncaam_stats, 'update_freshness',
+                            lambda k, r, status=None: freshness_calls.append((k, r, status)))
+        with mock.patch.dict('sys.modules', {
+            'firebase_admin':             fa_mod,
+            'firebase_admin.credentials': creds_mod,
+            'firebase_admin.storage':     fb_storage_mod,
+        }):
+            result = fetch_ncaam_stats._try_storage_fallback(out_path)
+        assert result is True
+        assert os.path.exists(out_path)
+        assert any(s == 'fallback_storage' for _, _, s in freshness_calls)
+
+    def test_returns_false_when_blob_content_invalid(self, monkeypatch, tmp_path):
+        monkeypatch.setenv('FIREBASE_SERVICE_ACCOUNT', '{"type":"service_account"}')
+        fa_mod, fb_storage_mod, creds_mod = _make_firebase_mocks(
+            blob=_make_blob_mock(content=b'<html>blocked</html>'),
+        )
+        out_path = str(tmp_path / 'NCAAM-Stats.csv')
+        with mock.patch.dict('sys.modules', {
+            'firebase_admin':             fa_mod,
+            'firebase_admin.credentials': creds_mod,
+            'firebase_admin.storage':     fb_storage_mod,
+        }):
+            result = fetch_ncaam_stats._try_storage_fallback(out_path)
+        assert result is False
+        assert not os.path.exists(out_path)
+
+    def test_returns_false_on_init_exception(self, monkeypatch, tmp_path):
+        monkeypatch.setenv('FIREBASE_SERVICE_ACCOUNT', '{"type":"service_account"}')
+        fa_mod, fb_storage_mod, creds_mod = _make_firebase_mocks()
+        fa_mod.initialize_app.side_effect = RuntimeError('auth failure')
+        out_path = str(tmp_path / 'out.csv')
+        with mock.patch.dict('sys.modules', {
+            'firebase_admin':             fa_mod,
+            'firebase_admin.credentials': creds_mod,
+            'firebase_admin.storage':     fb_storage_mod,
+        }):
+            result = fetch_ncaam_stats._try_storage_fallback(out_path)
+        assert result is False
