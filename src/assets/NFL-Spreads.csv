@@ -1,3 +1,33 @@
 Team,Spread,Opponent,GameTime,IsHome
-Detroit Lions,-7.0,New York Giants,2026-12-29T01:15Z,true
-New York Giants,7.0,Detroit Lions,2026-12-29T01:15Z,false
+Cincinnati Bengals,-10.5,Baltimore Ravens,2027-01-01T01:15Z,true
+Baltimore Ravens,10.5,Cincinnati Bengals,2027-01-01T01:15Z,false
+Jacksonville Jaguars,-6.5,Washington Commanders,2027-01-02T21:30Z,true
+Washington Commanders,6.5,Jacksonville Jaguars,2027-01-02T21:30Z,false
+Los Angeles Chargers,7.5,Kansas City Chiefs,2027-01-03T01:00Z,true
+Kansas City Chiefs,-7.5,Los Angeles Chargers,2027-01-03T01:00Z,false
+Atlanta Falcons,3.0,New Orleans Saints,2027-01-03T18:00Z,true
+New Orleans Saints,-3.0,Atlanta Falcons,2027-01-03T18:00Z,false
+Cleveland Browns,-4.5,Indianapolis Colts,2027-01-03T18:00Z,true
+Indianapolis Colts,4.5,Cleveland Browns,2027-01-03T18:00Z,false
+Dallas Cowboys,-3.5,New York Giants,2027-01-03T18:00Z,true
+New York Giants,3.5,Dallas Cowboys,2027-01-03T18:00Z,false
+Tennessee Titans,2.5,Pittsburgh Steelers,2027-01-03T18:00Z,true
+Pittsburgh Steelers,-2.5,Tennessee Titans,2027-01-03T18:00Z,false
+Miami Dolphins,17.5,Buffalo Bills,2027-01-03T18:00Z,true
+Buffalo Bills,-17.5,Miami Dolphins,2027-01-03T18:00Z,false
+New York Jets,4.5,Minnesota Vikings,2027-01-03T18:00Z,true
+Minnesota Vikings,-4.5,New York Jets,2027-01-03T18:00Z,false
+Tampa Bay Buccaneers,3.5,LAR,2027-01-03T18:00Z,true
+LAR,-3.5,Tampa Bay Buccaneers,2027-01-03T18:00Z,false
+Carolina Panthers,3.5,Seattle Seahawks,2027-01-03T18:00Z,true
+Seattle Seahawks,-3.5,Carolina Panthers,2027-01-03T18:00Z,false
+Arizona Cardinals,6.0,Las Vegas Raiders,2027-01-03T21:05Z,true
+Las Vegas Raiders,-6.0,Arizona Cardinals,2027-01-03T21:05Z,false
+Chicago Bears,-5.5,Detroit Lions,2027-01-03T21:25Z,true
+Detroit Lions,5.5,Chicago Bears,2027-01-03T21:25Z,false
+San Francisco 49ers,-16.5,Philadelphia Eagles,2027-01-03T21:25Z,true
+Philadelphia Eagles,16.5,San Francisco 49ers,2027-01-03T21:25Z,false
+New England Patriots,2.5,Denver Broncos,2027-01-04T01:20Z,true
+Denver Broncos,-2.5,New England Patriots,2027-01-04T01:20Z,false
+Green Bay Packers,-3.5,Houston Texans,2027-01-05T01:15Z,true
+Houston Texans,3.5,Green Bay Packers,2027-01-05T01:15Z,false
