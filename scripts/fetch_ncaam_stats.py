@@ -18,6 +18,7 @@ Column mapping written to CSV:
 import csv
 import io
 import os
+import re
 import sys
 import time
 import requests
@@ -86,13 +87,36 @@ HEADERS = {
         'AppleWebKit/537.36 (KHTML, like Gecko) '
         'Chrome/120.0.0.0 Safari/537.36'
     ),
-    'Accept': 'text/csv,text/plain,*/*',
+    'Accept':          'text/csv,text/plain,*/*',
     'Accept-Language': 'en-US,en;q=0.5',
+    'Referer':         'https://barttorvik.com/',
     # Omit Accept-Encoding so the server sends plain text — requests does not
     # decompress brotli by default, so advertising "br" causes garbled output.
-    'DNT': '1',
+    'DNT':        '1',
     'Connection': 'keep-alive',
 }
+
+
+def _extract_title(html: str) -> str:
+    m = re.search(r'<title[^>]*>(.*?)</title>', html, re.IGNORECASE | re.DOTALL)
+    return m.group(1).strip() if m else ''
+
+
+def _log_bad_response(r, url: str, attempt: int) -> None:
+    ct    = r.headers.get('content-type', '—')
+    srv   = r.headers.get('server', '—')
+    cfray = r.headers.get('cf-ray', '—')
+    loc   = r.headers.get('location', '—')
+    body  = r.content.decode('utf-8', errors='replace')
+    title = _extract_title(body)
+    snip  = body.strip()[:300].replace('\n', ' ')
+    print(
+        f'[NCAAM Stats] Bad response: url={url} attempt={attempt}'
+        f' status={r.status_code} content-type={ct}'
+        + (f' title="{title}"' if title else '')
+        + f'\n  body[:300]: {snip}'
+        f'\n  server={srv} cf-ray={cfray} location={loc}'
+    )
 
 
 def fetch_csv(year: int) -> list[dict]:
@@ -103,25 +127,22 @@ def fetch_csv(year: int) -> list[dict]:
     the data file requests to fail. Direct requests to /{year}_team_results.csv
     work without any prior cookie setup.
     """
-    urls_to_try = [
-        f'https://barttorvik.com/{year}_team_results.csv',
-    ]
-    for url in urls_to_try:
-        for attempt in range(1, 3):
-            try:
-                r = requests.get(url, headers=HEADERS, timeout=30)
-                # Force UTF-8; requests defaults to ISO-8859-1 for text/* when no
-                # charset header is present, which breaks multi-byte team names.
-                text = r.content.decode('utf-8', errors='replace')
-                if r.status_code == 200 and text.strip().startswith('rank'):
-                    rows = list(csv.DictReader(io.StringIO(text)))
-                    print(f'[NCAAM Stats] Downloaded {len(rows)} teams from {url}')
-                    return rows
-                print(f'[NCAAM Stats] Unexpected response from {url} (attempt {attempt}): {text[:80]}')
-            except Exception as exc:
-                print(f'[NCAAM Stats] {url} attempt {attempt} failed: {exc}')
-            if attempt < 2:
-                time.sleep(5)
+    url = f'https://barttorvik.com/{year}_team_results.csv'
+    for attempt in range(1, 4):   # 3 attempts max
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=30)
+            # Force UTF-8; requests defaults to ISO-8859-1 for text/* when no
+            # charset header is present, which breaks multi-byte team names.
+            text = r.content.decode('utf-8', errors='replace')
+            if r.status_code == 200 and text.strip().startswith('rank'):
+                rows = list(csv.DictReader(io.StringIO(text)))
+                print(f'[NCAAM Stats] Downloaded {len(rows)} teams from {url}')
+                return rows
+            _log_bad_response(r, url, attempt)
+        except Exception as exc:
+            print(f'[NCAAM Stats] {url} attempt {attempt} failed: {exc}')
+        if attempt < 3:
+            time.sleep(5)
     return []
 
 
