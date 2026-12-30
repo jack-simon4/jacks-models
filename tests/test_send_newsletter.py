@@ -315,3 +315,80 @@ class TestNoUnconditionalSleep:
             send_newsletter.main()
 
         assert sleep_calls == [], f'Unexpected sleep calls: {sleep_calls}'
+
+
+# ── Step 6: idempotency sent record ───────────────────────────────────────────
+
+class TestSentRecord:
+    """_write_sent_record and integration: written only after a successful post."""
+
+    def test_write_sent_record_calls_firestore_set(self, monkeypatch):
+        doc_mock = mock.MagicMock()
+        coll_mock = mock.MagicMock()
+        coll_mock.document.return_value = doc_mock
+        db_mock = mock.MagicMock()
+        db_mock.collection.return_value = coll_mock
+        send_newsletter._write_sent_record(db_mock, '2026-12-30')
+        db_mock.collection.assert_called_once_with('newsletters')
+        coll_mock.document.assert_called_once_with('2026-12-30')
+        doc_mock.set.assert_called_once()
+        _, kwargs = doc_mock.set.call_args
+        assert kwargs.get('merge') is True
+
+    def test_write_sent_record_skips_when_db_none(self):
+        # Must not raise when db is None
+        send_newsletter._write_sent_record(None, '2026-12-30')
+
+    def test_write_sent_record_non_fatal_on_exception(self, monkeypatch, capsys):
+        db_mock = mock.MagicMock()
+        db_mock.collection.side_effect = RuntimeError('quota exceeded')
+        send_newsletter._write_sent_record(db_mock, '2026-12-30')
+        out = capsys.readouterr().out
+        assert 'sent record' in out
+
+    def _mock_main_full(self, monkeypatch, tmp_path, provider='beehiiv'):
+        monkeypatch.setattr(send_newsletter, 'NEWSLETTER_PROVIDER', provider)
+        monkeypatch.setattr(send_newsletter, 'init_firestore',          lambda: (mock.MagicMock(), None))
+        monkeypatch.setattr(send_newsletter, 'fetch_yesterday_games',   lambda db, d: [])
+        monkeypatch.setattr(send_newsletter, 'fetch_ats_history',       lambda db: {})
+        monkeypatch.setattr(send_newsletter, 'build_yesterday_section', lambda g, d: '')
+        monkeypatch.setattr(send_newsletter, 'load_picks_by_sport',     lambda d: ({}, []))
+        monkeypatch.setattr(send_newsletter, 'build_pick_of_day',       lambda p: '')
+        monkeypatch.setattr(send_newsletter, 'build_upset_alerts',      lambda p: '')
+        monkeypatch.setattr(send_newsletter, 'build_all_sport_picks',   lambda b, a: '')
+        monkeypatch.setattr(send_newsletter, 'build_html',              lambda *a: '<html/>')
+        monkeypatch.setattr(send_newsletter.os.path, 'dirname',         lambda p: str(tmp_path))
+
+    def test_sent_record_written_after_successful_post(self, monkeypatch, tmp_path):
+        self._mock_main_full(monkeypatch, tmp_path)
+        # post_to_beehiiv succeeds (returns normally)
+        monkeypatch.setattr(send_newsletter, 'post_to_beehiiv', lambda *a: None)
+        record_calls = []
+        monkeypatch.setattr(send_newsletter, '_write_sent_record',
+                            lambda db, d: record_calls.append(d))
+        send_newsletter.main()
+        assert len(record_calls) == 1
+
+    def test_sent_record_not_written_on_post_failure(self, monkeypatch, tmp_path):
+        self._mock_main_full(monkeypatch, tmp_path)
+        # post_to_beehiiv raises SystemExit(1) to simulate failure
+        monkeypatch.setattr(send_newsletter, 'post_to_beehiiv',
+                            lambda *a: (_ for _ in ()).throw(SystemExit(1)))
+        record_calls = []
+        monkeypatch.setattr(send_newsletter, '_write_sent_record',
+                            lambda db, d: record_calls.append(d))
+        with pytest.raises(SystemExit) as exc:
+            send_newsletter.main()
+        assert exc.value.code == 1
+        assert record_calls == []
+
+    def test_sent_record_not_written_on_none_provider(self, monkeypatch, tmp_path):
+        self._mock_main_full(monkeypatch, tmp_path, provider='none')
+        monkeypatch.setattr(send_newsletter, '_email_operator_on_failure', lambda *a, **kw: None)
+        record_calls = []
+        monkeypatch.setattr(send_newsletter, '_write_sent_record',
+                            lambda db, d: record_calls.append(d))
+        with pytest.raises(SystemExit) as exc:
+            send_newsletter.main()
+        assert exc.value.code == 0
+        assert record_calls == []

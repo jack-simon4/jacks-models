@@ -897,6 +897,24 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
         sys.exit(1)
 
 
+def _write_sent_record(db, date_str: str) -> None:
+    """Write newsletters/{date_str} to Firestore as the idempotency sent record.
+
+    Only called after a confirmed successful Beehiiv post. Skips silently when
+    db is None (e.g. Firestore not configured).
+    """
+    if db is None:
+        return
+    try:
+        db.collection('newsletters').document(date_str).set({
+            'sent_at':  datetime.now(timezone.utc).isoformat(),
+            'provider': NEWSLETTER_PROVIDER,
+        }, merge=True)
+        print(f'[Newsletter] Sent record written: newsletters/{date_str}')
+    except Exception as exc:
+        print(f'[Newsletter] Could not write sent record: {exc}')
+
+
 def send_test_email(to_addr: str, subject: str, html: str) -> None:
     """Send a preview via Gmail SMTP — does not post to Beehiiv."""
     import smtplib
@@ -942,13 +960,6 @@ def main():
     yest_games  = fetch_yesterday_games(db, yest_et)
     ats_history = fetch_ats_history(db)
 
-    if app is not None:
-        try:
-            import firebase_admin
-            firebase_admin.delete_app(app)
-        except Exception:
-            pass
-
     yesterday_html   = build_yesterday_section(yest_games, yest_et)
     by_sport, all_picks = load_picks_by_sport(today_et)
     pick_of_day_html    = build_pick_of_day(all_picks)
@@ -967,19 +978,28 @@ def main():
                    f" | Today's Top Picks")
     preview     = f"{picks_count} picks today across {len(by_sport)} sports"
 
-    if test_mode:
-        send_test_email('jack.e.simon@gmail.com', subject, html)
-    elif NEWSLETTER_PROVIDER == 'none':
-        today = now_et.strftime('%Y-%m-%d')
-        print(f'[Newsletter] NEWSLETTER_PROVIDER=none — skipping Beehiiv post.')
-        _email_operator_on_failure(
-            'NEWSLETTER_PROVIDER=none — posting intentionally skipped.',
-            html,
-            email_subject=f'[Newsletter] Ready for manual post {today}',
-        )
-        sys.exit(0)
-    else:
-        post_to_beehiiv(subject, html, preview)
+    try:
+        if test_mode:
+            send_test_email('jack.e.simon@gmail.com', subject, html)
+        elif NEWSLETTER_PROVIDER == 'none':
+            print(f'[Newsletter] NEWSLETTER_PROVIDER=none — skipping Beehiiv post.')
+            _email_operator_on_failure(
+                'NEWSLETTER_PROVIDER=none — posting intentionally skipped.',
+                html,
+                email_subject=f'[Newsletter] Ready for manual post {today_et}',
+            )
+            sys.exit(0)
+        else:
+            post_to_beehiiv(subject, html, preview)
+            # Only reached if post succeeded (post_to_beehiiv exits on failure)
+            _write_sent_record(db, today_et)
+    finally:
+        if app is not None:
+            try:
+                import firebase_admin
+                firebase_admin.delete_app(app)
+            except Exception:
+                pass
 
 
 if __name__ == '__main__':
