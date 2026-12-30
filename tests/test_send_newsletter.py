@@ -195,3 +195,94 @@ class TestEmailOperatorOnFailure:
             send_newsletter.post_to_beehiiv('subj', '<p>content</p>', 'prev')
         assert len(email_calls) == 1
         assert '403' in email_calls[0]
+
+
+# ── Step 3: NEWSLETTER_PROVIDER=none ──────────────────────────────────────────
+
+class TestNewsletterProviderNone:
+    """main() with NEWSLETTER_PROVIDER=none: build HTML, email operator, exit 0."""
+
+    def _mock_main_deps(self, monkeypatch):
+        """Patch away Firestore and content-building so main() runs fast."""
+        monkeypatch.setattr(send_newsletter, 'NEWSLETTER_PROVIDER', 'none')
+        monkeypatch.setattr(send_newsletter, 'init_firestore',
+                            lambda: (None, None))
+        monkeypatch.setattr(send_newsletter, 'fetch_yesterday_games',
+                            lambda db, d: [])
+        monkeypatch.setattr(send_newsletter, 'fetch_ats_history',
+                            lambda db: {})
+        monkeypatch.setattr(send_newsletter, 'build_yesterday_section',
+                            lambda g, d: '')
+        monkeypatch.setattr(send_newsletter, 'load_picks_by_sport',
+                            lambda d: ({}, []))
+        monkeypatch.setattr(send_newsletter, 'build_pick_of_day',
+                            lambda picks: '')
+        monkeypatch.setattr(send_newsletter, 'build_upset_alerts',
+                            lambda picks: '')
+        monkeypatch.setattr(send_newsletter, 'build_all_sport_picks',
+                            lambda by_sport, ats: '')
+        monkeypatch.setattr(send_newsletter, 'build_html',
+                            lambda *a: '<html>newsletter</html>')
+
+    def test_none_provider_exits_zero(self, monkeypatch, tmp_path):
+        self._mock_main_deps(monkeypatch)
+        monkeypatch.setattr(send_newsletter, '_email_operator_on_failure',
+                            lambda *a, **kw: None)
+        preview = tmp_path / 'newsletter_preview.html'
+        monkeypatch.setattr(send_newsletter.os.path, 'dirname',
+                            lambda p: str(tmp_path))
+        with pytest.raises(SystemExit) as exc:
+            send_newsletter.main()
+        assert exc.value.code == 0
+
+    def test_none_provider_emails_operator(self, monkeypatch, tmp_path):
+        self._mock_main_deps(monkeypatch)
+        email_calls = []
+        monkeypatch.setattr(send_newsletter, '_email_operator_on_failure',
+                            lambda reason, html, **kw: email_calls.append((reason, kw)))
+        monkeypatch.setattr(send_newsletter.os.path, 'dirname',
+                            lambda p: str(tmp_path))
+        with pytest.raises(SystemExit):
+            send_newsletter.main()
+        assert len(email_calls) == 1
+        _, kw = email_calls[0]
+        assert 'Ready for manual post' in kw.get('email_subject', '')
+
+    def test_none_provider_does_not_call_post_to_beehiiv(self, monkeypatch, tmp_path):
+        self._mock_main_deps(monkeypatch)
+        monkeypatch.setattr(send_newsletter, '_email_operator_on_failure',
+                            lambda *a, **kw: None)
+        post_calls = []
+        monkeypatch.setattr(send_newsletter, 'post_to_beehiiv',
+                            lambda *a: post_calls.append(a))
+        monkeypatch.setattr(send_newsletter.os.path, 'dirname',
+                            lambda p: str(tmp_path))
+        with pytest.raises(SystemExit):
+            send_newsletter.main()
+        assert post_calls == []
+
+    def test_email_subject_override_on_none_path(self, monkeypatch):
+        """_email_operator_on_failure respects email_subject kwarg."""
+        monkeypatch.setattr(send_newsletter, 'GMAIL_USER',         'u@example.com')
+        monkeypatch.setattr(send_newsletter, 'GMAIL_APP_PASSWORD', 'pw')
+        monkeypatch.setattr(send_newsletter, 'EMAIL_TO',           'op@example.com')
+        smtp_mock = mock.MagicMock()
+        smtp_ctx  = mock.MagicMock()
+        smtp_ctx.__enter__ = mock.Mock(return_value=smtp_mock)
+        smtp_ctx.__exit__  = mock.Mock(return_value=False)
+        monkeypatch.setattr('smtplib.SMTP_SSL', mock.Mock(return_value=smtp_ctx))
+        import email as email_lib
+        from email.header import decode_header
+        send_newsletter._email_operator_on_failure(
+            'intentionally skipped',
+            '<html/>',
+            email_subject='[Newsletter] Ready for manual post 2026-12-30',
+        )
+        _, _, raw_msg = smtp_mock.sendmail.call_args.args
+        parsed = email_lib.message_from_string(raw_msg)
+        subj   = ''.join(
+            part.decode(enc or 'utf-8') if isinstance(part, bytes) else part
+            for part, enc in decode_header(parsed['Subject'])
+        )
+        assert 'Ready for manual post' in subj
+        assert 'failed' not in subj

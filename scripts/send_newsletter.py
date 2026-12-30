@@ -33,6 +33,7 @@ ASSETS = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', '
 BEEHIIV_API_KEY        = os.environ.get('BEEHIIV_API_KEY', '')
 BEEHIIV_PUBLICATION_ID = os.environ.get('BEEHIIV_PUBLICATION_ID', '')
 NEWSLETTER_STATUS      = os.environ.get('NEWSLETTER_STATUS', 'draft')
+NEWSLETTER_PROVIDER    = os.environ.get('NEWSLETTER_PROVIDER', 'beehiiv').lower()
 GMAIL_USER             = os.environ.get('GMAIL_USER', '')
 GMAIL_APP_PASSWORD     = os.environ.get('GMAIL_APP_PASSWORD', '')
 EMAIL_TO               = os.environ.get('EMAIL_TO', '')
@@ -793,11 +794,13 @@ def build_html(yesterday_html: str, pick_of_day_html: str, upset_html: str,
 
 # ── Delivery ──────────────────────────────────────────────────────────────────
 
-def _email_operator_on_failure(reason: str, html: str) -> None:
+def _email_operator_on_failure(reason: str, html: str, *,
+                               email_subject: str = None) -> None:
     """Email the operator with the failure reason and newsletter HTML as attachment.
 
-    Called when a Beehiiv post fails so the HTML can be pasted into Beehiiv manually.
-    Silently skips if Gmail credentials are not set.
+    Called when a Beehiiv post fails (or when provider=none) so the HTML can be
+    pasted into Beehiiv manually. Silently skips if Gmail credentials are not set.
+    Pass email_subject to override the default subject line.
     """
     if not GMAIL_USER or not GMAIL_APP_PASSWORD or not EMAIL_TO:
         print('[Newsletter] Operator email skipped — GMAIL_USER/GMAIL_APP_PASSWORD/EMAIL_TO not set.')
@@ -808,9 +811,10 @@ def _email_operator_on_failure(reason: str, html: str) -> None:
     from email.mime.text import MIMEText
     from email import encoders
 
-    today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    today   = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    subject = email_subject or f'[Newsletter] Beehiiv post failed {today} — {reason[:120]}'
     msg            = MIMEMultipart()
-    msg['Subject'] = f'[Newsletter] Beehiiv post failed {today} — {reason[:120]}'
+    msg['Subject'] = subject
     msg['From']    = GMAIL_USER
     msg['To']      = EMAIL_TO
 
@@ -970,6 +974,15 @@ def main():
 
     if test_mode:
         send_test_email('jack.e.simon@gmail.com', subject, html)
+    elif NEWSLETTER_PROVIDER == 'none':
+        today = now_et.strftime('%Y-%m-%d')
+        print(f'[Newsletter] NEWSLETTER_PROVIDER=none — skipping Beehiiv post.')
+        _email_operator_on_failure(
+            'NEWSLETTER_PROVIDER=none — posting intentionally skipped.',
+            html,
+            email_subject=f'[Newsletter] Ready for manual post {today}',
+        )
+        sys.exit(0)
     else:
         post_to_beehiiv(subject, html, preview)
 
