@@ -14,11 +14,20 @@ from datetime import datetime, timedelta, timezone
 FRESHNESS_PATH = os.path.join(os.path.dirname(__file__), 'data-freshness.json')
 STALE_HOURS    = 48   # warn if the entry is older than this
 
-OK_STATUSES = {'ok', 'approximated', 'fallback_prior_season'}
+OK_STATUSES = {'ok', 'approximated', 'fallback_prior_season', 'fallback_storage'}
 
 
-def _age_str(ts_str: str, now: datetime) -> tuple[str, bool]:
-    """Return (human-readable age, is_stale)."""
+def _age_str(entry: dict, now: datetime) -> tuple[str, bool]:
+    """Return (human-readable age, is_stale) using lastSuccessAt for staleness.
+
+    Falls back to checkedAt then legacy timestamp so old entries still work.
+    Age is computed from the last time data was actually fresh, not the last
+    time we checked — so stale_kept entries reveal how long ago the source
+    was reachable, not just the most recent (failed) check.
+    """
+    ts_str = (entry.get('lastSuccessAt')
+              or entry.get('checkedAt')
+              or entry.get('timestamp', ''))
     try:
         ts  = datetime.fromisoformat(ts_str.replace('Z', '+00:00'))
         age = now - ts
@@ -51,8 +60,7 @@ def run(freshness_path: str = FRESHNESS_PATH) -> int:
         entry    = data[key]
         status   = entry.get('status', 'unknown')
         rows     = entry.get('rows', 0)
-        ts_str   = entry.get('timestamp', '')
-        age_str, is_stale = _age_str(ts_str, now)
+        age_str, is_stale = _age_str(entry, now)
 
         is_bad   = status not in OK_STATUSES
         flag     = ''

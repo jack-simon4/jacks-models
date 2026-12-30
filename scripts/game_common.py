@@ -319,8 +319,19 @@ def derive_spread_edge(pred_home: float, pred_away: float, vegas_home) -> 'float
 _FRESHNESS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data-freshness.json')
 
 
+_SUCCESS_STATUSES = frozenset({'ok', 'approximated', 'fallback_storage', 'fallback_prior_season'})
+
+
 def update_freshness(key: str, rows: int, status: str = 'ok', path: str = None) -> None:
     """Write a freshness record so pick scripts and dashboards can detect stale data.
+
+    Schema:
+      checkedAt     — timestamp of this run (always written)
+      lastSuccessAt — timestamp of the last run that actually wrote fresh data
+                      (only updated for success statuses; preserved otherwise)
+      rows          — row count; for stale_kept with rows==0 the existing count
+                      is preserved so staleness is visible
+      status        — 'ok', 'stale_kept', 'partial', 'approximated', etc.
 
     Read-modify-write is atomic via tempfile + os.replace so two scripts updating
     different keys in sequence never clobber each other's data.
@@ -331,11 +342,26 @@ def update_freshness(key: str, rows: int, status: str = 'ok', path: str = None) 
             data = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         data = {}
-    data[key] = {
-        'timestamp': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'rows': rows,
-        'status': status,
+
+    now_str  = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    existing = data.get(key, {})
+
+    # stale_kept with rows=0 means the caller didn't read the existing CSV's count;
+    # preserve the last known count so staleness shows the real magnitude.
+    if status == 'stale_kept' and rows == 0:
+        rows = existing.get('rows', 0)
+
+    entry: dict = {
+        'checkedAt': now_str,
+        'rows':      rows,
+        'status':    status,
     }
+    if status in _SUCCESS_STATUSES:
+        entry['lastSuccessAt'] = now_str
+    elif 'lastSuccessAt' in existing:
+        entry['lastSuccessAt'] = existing['lastSuccessAt']
+
+    data[key] = entry
     dir_ = os.path.dirname(os.path.abspath(fp))
     fd, tmp = tempfile.mkstemp(dir=dir_, suffix='.tmp')
     try:
