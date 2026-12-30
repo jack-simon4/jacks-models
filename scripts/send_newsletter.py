@@ -794,6 +794,7 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
     if not BEEHIIV_API_KEY or not BEEHIIV_PUBLICATION_ID:
         print('[Newsletter] BEEHIIV_API_KEY or BEEHIIV_PUBLICATION_ID not set — skipping.')
         return
+    import urllib.error
     import urllib.request
     url     = f'https://api.beehiiv.com/v2/publications/{BEEHIIV_PUBLICATION_ID}/posts'
     payload = json.dumps({
@@ -815,14 +816,30 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
         method='POST',
     )
     try:
-        import urllib.error
         with urllib.request.urlopen(req) as resp:
             data    = json.loads(resp.read())
             post_id = data.get('data', {}).get('id', '—')
             print(f'[Newsletter] Beehiiv post id={post_id} status={NEWSLETTER_STATUS}')
     except urllib.error.HTTPError as exc:
-        print(f'[Newsletter] Beehiiv error {exc.code}: {exc.read().decode()}')
-        raise
+        body     = exc.read().decode(errors='replace')
+        err_code = ''
+        try:
+            parsed   = json.loads(body)
+            # Beehiiv surfaces errors under 'errors' list or top-level 'error'
+            err_code = (parsed.get('errors', [{}])[0].get('code', '')
+                        or parsed.get('error', ''))
+        except Exception:
+            pass
+        msg = f'Beehiiv HTTP {exc.code}'
+        if err_code:
+            msg += f' — error code: {err_code}'
+        if err_code == 'SEND_API_NOT_ENTERPRISE_PLAN':
+            msg += ('. The Beehiiv send API requires an Enterprise plan.'
+                    ' Upgrade at beehiiv.com/pricing, or set'
+                    ' NEWSLETTER_PROVIDER=none to skip posting and email'
+                    ' the HTML to the operator instead.')
+        print(f'::error::{msg}')
+        sys.exit(1)
 
 
 def send_test_email(to_addr: str, subject: str, html: str) -> None:

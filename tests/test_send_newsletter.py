@@ -1,0 +1,123 @@
+"""
+Tests for send_newsletter.py — growing across steps 1-6.
+
+Step 1: post_to_beehiiv structured error handling.
+"""
+
+import json
+import os
+import sys
+import io
+import urllib.error
+import unittest.mock as mock
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
+import send_newsletter
+
+
+# ── helpers ───────────────────────────────────────────────────────────────────
+
+def _http_error(code: int, body: dict | str) -> urllib.error.HTTPError:
+    if isinstance(body, dict):
+        body = json.dumps(body)
+    return urllib.error.HTTPError(
+        url='https://api.beehiiv.com/test',
+        code=code,
+        msg='Error',
+        hdrs={},
+        fp=io.BytesIO(body.encode()),
+    )
+
+
+def _patch_keys(monkeypatch):
+    monkeypatch.setattr(send_newsletter, 'BEEHIIV_API_KEY',        'test-key')
+    monkeypatch.setattr(send_newsletter, 'BEEHIIV_PUBLICATION_ID', 'pub-123')
+
+
+# ── Step 1: post_to_beehiiv error handling ────────────────────────────────────
+
+class TestPostToBeehiiv:
+
+    def test_skips_when_no_keys(self, monkeypatch, capsys):
+        monkeypatch.setattr(send_newsletter, 'BEEHIIV_API_KEY', '')
+        monkeypatch.setattr(send_newsletter, 'BEEHIIV_PUBLICATION_ID', '')
+        send_newsletter.post_to_beehiiv('subj', '<html/>', 'prev')
+        out = capsys.readouterr().out
+        assert 'skipping' in out
+
+    def test_403_prints_error_annotation_and_exits(self, monkeypatch, capsys):
+        _patch_keys(monkeypatch)
+        monkeypatch.setattr(
+            'urllib.request.urlopen',
+            mock.Mock(side_effect=_http_error(403, {'errors': [{'code': 'FORBIDDEN'}]})),
+        )
+        with pytest.raises(SystemExit) as exc:
+            send_newsletter.post_to_beehiiv('subj', '<html/>', 'prev')
+        assert exc.value.code == 1
+        out = capsys.readouterr().out
+        assert '::error::' in out
+        assert '403' in out
+
+    def test_error_code_included_in_annotation(self, monkeypatch, capsys):
+        _patch_keys(monkeypatch)
+        monkeypatch.setattr(
+            'urllib.request.urlopen',
+            mock.Mock(side_effect=_http_error(422, {'errors': [{'code': 'SOME_CODE'}]})),
+        )
+        with pytest.raises(SystemExit):
+            send_newsletter.post_to_beehiiv('subj', '<html/>', 'prev')
+        out = capsys.readouterr().out
+        assert 'SOME_CODE' in out
+
+    def test_enterprise_plan_error_has_explanation(self, monkeypatch, capsys):
+        _patch_keys(monkeypatch)
+        monkeypatch.setattr(
+            'urllib.request.urlopen',
+            mock.Mock(side_effect=_http_error(
+                403,
+                {'errors': [{'code': 'SEND_API_NOT_ENTERPRISE_PLAN'}]},
+            )),
+        )
+        with pytest.raises(SystemExit):
+            send_newsletter.post_to_beehiiv('subj', '<html/>', 'prev')
+        out = capsys.readouterr().out
+        assert 'Enterprise' in out
+        assert 'NEWSLETTER_PROVIDER=none' in out
+
+    def test_non_json_body_still_prints_error_and_exits(self, monkeypatch, capsys):
+        _patch_keys(monkeypatch)
+        monkeypatch.setattr(
+            'urllib.request.urlopen',
+            mock.Mock(side_effect=_http_error(500, 'Internal Server Error')),
+        )
+        with pytest.raises(SystemExit) as exc:
+            send_newsletter.post_to_beehiiv('subj', '<html/>', 'prev')
+        assert exc.value.code == 1
+        out = capsys.readouterr().out
+        assert '::error::' in out
+        assert '500' in out
+
+    def test_success_prints_post_id(self, monkeypatch, capsys):
+        _patch_keys(monkeypatch)
+        resp_body = json.dumps({'data': {'id': 'post-abc'}}).encode()
+        mock_resp = mock.MagicMock()
+        mock_resp.__enter__ = mock.Mock(return_value=mock_resp)
+        mock_resp.__exit__  = mock.Mock(return_value=False)
+        mock_resp.read      = mock.Mock(return_value=resp_body)
+        monkeypatch.setattr('urllib.request.urlopen', mock.Mock(return_value=mock_resp))
+        send_newsletter.post_to_beehiiv('subj', '<html/>', 'prev')
+        out = capsys.readouterr().out
+        assert 'post-abc' in out
+
+    def test_no_traceback_on_http_error(self, monkeypatch, capsys):
+        """Verify the function exits cleanly without propagating the exception."""
+        _patch_keys(monkeypatch)
+        monkeypatch.setattr(
+            'urllib.request.urlopen',
+            mock.Mock(side_effect=_http_error(403, {'errors': [{'code': 'X'}]})),
+        )
+        with pytest.raises(SystemExit):
+            send_newsletter.post_to_beehiiv('subj', '<html/>', 'prev')
+        # If the exception were re-raised, pytest would see HTTPError not SystemExit
