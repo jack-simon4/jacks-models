@@ -286,3 +286,32 @@ class TestNewsletterProviderNone:
         )
         assert 'Ready for manual post' in subj
         assert 'failed' not in subj
+
+
+# ── Step 5: no unconditional sleep ────────────────────────────────────────────
+
+class TestNoUnconditionalSleep:
+    """main() must not call time.sleep() before Firestore reads."""
+
+    def test_main_does_not_sleep_before_firestore(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(send_newsletter, 'NEWSLETTER_PROVIDER', 'none')
+        monkeypatch.setattr(send_newsletter, 'init_firestore',          lambda: (None, None))
+        monkeypatch.setattr(send_newsletter, 'fetch_yesterday_games',   lambda db, d: [])
+        monkeypatch.setattr(send_newsletter, 'fetch_ats_history',       lambda db: {})
+        monkeypatch.setattr(send_newsletter, 'build_yesterday_section', lambda g, d: '')
+        monkeypatch.setattr(send_newsletter, 'load_picks_by_sport',     lambda d: ({}, []))
+        monkeypatch.setattr(send_newsletter, 'build_pick_of_day',       lambda p: '')
+        monkeypatch.setattr(send_newsletter, 'build_upset_alerts',      lambda p: '')
+        monkeypatch.setattr(send_newsletter, 'build_all_sport_picks',   lambda b, a: '')
+        monkeypatch.setattr(send_newsletter, 'build_html',              lambda *a: '<html/>')
+        monkeypatch.setattr(send_newsletter, '_email_operator_on_failure', lambda *a, **kw: None)
+        monkeypatch.setattr(send_newsletter.os.path, 'dirname',         lambda p: str(tmp_path))
+
+        import time as time_mod
+        sleep_calls = []
+        monkeypatch.setattr(time_mod, 'sleep', lambda s: sleep_calls.append(s))
+
+        with pytest.raises(SystemExit):
+            send_newsletter.main()
+
+        assert sleep_calls == [], f'Unexpected sleep calls: {sleep_calls}'

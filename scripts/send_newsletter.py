@@ -937,11 +937,6 @@ def main():
     yest_et  = (now_et - timedelta(days=1)).strftime('%Y-%m-%d')
     date_hdr = now_et.strftime('%A, %B %d, %Y').replace(' 0', ' ')
 
-    if not test_mode:
-        import time
-        print('[Newsletter] Waiting 90s for Firestore quota to recover…')
-        time.sleep(90)
-
     db, app = init_firestore()
 
     yest_games  = fetch_yesterday_games(db, yest_et)
