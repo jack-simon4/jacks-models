@@ -35,7 +35,11 @@ OUTPUT     = os.path.join(ASSETS, 'ncaaf-picks.json')
 # CFBD API team names → NCAAF-Stats.csv — from game_common
 CFBD_TO_CSV = NCAAF_CFBD_TO_CSV
 
-_cfbd_paused = False   # set to True after first 429; callers check before each request
+_cfbd_paused     = False   # set to True after first 429; callers check before each request
+_cfbd_call_count = 0       # incremented every time _cfbd_get fires; printed at end of run
+
+SCHEDULE_CACHE_PATH = os.path.join(os.path.dirname(__file__), 'ncaaf-schedule-cache.json')
+NCAAF_BACKFILL      = os.environ.get('NCAAF_BACKFILL', '').lower() == 'true'
 
 
 def _log_cfbd_error(resp, label: str) -> None:
@@ -55,9 +59,10 @@ def _cfbd_get(url: str, params: dict, label: str) -> tuple:
     GET from CFBD API with diagnostic logging.
     Returns (response_object, ok: bool).  Sets _cfbd_paused on 429.
     """
-    global _cfbd_paused
+    global _cfbd_paused, _cfbd_call_count
     if _cfbd_paused:
         return None, False
+    _cfbd_call_count += 1
     headers = {'Authorization': f'Bearer {API_KEY}'}
     try:
         resp = requests.get(url, params=params, headers=headers, timeout=15)
@@ -280,6 +285,37 @@ def fetch_schedule_espn(weeks: list) -> list:
 
     print(f'[NCAAF ESPN] Fetched {len(games)} total games.')
     return games
+
+
+def _load_schedule_cache(year: int, weeks: list) -> list | None:
+    """Return cached games if year/weeks match, else None."""
+    try:
+        with open(SCHEDULE_CACHE_PATH, encoding='utf-8') as f:
+            data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+    if data.get('year') != year or data.get('weeks') != list(weeks):
+        print('[NCAAF] Schedule cache year/weeks mismatch — ignoring cache.')
+        return None
+    games = data.get('games') or []
+    if not games:
+        return None
+    print(f'[NCAAF] Cache hit: {len(games)} games (fetched {data.get("fetchedAt", "?")})')
+    return games
+
+
+def _save_schedule_cache(year: int, weeks: list, games: list) -> None:
+    try:
+        with open(SCHEDULE_CACHE_PATH, 'w', encoding='utf-8') as f:
+            json.dump({
+                'year':      year,
+                'weeks':     list(weeks),
+                'fetchedAt': datetime.now(timezone.utc).isoformat(),
+                'games':     games,
+            }, f)
+        print(f'[NCAAF] Schedule cache written ({len(games)} games).')
+    except Exception as exc:
+        print(f'[NCAAF] Could not write schedule cache: {exc}')
 
 
 def current_ncaaf_weeks(now: datetime) -> list:
@@ -598,14 +634,27 @@ def generate_ncaaf_picks():
     now        = datetime.now(timezone.utc)
     year       = now.year if now.month >= 8 else now.year - 1
     weeks      = current_ncaaf_weeks(now)
-    games      = fetch_schedule(year, weeks)
-    if not games or _cfbd_paused:
-        print('[NCAAF] CFBD returned no games (or rate-limited) — trying ESPN fallback.')
-        games = fetch_schedule_espn(weeks)
+
+    # Schedule: use cache on normal days; CFBD only on backfill or cache miss
+    games = None
+    if not NCAAF_BACKFILL:
+        games = _load_schedule_cache(year, weeks)
+
+    if games is None:
+        games = fetch_schedule(year, weeks)
+        if games and not _cfbd_paused:
+            _save_schedule_cache(year, weeks, games)
+        if not games or _cfbd_paused:
+            print('[NCAAF] CFBD returned no games (or rate-limited) — trying ESPN fallback.')
+            games = fetch_schedule_espn(weeks)
+
     if not games:
         print('[NCAAF] No games from any source — keeping existing picks unchanged.')
+        print(f'[NCAAF Picks] CFBD calls this run: {_cfbd_call_count}')
         return
-    lines_map  = load_lines(year, weeks)
+
+    # Lines: CFBD only on backfill; ESPN is free and needs no key
+    lines_map  = load_lines(year, weeks) if NCAAF_BACKFILL else {}
     espn_lines = load_espn_lines_ncaaf()
     window_end = now + timedelta(days=10)
 
@@ -711,3 +760,4 @@ def generate_ncaaf_picks():
 
 if __name__ == '__main__':
     generate_ncaaf_picks()
+    print(f'[NCAAF Picks] CFBD calls this run: {_cfbd_call_count}')

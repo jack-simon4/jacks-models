@@ -18,16 +18,19 @@ Column mapping written to CSV:
 import csv
 import io
 import os
+import re
 import sys
 import time
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from game_common import check_row_regression, update_freshness
 
-ASSETS = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
-OUTPUT = os.path.join(ASSETS, 'NCAAM-Stats.csv')
+ASSETS            = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', 'assets'))
+OUTPUT            = os.path.join(ASSETS, 'NCAAM-Stats.csv')
+BUCKET            = 'jesimon4-scoreboard.firebasestorage.app'
+STORAGE_BLOB_NAME = 'NCAAM-Stats.csv'
 
 # Season year (second year of the season, e.g. 2027 for 2026-27)
 def season_year() -> int:
@@ -86,13 +89,36 @@ HEADERS = {
         'AppleWebKit/537.36 (KHTML, like Gecko) '
         'Chrome/120.0.0.0 Safari/537.36'
     ),
-    'Accept': 'text/csv,text/plain,*/*',
+    'Accept':          'text/csv,text/plain,*/*',
     'Accept-Language': 'en-US,en;q=0.5',
+    'Referer':         'https://barttorvik.com/',
     # Omit Accept-Encoding so the server sends plain text — requests does not
     # decompress brotli by default, so advertising "br" causes garbled output.
-    'DNT': '1',
+    'DNT':        '1',
     'Connection': 'keep-alive',
 }
+
+
+def _extract_title(html: str) -> str:
+    m = re.search(r'<title[^>]*>(.*?)</title>', html, re.IGNORECASE | re.DOTALL)
+    return m.group(1).strip() if m else ''
+
+
+def _log_bad_response(r, url: str, attempt: int) -> None:
+    ct    = r.headers.get('content-type', '—')
+    srv   = r.headers.get('server', '—')
+    cfray = r.headers.get('cf-ray', '—')
+    loc   = r.headers.get('location', '—')
+    body  = r.content.decode('utf-8', errors='replace')
+    title = _extract_title(body)
+    snip  = body.strip()[:300].replace('\n', ' ')
+    print(
+        f'[NCAAM Stats] Bad response: url={url} attempt={attempt}'
+        f' status={r.status_code} content-type={ct}'
+        + (f' title="{title}"' if title else '')
+        + f'\n  body[:300]: {snip}'
+        f'\n  server={srv} cf-ray={cfray} location={loc}'
+    )
 
 
 def fetch_csv(year: int) -> list[dict]:
@@ -103,26 +129,103 @@ def fetch_csv(year: int) -> list[dict]:
     the data file requests to fail. Direct requests to /{year}_team_results.csv
     work without any prior cookie setup.
     """
-    urls_to_try = [
-        f'https://barttorvik.com/{year}_team_results.csv',
-    ]
-    for url in urls_to_try:
-        for attempt in range(1, 3):
-            try:
-                r = requests.get(url, headers=HEADERS, timeout=30)
-                # Force UTF-8; requests defaults to ISO-8859-1 for text/* when no
-                # charset header is present, which breaks multi-byte team names.
-                text = r.content.decode('utf-8', errors='replace')
-                if r.status_code == 200 and text.strip().startswith('rank'):
-                    rows = list(csv.DictReader(io.StringIO(text)))
-                    print(f'[NCAAM Stats] Downloaded {len(rows)} teams from {url}')
-                    return rows
-                print(f'[NCAAM Stats] Unexpected response from {url} (attempt {attempt}): {text[:80]}')
-            except Exception as exc:
-                print(f'[NCAAM Stats] {url} attempt {attempt} failed: {exc}')
-            if attempt < 2:
-                time.sleep(5)
+    url = f'https://barttorvik.com/{year}_team_results.csv'
+    for attempt in range(1, 4):   # 3 attempts max
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=30)
+            # Force UTF-8; requests defaults to ISO-8859-1 for text/* when no
+            # charset header is present, which breaks multi-byte team names.
+            text = r.content.decode('utf-8', errors='replace')
+            if r.status_code == 200 and text.strip().startswith('rank'):
+                rows = list(csv.DictReader(io.StringIO(text)))
+                print(f'[NCAAM Stats] Downloaded {len(rows)} teams from {url}')
+                return rows
+            _log_bad_response(r, url, attempt)
+        except Exception as exc:
+            print(f'[NCAAM Stats] {url} attempt {attempt} failed: {exc}')
+        if attempt < 3:
+            time.sleep(5)
     return []
+
+
+def _try_storage_fallback(output_path: str = None) -> bool:
+    """Download NCAAM-Stats.csv from Firebase Storage as a fallback when Barttorvik fails.
+
+    Uses the CSV only if it is newer than the existing local file (or if no local file exists).
+    Returns True and writes output_path on success; False otherwise.
+    Status written: 'fallback_storage'.
+    """
+    output_path = output_path or OUTPUT
+    sa_json     = os.environ.get('FIREBASE_SERVICE_ACCOUNT', '')
+    if not sa_json:
+        print('[NCAAM Stats] FIREBASE_SERVICE_ACCOUNT not set — no storage fallback.')
+        return False
+    try:
+        import json as _json
+        import firebase_admin
+        from firebase_admin import credentials, storage as fb_storage
+    except ImportError:
+        print('[NCAAM Stats] firebase-admin not installed — no storage fallback.')
+        return False
+
+    app = None
+    try:
+        app_name = '__ncaam_fallback__'
+        try:
+            cred = credentials.Certificate(_json.loads(sa_json))
+            app  = firebase_admin.initialize_app(cred, {'storageBucket': BUCKET}, name=app_name)
+        except ValueError:
+            app = firebase_admin.get_app(app_name)
+        bucket = fb_storage.bucket(app=app)
+        blob   = bucket.blob(STORAGE_BLOB_NAME)
+        blob.reload()
+        storage_updated = blob.updated   # datetime | None
+    except Exception as exc:
+        print(f'[NCAAM Stats] Storage fallback init failed: {exc}')
+        if app is not None:
+            try:
+                firebase_admin.delete_app(app)
+            except Exception:
+                pass
+        return False
+
+    # Skip if the local file is already newer than the storage blob
+    if storage_updated and os.path.exists(output_path):
+        local_mtime = datetime.fromtimestamp(os.path.getmtime(output_path), tz=timezone.utc)
+        if local_mtime >= storage_updated:
+            print('[NCAAM Stats] Local CSV is up-to-date — skipping storage fallback.')
+            try:
+                firebase_admin.delete_app(app)
+            except Exception:
+                pass
+            return False
+
+    try:
+        content = blob.download_as_bytes()
+    except Exception as exc:
+        print(f'[NCAAM Stats] Storage fallback download failed: {exc}')
+        try:
+            firebase_admin.delete_app(app)
+        except Exception:
+            pass
+        return False
+
+    try:
+        firebase_admin.delete_app(app)
+    except Exception:
+        pass
+
+    text = content.decode('utf-8', errors='replace')
+    if not text.strip().startswith('Team'):
+        print('[NCAAM Stats] Storage blob does not look like NCAAM-Stats.csv — skipping fallback.')
+        return False
+
+    with open(output_path, 'wb') as f:
+        f.write(content)
+    rows = max(0, sum(1 for _ in text.splitlines()) - 1)
+    update_freshness('ncaam_stats', rows, status='fallback_storage')
+    print(f'[NCAAM Stats] Used storage fallback — {rows} teams.')
+    return True
 
 
 def main():
@@ -131,6 +234,9 @@ def main():
 
     rows = fetch_csv(year)
     if not rows:
+        # Try Firebase Storage fallback before giving up
+        if _try_storage_fallback():
+            sys.exit(0)
         # Barttorvik blocks GitHub Actions IPs; keep the existing CSV rather than failing the workflow.
         if os.path.exists(OUTPUT):
             update_freshness('ncaam_stats', 0, status='stale_kept')

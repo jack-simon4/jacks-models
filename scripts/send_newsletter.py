@@ -33,6 +33,10 @@ ASSETS = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'src', '
 BEEHIIV_API_KEY        = os.environ.get('BEEHIIV_API_KEY', '')
 BEEHIIV_PUBLICATION_ID = os.environ.get('BEEHIIV_PUBLICATION_ID', '')
 NEWSLETTER_STATUS      = os.environ.get('NEWSLETTER_STATUS', 'draft')
+NEWSLETTER_PROVIDER    = os.environ.get('NEWSLETTER_PROVIDER', 'beehiiv').lower()
+GMAIL_USER             = os.environ.get('GMAIL_USER', '')
+GMAIL_APP_PASSWORD     = os.environ.get('GMAIL_APP_PASSWORD', '')
+EMAIL_TO               = os.environ.get('EMAIL_TO', '')
 SITE_URL               = 'https://jacksmodels.com'
 
 # ── Colors ────────────────────────────────────────────────────────────────────
@@ -51,6 +55,25 @@ SPORT_ICONS = {
     'NFL': '🏈', 'NBA': '🏀', 'NHL': '🏒',
     'NCAAM': '🏀', 'NCAAF': '🏈', 'Soccer': '⚽', 'MLB': '⚾',
 }
+
+# Maps pick-sport name → freshness key (matches game_common.update_freshness key)
+SPORT_FRESHNESS_KEY = {
+    'NFL':   'nfl_stats',
+    'NBA':   'nba_stats',
+    'NHL':   'nhl_stats',
+    'NCAAM': 'ncaam_stats',
+    'NCAAF': 'ncaaf_stats',
+}
+# Hours until a sport's picks are dropped from the newsletter
+SPORT_STALE_THRESHOLD_HOURS = {
+    'NFL':   8 * 24,   # 8 days (NFL is weekly)
+    'NBA':   48,
+    'NHL':   48,
+    'NCAAM': 48,
+    'NCAAF': 8 * 24,
+}
+
+_FRESHNESS_PATH_NL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data-freshness.json')
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -788,12 +811,124 @@ def build_html(yesterday_html: str, pick_of_day_html: str, upset_html: str,
 </body>
 </html>"""
 
+# ── Per-sport staleness ───────────────────────────────────────────────────────
+
+def _stale_sports(freshness_path: str = None) -> dict[str, str]:
+    """Return {sport: human-readable note} for sports whose stats exceed the stale threshold.
+
+    Uses lastSuccessAt (falling back to checkedAt/timestamp) for the comparison.
+    Returns empty dict when the freshness file is missing (don't block anything).
+    """
+    path = freshness_path or _FRESHNESS_PATH_NL
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+    now   = datetime.now(timezone.utc)
+    stale = {}
+    for sport, key in SPORT_FRESHNESS_KEY.items():
+        entry     = data.get(key, {})
+        threshold = SPORT_STALE_THRESHOLD_HOURS.get(sport, 48)
+        ts_str    = (entry.get('lastSuccessAt') or entry.get('checkedAt') or entry.get('timestamp', ''))
+        if not ts_str:
+            continue
+        try:
+            ts  = datetime.fromisoformat(ts_str.replace('Z', '+00:00'))
+            age = now - ts
+            if age > timedelta(hours=threshold):
+                h = int(age.total_seconds() // 3600)
+                stale[sport] = (f'{sport} picks paused: stats last updated {h}h ago'
+                                f' (source unavailable)')
+        except Exception:
+            pass
+    return stale
+
+
+def _build_stale_notes_html(notes: list) -> str:
+    if not notes:
+        return ''
+    items = ''.join(
+        f'<li style="margin:4px 0;color:{MUTED};font-size:14px">{n}</li>'
+        for n in notes
+    )
+    return (
+        f'<div style="margin:16px 0;padding:12px 16px;'
+        f'background:{SUBTLE};border-left:3px solid {GOLD};border-radius:4px;">'
+        f'<ul style="margin:0;padding-left:20px">{items}</ul>'
+        f'</div>'
+    )
+
+
 # ── Delivery ──────────────────────────────────────────────────────────────────
 
-def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
+def _email_operator_on_failure(reason: str, html: str, *,
+                               email_subject: str = None,
+                               omitted_sports: list = None) -> None:
+    """Email the operator with the failure reason and newsletter HTML as attachment.
+
+    Called when a Beehiiv post fails (or when provider=none) so the HTML can be
+    pasted into Beehiiv manually. Silently skips if Gmail credentials are not set.
+    Pass email_subject to override the default subject line.
+    Pass omitted_sports to list sports dropped due to staleness.
+    """
+    if not GMAIL_USER or not GMAIL_APP_PASSWORD or not EMAIL_TO:
+        print('[Newsletter] Operator email skipped — GMAIL_USER/GMAIL_APP_PASSWORD/EMAIL_TO not set.')
+        return
+    import smtplib
+    from email.mime.base import MIMEBase
+    from email.mime.multipart import MIMEMultipart
+    from email.mime.text import MIMEText
+    from email import encoders
+
+    today   = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    subject = email_subject or f'[Newsletter] Beehiiv post failed {today} — {reason[:120]}'
+    msg            = MIMEMultipart()
+    msg['Subject'] = subject
+    msg['From']    = GMAIL_USER
+    msg['To']      = EMAIL_TO
+
+    omit_section = ''
+    if omitted_sports:
+        omit_section = (
+            '\nOmitted sports (stale data):\n'
+            + ''.join(f'  • {n}\n' for n in omitted_sports)
+        )
+
+    body = (
+        f'The newsletter could not be posted to Beehiiv automatically.\n\n'
+        f'Reason: {reason}\n'
+        f'{omit_section}\n'
+        f'The newsletter HTML is attached. To send manually:\n'
+        f'  1. Open beehiiv.com and create a new post.\n'
+        f'  2. Switch to the HTML editor and paste the attachment contents.\n'
+        f'  3. Send or schedule as normal.\n'
+    )
+    msg.attach(MIMEText(body, 'plain'))
+
+    att = MIMEBase('text', 'html')
+    att.set_payload(html.encode('utf-8'))
+    encoders.encode_base64(att)
+    att.add_header('Content-Disposition', 'attachment',
+                   filename=f'newsletter_{today}.html')
+    msg.attach(att)
+
+    try:
+        with smtplib.SMTP_SSL('smtp.gmail.com', 465) as server:
+            server.login(GMAIL_USER, GMAIL_APP_PASSWORD)
+            server.sendmail(GMAIL_USER, [EMAIL_TO], msg.as_string())
+        print(f'[Newsletter] Operator email sent -> {EMAIL_TO}')
+    except Exception as exc:
+        print(f'[Newsletter] Operator email failed: {exc}')
+
+
+def post_to_beehiiv(subject: str, html: str, preview: str,
+                    omitted_sports: list = None) -> None:
     if not BEEHIIV_API_KEY or not BEEHIIV_PUBLICATION_ID:
         print('[Newsletter] BEEHIIV_API_KEY or BEEHIIV_PUBLICATION_ID not set — skipping.')
         return
+    import urllib.error
     import urllib.request
     url     = f'https://api.beehiiv.com/v2/publications/{BEEHIIV_PUBLICATION_ID}/posts'
     payload = json.dumps({
@@ -815,14 +950,49 @@ def post_to_beehiiv(subject: str, html: str, preview: str) -> None:
         method='POST',
     )
     try:
-        import urllib.error
         with urllib.request.urlopen(req) as resp:
             data    = json.loads(resp.read())
             post_id = data.get('data', {}).get('id', '—')
             print(f'[Newsletter] Beehiiv post id={post_id} status={NEWSLETTER_STATUS}')
     except urllib.error.HTTPError as exc:
-        print(f'[Newsletter] Beehiiv error {exc.code}: {exc.read().decode()}')
-        raise
+        body     = exc.read().decode(errors='replace')
+        err_code = ''
+        try:
+            parsed   = json.loads(body)
+            # Beehiiv surfaces errors under 'errors' list or top-level 'error'
+            err_code = (parsed.get('errors', [{}])[0].get('code', '')
+                        or parsed.get('error', ''))
+        except Exception:
+            pass
+        msg = f'Beehiiv HTTP {exc.code}'
+        if err_code:
+            msg += f' — error code: {err_code}'
+        if err_code == 'SEND_API_NOT_ENTERPRISE_PLAN':
+            msg += ('. The Beehiiv send API requires an Enterprise plan.'
+                    ' Upgrade at beehiiv.com/pricing, or set'
+                    ' NEWSLETTER_PROVIDER=none to skip posting and email'
+                    ' the HTML to the operator instead.')
+        print(f'::error::{msg}')
+        _email_operator_on_failure(msg, html, omitted_sports=omitted_sports)
+        sys.exit(1)
+
+
+def _write_sent_record(db, date_str: str) -> None:
+    """Write newsletters/{date_str} to Firestore as the idempotency sent record.
+
+    Only called after a confirmed successful Beehiiv post. Skips silently when
+    db is None (e.g. Firestore not configured).
+    """
+    if db is None:
+        return
+    try:
+        db.collection('newsletters').document(date_str).set({
+            'sent_at':  datetime.now(timezone.utc).isoformat(),
+            'provider': NEWSLETTER_PROVIDER,
+        }, merge=True)
+        print(f'[Newsletter] Sent record written: newsletters/{date_str}')
+    except Exception as exc:
+        print(f'[Newsletter] Could not write sent record: {exc}')
 
 
 def send_test_email(to_addr: str, subject: str, html: str) -> None:
@@ -865,28 +1035,29 @@ def main():
     yest_et  = (now_et - timedelta(days=1)).strftime('%Y-%m-%d')
     date_hdr = now_et.strftime('%A, %B %d, %Y').replace(' 0', ' ')
 
-    if not test_mode:
-        import time
-        print('[Newsletter] Waiting 90s for Firestore quota to recover…')
-        time.sleep(90)
-
     db, app = init_firestore()
 
     yest_games  = fetch_yesterday_games(db, yest_et)
     ats_history = fetch_ats_history(db)
 
-    if app is not None:
-        try:
-            import firebase_admin
-            firebase_admin.delete_app(app)
-        except Exception:
-            pass
-
     yesterday_html   = build_yesterday_section(yest_games, yest_et)
     by_sport, all_picks = load_picks_by_sport(today_et)
+
+    # Drop sports whose stats are too stale
+    stale   = _stale_sports()
+    omitted = []
+    for sport, note in stale.items():
+        if sport in by_sport:
+            del by_sport[sport]
+            omitted.append(note)
+            print(f'::warning::[Newsletter] {note}')
+    if omitted:
+        all_picks = [p for picks_list in by_sport.values() for p in picks_list]
+
     pick_of_day_html    = build_pick_of_day(all_picks)
     upset_html          = build_upset_alerts(all_picks)
     sport_picks_html    = build_all_sport_picks(by_sport, ats_history)
+    sport_picks_html   += _build_stale_notes_html(omitted)
 
     html = build_html(yesterday_html, pick_of_day_html, upset_html, sport_picks_html, date_hdr)
 
@@ -900,10 +1071,29 @@ def main():
                    f" | Today's Top Picks")
     preview     = f"{picks_count} picks today across {len(by_sport)} sports"
 
-    if test_mode:
-        send_test_email('jack.e.simon@gmail.com', subject, html)
-    else:
-        post_to_beehiiv(subject, html, preview)
+    try:
+        if test_mode:
+            send_test_email('jack.e.simon@gmail.com', subject, html)
+        elif NEWSLETTER_PROVIDER == 'none':
+            print(f'[Newsletter] NEWSLETTER_PROVIDER=none — skipping Beehiiv post.')
+            _email_operator_on_failure(
+                'NEWSLETTER_PROVIDER=none — posting intentionally skipped.',
+                html,
+                email_subject=f'[Newsletter] Ready for manual post {today_et}',
+                omitted_sports=omitted or None,
+            )
+            sys.exit(0)
+        else:
+            post_to_beehiiv(subject, html, preview, omitted_sports=omitted or None)
+            # Only reached if post succeeded (post_to_beehiiv exits on failure)
+            _write_sent_record(db, today_et)
+    finally:
+        if app is not None:
+            try:
+                import firebase_admin
+                firebase_admin.delete_app(app)
+            except Exception:
+                pass
 
 
 if __name__ == '__main__':

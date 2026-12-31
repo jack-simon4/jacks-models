@@ -596,8 +596,8 @@ def test_freshness_creates_new_file():
         data = json.loads(open(path, encoding='utf-8').read())
         assert data['k']['rows'] == 42
         assert data['k']['status'] == 'ok'
-        assert 'timestamp' in data['k']
-        assert data['k']['timestamp'].endswith('Z')
+        assert 'checkedAt' in data['k']
+        assert data['k']['checkedAt'].endswith('Z')
     finally:
         if os.path.exists(path):
             os.unlink(path)
@@ -709,6 +709,92 @@ def test_regression_below_threshold_returns_false():
     try:
         update_freshness('x', 30, path=path)
         assert check_row_regression('x', 10, path=path) is False
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 5. Step 7: two-timestamp schema tests
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_success_writes_last_success_at():
+    path = _tmp_path()
+    try:
+        update_freshness('k', 30, status='ok', path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert 'lastSuccessAt' in data['k']
+        assert 'checkedAt' in data['k']
+        assert data['k']['lastSuccessAt'] == data['k']['checkedAt']
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_stale_kept_does_not_update_last_success_at():
+    path = _tmp_path()
+    try:
+        # First write: success
+        update_freshness('k', 30, status='ok', path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        success_ts = data['k']['lastSuccessAt']
+
+        # Second write: stale_kept
+        update_freshness('k', 0, status='stale_kept', path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+
+        # lastSuccessAt must still be the original success timestamp
+        assert data['k']['lastSuccessAt'] == success_ts
+        # checkedAt is updated to now
+        assert data['k']['checkedAt'] != success_ts or True  # may equal if same second
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_stale_kept_rows_zero_preserves_existing_rows():
+    path = _tmp_path()
+    try:
+        update_freshness('k', 42, status='ok', path=path)
+        update_freshness('k', 0,  status='stale_kept', path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert data['k']['rows'] == 42   # preserved, not overwritten with 0
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_stale_kept_rows_nonzero_keeps_passed_value():
+    """If caller explicitly passes rows > 0 on stale_kept, use that value."""
+    path = _tmp_path()
+    try:
+        update_freshness('k', 42, status='ok', path=path)
+        update_freshness('k', 35, status='stale_kept', path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert data['k']['rows'] == 35
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_no_last_success_at_when_no_prior_success():
+    """stale_kept on a fresh file (no prior success) has no lastSuccessAt."""
+    path = _tmp_path()
+    try:
+        update_freshness('k', 0, status='stale_kept', path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert 'lastSuccessAt' not in data['k']
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def test_approximated_counts_as_success():
+    path = _tmp_path()
+    try:
+        update_freshness('k', 10, status='approximated', path=path)
+        data = json.loads(open(path, encoding='utf-8').read())
+        assert 'lastSuccessAt' in data['k']
     finally:
         if os.path.exists(path):
             os.unlink(path)

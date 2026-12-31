@@ -49,3 +49,9 @@ __pycache__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Firebase CLI local hosting cache (generated artifact, not part of build)
+.firebase/
+
+# Newsletter HTML preview (written at runtime by send_newsletter.py)
+scripts/newsletter_preview.html
