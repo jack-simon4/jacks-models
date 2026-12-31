@@ -159,14 +159,7 @@ jobs:
             git commit -m "chore: auto-update stats $(date -u +%Y-%m-%d)"
             echo "Changed files:"
             git diff HEAD~1 --name-only
-            # Retry push up to 3 times to handle concurrent push races
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main
-              git push origin HEAD:main && { echo "Push succeeded on attempt $attempt."; break; }
-              echo "Push attempt $attempt failed; will retry..."
-              sleep 10
-            done
+            bash scripts/ci_push.sh
           fi
 
       # ── Upload freshness data for job 2 ─────────────────────────────────────
@@ -329,14 +322,7 @@ jobs:
             git commit -m "chore: auto-update picks $(date -u +%Y-%m-%d)"
             echo "Changed files:"
             git diff HEAD~1 --name-only
-            # Retry push up to 3 times to handle concurrent push races
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main
-              git push origin HEAD:main && { echo "Push succeeded on attempt $attempt."; break; }
-              echo "Push attempt $attempt failed; will retry..."
-              sleep 10
-            done
+            bash scripts/ci_push.sh
           fi
 
       # ── Build + deploy ────────────────────────────────────────────────────
@@ -353,6 +339,7 @@ jobs:
         run: npm run prerender
 
       - name: Deploy to Firebase Hosting
+        if: github.ref == 'refs/heads/main'
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
         run: |
