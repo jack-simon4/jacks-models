@@ -21,6 +21,14 @@ on:
         options:
           - beehiiv
           - none
+      ncaaf_backfill:
+        description: 'Force NCAAF schedule/results refresh via CFBD API'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 # Prevent two runs from stepping on each other.
 # cancel-in-progress: false → queue the new run rather than cancelling the
@@ -116,6 +124,7 @@ jobs:
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+          NCAAF_BACKFILL: ${{ github.event.inputs.ncaaf_backfill || 'false' }}
         run: python scripts/update_ncaaf_results.py
 
       # ── Soccer / EPL ────────────────────────────────────────────────────────
@@ -239,6 +248,7 @@ jobs:
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JESIMON4_SCOREBOARD }}
+          NCAAF_BACKFILL: ${{ github.event.inputs.ncaaf_backfill || 'false' }}
         run: python scripts/generate_ncaaf_picks.py
 
       - name: Generate NFL picks + ATS edges (Firestore)
@@ -312,7 +322,7 @@ jobs:
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          git add src/assets/ src/app/generated/
+          git add src/assets/ src/app/generated/ scripts/ncaaf-schedule-cache.json
           if git diff --staged --quiet; then
             echo "No picks changes — nothing to commit."
           else
