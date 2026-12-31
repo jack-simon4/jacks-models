@@ -1,20 +1,20 @@
 Player,GAA,Sv%,Team,GS
 Jesper Wallstedt,2.434,0.9039,Minnesota Wild,32
 Joel Hofer,2.433,0.9164,St. Louis Blues,30
-Jake Oettinger,2.285,0.9037,Dallas Stars,29
+Logan Thompson,2.75,0.8927,Washington Capitals,30
+Jake Oettinger,2.285,0.9039,Dallas Stars,29
 Juuse Saros,2.583,0.9088,Nashville Predators,29
-Logan Thompson,2.776,0.8925,Washington Capitals,29
 Andrei Vasilevskiy,2.571,0.8966,Tampa Bay Lightning,28
 Karel Vejmelka,2.871,0.8854,Utah Mammoth,28
 Stuart Skinner,3.163,0.8911,Winnipeg Jets,28
 Spencer Knight,3.461,0.8835,Chicago Blackhawks,28
 Jeremy Swayman,3.259,0.8828,Boston Bruins,27
+Leevi Meriläinen,3.439,0.8854,Vancouver Canucks,27
+Ilya Sorokin,2.437,0.9185,New York Islanders,26
 Yaroslav Askarov,3.351,0.8868,San Jose Sharks,26
-Leevi Meriläinen,3.527,0.8824,Vancouver Canucks,26
-Linus Ullmark,1.8,0.928,Ottawa Senators,25
-Ilya Sorokin,2.414,0.9184,New York Islanders,25
-Devon Levi,2.488,0.9069,Edmonton Oilers,24
-Jacob Markstrom,2.562,0.9016,Florida Panthers,24
+Linus Ullmark,1.8,0.9281,Ottawa Senators,25
+Devon Levi,2.429,0.9094,Edmonton Oilers,25
+Jacob Markstrom,2.571,0.9022,Florida Panthers,25
 Jacob Fowler,2.595,0.9062,Montréal Canadiens,24
 Joseph Woll,2.924,0.896,Philadelphia Flyers,24
 Pyotr Kochetkov,1.823,0.9108,Carolina Hurricanes,23
@@ -24,24 +24,24 @@ Arturs Silovs,3.391,0.8726,Pittsburgh Penguins,22
 Anthony Stolarz,2.703,0.9079,Toronto Maple Leafs,21
 Dylan Garand,2.806,0.8985,New York Rangers,21
 Carter Hart,2.883,0.8853,Vegas Golden Knights,21
+Ukko-Pekka Luukkonen,3.062,0.8902,Buffalo Sabres,21
 Darcy Kuemper,3.168,0.8879,Los Angeles Kings,21
+Sergei Bobrovsky,3.49,0.8818,Toronto Maple Leafs,21
 Adin Hill,2.491,0.904,Vegas Golden Knights,20
-Ukko-Pekka Luukkonen,3.078,0.8883,Buffalo Sabres,20
 Jet Greaves,3.406,0.8866,Columbus Blue Jackets,20
-Sergei Bobrovsky,3.511,0.8825,Toronto Maple Leafs,20
 Mackenzie Blackwood,2.468,0.9062,Colorado Avalanche,19
 Cam Talbot,2.83,0.8941,Columbus Blue Jackets,19
 Lukas Dostal,3.984,0.8503,Anaheim Ducks,19
 Philipp Grubauer,3.055,0.8945,Seattle Kraken,18
 John Gibson,3.494,0.8561,Detroit Red Wings,18
-Jakub Dobes,3.215,0.8761,Montréal Canadiens,17
-Sergei Murashov,3.278,0.8875,Pittsburgh Penguins,17
+Jakub Dobes,3.215,0.8759,Montréal Canadiens,17
+Sergei Murashov,3.278,0.8878,Pittsburgh Penguins,17
 Devin Cooley,3.369,0.8938,Calgary Flames,17
+Joey Daccord,3.903,0.8732,Seattle Kraken,17
+Anton Forsberg,2.454,0.9113,Los Angeles Kings,16
 Brandon Bussi,2.49,0.9022,Carolina Hurricanes,16
 Dan Vladar,3.123,0.8847,Philadelphia Flyers,16
 Alex Nedeljkovic,3.175,0.8925,San Jose Sharks,16
-Joey Daccord,3.955,0.8739,Seattle Kraken,16
-Anton Forsberg,2.482,0.9095,Los Angeles Kings,15
 Tristan Jarry,2.499,0.9093,Edmonton Oilers,15
 Daniil Tarasov,2.902,0.888,Detroit Red Wings,15
 Colten Ellis,3.115,0.8817,Buffalo Sabres,15
@@ -50,10 +50,10 @@ Semyon Varlamov,2.889,0.8957,New York Islanders,14
 Ville Husso,3.083,0.8784,Anaheim Ducks,14
 Scott Wedgewood,3.093,0.8871,Colorado Avalanche,14
 Jake Allen,3.305,0.8747,New Jersey Devils,14
+Michael DiPietro,2.295,0.9225,Boston Bruins,13
 Joonas Korpisalo,3.151,0.8933,New York Rangers,13
 Sebastian Cossa,3.404,0.8713,Utah Mammoth,13
-Kevin Lankinen,4.524,0.8408,Vancouver Canucks,13
-Michael DiPietro,2.24,0.9249,Boston Bruins,12
+Kevin Lankinen,4.508,0.8408,Vancouver Canucks,13
 Dennis Hildeby,2.976,0.8872,Tampa Bay Lightning,11
 Samuel Ersson,3.239,0.8807,Ottawa Senators,11
 Jordan Binnington,4.871,0.8503,St. Louis Blues,11
