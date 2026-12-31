@@ -204,18 +204,6 @@
     "gameTime": "2027-01-03T18:00Z"
   },
   {
-    "name": "Bhayshul Tuten",
-    "team": "Jacksonville Jaguars",
-    "opponent": "Washington Commanders",
-    "position": "RB",
-    "projYards": 76,
-    "projTDs": 0.63,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Washington Commanders @ Jacksonville Jaguars",
-    "gameTime": "2027-01-02T21:30Z"
-  },
-  {
     "name": "Derrick Henry",
     "team": "Baltimore Ravens",
     "opponent": "Cincinnati Bengals",
@@ -226,6 +214,18 @@
     "statLabel": "Rush Yds",
     "matchup": "Baltimore Ravens @ Cincinnati Bengals",
     "gameTime": "2027-01-01T01:15Z"
+  },
+  {
+    "name": "Bhayshul Tuten",
+    "team": "Jacksonville Jaguars",
+    "opponent": "Washington Commanders",
+    "position": "RB",
+    "projYards": 76,
+    "projTDs": 0.63,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Washington Commanders @ Jacksonville Jaguars",
+    "gameTime": "2027-01-02T21:30Z"
   },
   {
     "name": "Jonathan Taylor",
