@@ -6,10 +6,10 @@ Arizona Cardinals,Kendrick Bourne,WR,4.75,6.921,0.214,3.25
 Atlanta Falcons,Drake London,WR,8.14,9.851,0.366,5.14
 Atlanta Falcons,Kyle Pitts,TE,4.93,6.135,0.222,3.2
 Atlanta Falcons,Jahan Dotson,WR,4.38,10.175,0.197,2.23
-Baltimore Ravens,Zay Flowers,WR,8.43,9.339,0.379,5.5
-Baltimore Ravens,Mark Andrews,TE,4.6,6.29,0.207,3.53
+Baltimore Ravens,Zay Flowers,WR,8.6,9.473,0.387,5.6
+Baltimore Ravens,Mark Andrews,TE,4.5,6.194,0.202,3.44
+Baltimore Ravens,JaKobi Lane,WR,3.83,8.63,0.172,2.17
 Baltimore Ravens,Rashod Bateman,WR,3.46,8.956,0.156,1.92
-Baltimore Ravens,JaKobi Lane,WR,3.91,8.628,0.176,2.18
 Buffalo Bills,Khalil Shakir,WR,6.07,10.582,0.273,4.47
 Buffalo Bills,DJ Moore,WR,6.08,10.089,0.273,4.08
 Buffalo Bills,Dalton Kincaid,TE,4.79,9.493,0.215,3.57
@@ -22,10 +22,10 @@ Chicago Bears,Luther Burden,WR,6.6,9.172,0.297,4.67
 Chicago Bears,Rome Odunze,WR,5.67,11.412,0.255,3.87
 Chicago Bears,Kalif Raymond,WR,4.67,6.286,0.21,3.13
 Chicago Bears,Colston Loveland,TE,5.5,6.348,0.247,3.67
-Cincinnati Bengals,JaMarr Chase,WR,10.2,8.673,0.459,6.87
-Cincinnati Bengals,Tee Higgins,WR,7.08,11.0,0.318,5.0
-Cincinnati Bengals,Mike Gesicki,TE,3.07,8.935,0.138,2.0
-Cincinnati Bengals,Dohnte Meyers,WR,2.4,7.889,0.108,1.67
+Cincinnati Bengals,JaMarr Chase,WR,10.81,8.74,0.487,7.19
+Cincinnati Bengals,Tee Higgins,WR,7.5,10.648,0.337,5.14
+Cincinnati Bengals,Mike Gesicki,TE,3.12,8.72,0.141,2.06
+Cincinnati Bengals,Dohnte Meyers,WR,2.38,7.737,0.107,1.62
 Cleveland Browns,Harold Fannin,TE,6.67,8.75,0.3,4.87
 Cleveland Browns,KC Concepcion,WR,6.27,7.915,0.282,4.13
 Cleveland Browns,Denzel Boston,WR,5.5,8.429,0.247,3.0
@@ -59,7 +59,6 @@ Jacksonville Jaguars,Brenton Strange,TE,4.0,8.911,0.18,3.21
 Jacksonville Jaguars,Josh Cameron,WR,2.93,8.659,0.132,1.93
 Kansas City Chiefs,Travis Kelce,TE,6.6,9.02,0.297,4.4
 Kansas City Chiefs,Rashee Rice,WR,5.62,8.027,0.253,4.23
-Kansas City Chiefs,Xavier Worthy,WR,4.47,5.687,0.201,2.6
 Kansas City Chiefs,Noah Gray,TE,2.47,8.243,0.111,1.93
 Las Vegas Raiders,Brock Bowers,TE,8.91,9.592,0.401,6.45
 Las Vegas Raiders,Tre Tucker,WR,5.4,8.852,0.243,3.0
@@ -122,4 +121,3 @@ Tennessee Titans,WanDale Robinson,WR,6.0,5.037,0.27,4.22
 Washington Commanders,Stefon Diggs,WR,6.36,7.371,0.286,4.29
 Washington Commanders,Antonio Williams,WR,5.15,9.388,0.232,3.85
 Washington Commanders,Chigoziem Okonkwo,TE,5.15,6.209,0.232,3.31
-Washington Commanders,Treylon Burks,WR,3.17,11.263,0.142,1.83
