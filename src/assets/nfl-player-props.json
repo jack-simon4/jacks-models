@@ -1,17 +1,5 @@
 [
   {
-    "name": "Joe Burrow",
-    "team": "Cincinnati Bengals",
-    "opponent": "Baltimore Ravens",
-    "position": "QB",
-    "projYards": 325,
-    "projTDs": 2.04,
-    "projRec": null,
-    "statLabel": "Pass Yds",
-    "matchup": "Baltimore Ravens @ Cincinnati Bengals",
-    "gameTime": "2027-01-01T01:15Z"
-  },
-  {
     "name": "Jared Goff",
     "team": "Detroit Lions",
     "opponent": "Chicago Bears",
@@ -120,6 +108,18 @@
     "gameTime": "2027-01-03T21:05Z"
   },
   {
+    "name": "Josh Allen",
+    "team": "Buffalo Bills",
+    "opponent": "Miami Dolphins",
+    "position": "QB",
+    "projYards": 251,
+    "projTDs": 1.45,
+    "projRec": null,
+    "statLabel": "Pass Yds",
+    "matchup": "Buffalo Bills @ Miami Dolphins",
+    "gameTime": "2027-01-03T18:00Z"
+  },
+  {
     "name": "Jahmyr Gibbs",
     "team": "Detroit Lions",
     "opponent": "Chicago Bears",
@@ -204,18 +204,6 @@
     "gameTime": "2027-01-03T18:00Z"
   },
   {
-    "name": "Derrick Henry",
-    "team": "Baltimore Ravens",
-    "opponent": "Cincinnati Bengals",
-    "position": "RB",
-    "projYards": 76,
-    "projTDs": 0.67,
-    "projRec": null,
-    "statLabel": "Rush Yds",
-    "matchup": "Baltimore Ravens @ Cincinnati Bengals",
-    "gameTime": "2027-01-01T01:15Z"
-  },
-  {
     "name": "Bhayshul Tuten",
     "team": "Jacksonville Jaguars",
     "opponent": "Washington Commanders",
@@ -240,6 +228,18 @@
     "gameTime": "2027-01-03T18:00Z"
   },
   {
+    "name": "Zach Charbonnet",
+    "team": "Seattle Seahawks",
+    "opponent": "Carolina Panthers",
+    "position": "RB",
+    "projYards": 71,
+    "projTDs": 0.54,
+    "projRec": null,
+    "statLabel": "Rush Yds",
+    "matchup": "Seattle Seahawks @ Carolina Panthers",
+    "gameTime": "2027-01-03T18:00Z"
+  },
+  {
     "name": "Jaxon Smith-Njigba",
     "team": "Seattle Seahawks",
     "opponent": "Carolina Panthers",
@@ -250,18 +250,6 @@
     "statLabel": "Rec Yds",
     "matchup": "Seattle Seahawks @ Carolina Panthers",
     "gameTime": "2027-01-03T18:00Z"
-  },
-  {
-    "name": "JaMarr Chase",
-    "team": "Cincinnati Bengals",
-    "opponent": "Baltimore Ravens",
-    "position": "WR",
-    "projYards": 93,
-    "projTDs": 0.48,
-    "projRec": 7.2,
-    "statLabel": "Rec Yds",
-    "matchup": "Baltimore Ravens @ Cincinnati Bengals",
-    "gameTime": "2027-01-01T01:15Z"
   },
   {
     "name": "CeeDee Lamb",
@@ -300,30 +288,6 @@
     "gameTime": "2027-01-03T18:00Z"
   },
   {
-    "name": "Zay Flowers",
-    "team": "Baltimore Ravens",
-    "opponent": "Cincinnati Bengals",
-    "position": "WR",
-    "projYards": 84,
-    "projTDs": 0.4,
-    "projRec": 5.8,
-    "statLabel": "Rec Yds",
-    "matchup": "Baltimore Ravens @ Cincinnati Bengals",
-    "gameTime": "2027-01-01T01:15Z"
-  },
-  {
-    "name": "Tee Higgins",
-    "team": "Cincinnati Bengals",
-    "opponent": "Baltimore Ravens",
-    "position": "WR",
-    "projYards": 82,
-    "projTDs": 0.33,
-    "projRec": 5.3,
-    "statLabel": "Rec Yds",
-    "matchup": "Baltimore Ravens @ Cincinnati Bengals",
-    "gameTime": "2027-01-01T01:15Z"
-  },
-  {
     "name": "Amon-Ra St Brown",
     "team": "Detroit Lions",
     "opponent": "Chicago Bears",
@@ -358,6 +322,42 @@
     "statLabel": "Rec Yds",
     "matchup": "Seattle Seahawks @ Carolina Panthers",
     "gameTime": "2027-01-03T18:00Z"
+  },
+  {
+    "name": "Malik Nabers",
+    "team": "New York Giants",
+    "opponent": "Dallas Cowboys",
+    "position": "WR",
+    "projYards": 77,
+    "projTDs": 0.44,
+    "projRec": 6.4,
+    "statLabel": "Rec Yds",
+    "matchup": "New York Giants @ Dallas Cowboys",
+    "gameTime": "2027-01-03T18:00Z"
+  },
+  {
+    "name": "Christian Watson",
+    "team": "Green Bay Packers",
+    "opponent": "Houston Texans",
+    "position": "WR",
+    "projYards": 74,
+    "projTDs": 0.32,
+    "projRec": 4.5,
+    "statLabel": "Rec Yds",
+    "matchup": "Houston Texans @ Green Bay Packers",
+    "gameTime": "2027-01-05T01:15Z"
+  },
+  {
+    "name": "Matthew Golden",
+    "team": "Green Bay Packers",
+    "opponent": "Houston Texans",
+    "position": "WR",
+    "projYards": 73,
+    "projTDs": 0.35,
+    "projRec": 4.6,
+    "statLabel": "Rec Yds",
+    "matchup": "Houston Texans @ Green Bay Packers",
+    "gameTime": "2027-01-05T01:15Z"
   },
   {
     "name": "Brock Bowers",

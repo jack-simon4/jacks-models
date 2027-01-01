@@ -39,9 +39,17 @@
     "spreadEdge": 4.5,
     "vegasSpread": 8.5
   },
+  "nba_Detroit_Pistons_Orlando_Magic_2027-01-02": {
+    "spreadEdge": -3.5,
+    "vegasSpread": 7.5
+  },
   "nba_Golden_State_Warriors_Houston_Rockets_2026-12-31": {
     "spreadEdge": 3.5,
     "vegasSpread": -7.5
+  },
+  "nba_Houston_Rockets_Dallas_Mavericks_2027-01-02": {
+    "spreadEdge": -11.5,
+    "vegasSpread": 14.5
   },
   "nba_Indiana_Pacers_Los_Angeles_Clippers_2026-12-30": {
     "spreadEdge": 5.5,
@@ -58,6 +66,10 @@
   "nba_Memphis_Grizzlies_San_Antonio_Spurs_2026-12-30": {
     "spreadEdge": 1.5,
     "vegasSpread": -4.5
+  },
+  "nba_Milwaukee_Bucks_Philadelphia_76ers_2027-01-02": {
+    "spreadEdge": -0.5,
+    "vegasSpread": -12.5
   },
   "nba_Minnesota_Timberwolves_Denver_Nuggets_2026-12-31": {
     "spreadEdge": 7.5,
@@ -99,6 +111,10 @@
     "spreadEdge": -0.5,
     "vegasSpread": -9.5
   },
+  "nba_Toronto_Raptors_Los_Angeles_Clippers_2027-01-02": {
+    "spreadEdge": 1.5,
+    "vegasSpread": 8.5
+  },
   "nba_Toronto_Raptors_New_Orleans_Pelicans_2026-12-29": {
     "spreadEdge": -0.5,
     "vegasSpread": 4.5
@@ -107,9 +123,17 @@
     "spreadEdge": -4.5,
     "vegasSpread": 8.5
   },
+  "nba_Utah_Jazz_Boston_Celtics_2027-01-02": {
+    "spreadEdge": -8.5,
+    "vegasSpread": -8.5
+  },
   "nba_Utah_Jazz_New_York_Knicks_2026-12-31": {
     "spreadEdge": 0.5,
     "vegasSpread": -5.5
+  },
+  "nba_Washington_Wizards_San_Antonio_Spurs_2027-01-01": {
+    "spreadEdge": -5.5,
+    "vegasSpread": -12.5
   },
   "ncaaf_401874299": {
     "spreadEdge": -0.4,
@@ -117,18 +141,18 @@
   },
   "ncaaf_401874320": {
     "spreadEdge": -3.5,
-    "vegasSpread": 10.5
+    "vegasSpread": 10.0
   },
   "ncaaf_401874321": {
-    "spreadEdge": 13.2,
+    "spreadEdge": 1.9,
     "vegasSpread": -3.5
   },
   "ncaaf_401874342": {
-    "spreadEdge": -4.2,
+    "spreadEdge": -11.6,
     "vegasSpread": 17.5
   },
   "ncaaf_401874395": {
-    "spreadEdge": 20.6,
+    "spreadEdge": -6.1,
     "vegasSpread": 7.0
   },
   "ncaaf_401874396": {
@@ -168,12 +192,12 @@
     "vegasSpread": 2.5
   },
   "ncaaf_401874432": {
-    "spreadEdge": 6.1,
-    "vegasSpread": -2.5
+    "spreadEdge": -9.1,
+    "vegasSpread": -1.5
   },
   "ncaaf_401874433": {
-    "spreadEdge": 13.6,
-    "vegasSpread": -10.5
+    "spreadEdge": 9.0,
+    "vegasSpread": -11.0
   },
   "ncaaf_401915453": {
     "spreadEdge": -15.2,
@@ -363,6 +387,10 @@
     "spreadEdge": -0.5,
     "vegasSpread": 21.5
   },
+  "ncaam_Iowa_St_Arizona_2027-01-02": {
+    "spreadEdge": -0.5,
+    "vegasSpread": 1.5
+  },
   "ncaam_Iowa_St_New_Hampshire_2026-12-30": {
     "spreadEdge": -10.5,
     "vegasSpread": 36.5
@@ -399,6 +427,10 @@
     "spreadEdge": 3.5,
     "vegasSpread": -10.5
   },
+  "ncaam_Longwood_Charleston_Southern_2027-01-01": {
+    "spreadEdge": 1.5,
+    "vegasSpread": 3.5
+  },
   "ncaam_Loyola_Chicago_George_Washington_2026-12-31": {
     "spreadEdge": 0.5,
     "vegasSpread": -4.5
@@ -406,6 +438,14 @@
   "ncaam_Loyola_MD_Boston_University_2026-12-30": {
     "spreadEdge": 5.5,
     "vegasSpread": -10.5
+  },
+  "ncaam_Manhattan_Merrimack_2027-01-01": {
+    "spreadEdge": 1.5,
+    "vegasSpread": -4.5
+  },
+  "ncaam_Marist_Canisius_2027-01-01": {
+    "spreadEdge": -2.5,
+    "vegasSpread": 12.5
   },
   "ncaam_Marshall_South_Alabama_2026-12-31": {
     "spreadEdge": -1.5,
@@ -451,6 +491,10 @@
     "spreadEdge": 1.5,
     "vegasSpread": -2.5
   },
+  "ncaam_Murray_St_Drake_2027-01-01": {
+    "spreadEdge": -1.5,
+    "vegasSpread": 15.5
+  },
   "ncaam_Navy_Lafayette_2026-12-30": {
     "spreadEdge": -0.5,
     "vegasSpread": -1.5
@@ -495,9 +539,21 @@
     "spreadEdge": -0.5,
     "vegasSpread": 6.5
   },
+  "ncaam_Quinnipiac_Saint_Peters_2027-01-01": {
+    "spreadEdge": 3.5,
+    "vegasSpread": 3.5
+  },
+  "ncaam_Radford_Presbyterian_2027-01-01": {
+    "spreadEdge": 2.5,
+    "vegasSpread": 1.5
+  },
   "ncaam_Rice_Temple_2026-12-30": {
     "spreadEdge": 4.5,
     "vegasSpread": -1.5
+  },
+  "ncaam_Rider_Fairfield_2027-01-02": {
+    "spreadEdge": 2.5,
+    "vegasSpread": -8.5
   },
   "ncaam_Rider_Quinnipiac_2026-12-30": {
     "spreadEdge": 0.5,
@@ -511,6 +567,10 @@
     "spreadEdge": -3.5,
     "vegasSpread": 6.5
   },
+  "ncaam_Sacred_Heart_Niagara_2027-01-01": {
+    "spreadEdge": 0.5,
+    "vegasSpread": 5.5
+  },
   "ncaam_Saint_Josephs_Rhode_Island_2026-12-31": {
     "spreadEdge": -3.5,
     "vegasSpread": 7.5
@@ -523,6 +583,10 @@
     "spreadEdge": 0.5,
     "vegasSpread": 5.5
   },
+  "ncaam_Siena_Iona_2027-01-01": {
+    "spreadEdge": 0.5,
+    "vegasSpread": 8.5
+  },
   "ncaam_Stony_Brook_Monmouth_2026-12-31": {
     "spreadEdge": 0.5,
     "vegasSpread": 7.5
@@ -531,6 +595,10 @@
     "spreadEdge": -1.5,
     "vegasSpread": 30.5
   },
+  "ncaam_Tennessee_Vanderbilt_2027-01-03": {
+    "spreadEdge": 0.5,
+    "vegasSpread": -1.5
+  },
   "ncaam_Texas_A&M_Prairie_View_A&M_2026-12-30": {
     "spreadEdge": -9.5,
     "vegasSpread": 36.5
@@ -538,6 +606,10 @@
   "ncaam_Texas_East_Texas_A&M_2026-12-30": {
     "spreadEdge": -8.5,
     "vegasSpread": 36.5
+  },
+  "ncaam_Texas_Florida_2027-01-02": {
+    "spreadEdge": 0.5,
+    "vegasSpread": 1.5
   },
   "ncaam_Tulsa_South_Florida_2026-12-31": {
     "spreadEdge": -0.5,
@@ -558,6 +630,10 @@
   "ncaam_UNC_Wilmington_Campbell_2026-12-31": {
     "spreadEdge": 2.5,
     "vegasSpread": 7.5
+  },
+  "ncaam_USC_Upstate_UNC_Asheville_2027-01-01": {
+    "spreadEdge": -4.5,
+    "vegasSpread": 1.5
   },
   "ncaam_UT_Arlington_Jacksonville_2026-12-31": {
     "spreadEdge": 1.5,
@@ -595,6 +671,10 @@
     "spreadEdge": -2.5,
     "vegasSpread": 9.5
   },
+  "ncaam_Winthrop_Gardner_Webb_2027-01-01": {
+    "spreadEdge": 3.5,
+    "vegasSpread": 5.5
+  },
   "ncaam_Wisconsin_Colorado_St_2026-12-31": {
     "spreadEdge": -3.5,
     "vegasSpread": 10.5
@@ -608,8 +688,8 @@
     "vegasSpread": -1.5
   },
   "nfl_Arizona_Cardinals_Las_Vegas_Raiders_2027-01-03": {
-    "spreadEdge": 10.6,
-    "vegasSpread": -6.0
+    "spreadEdge": 9.1,
+    "vegasSpread": -4.5
   },
   "nfl_Atlanta_Falcons_New_Orleans_Saints_2027-01-03": {
     "spreadEdge": 6.9,
@@ -620,20 +700,20 @@
     "vegasSpread": -3.5
   },
   "nfl_Chicago_Bears_Detroit_Lions_2027-01-03": {
-    "spreadEdge": -5.8,
-    "vegasSpread": 5.5
+    "spreadEdge": -6.3,
+    "vegasSpread": 6.0
   },
   "nfl_Cincinnati_Bengals_Baltimore_Ravens_2027-01-01": {
     "spreadEdge": -9.9,
     "vegasSpread": 11.5
   },
   "nfl_Cleveland_Browns_Indianapolis_Colts_2027-01-03": {
-    "spreadEdge": -7.6,
-    "vegasSpread": 6.0
+    "spreadEdge": -8.1,
+    "vegasSpread": 6.5
   },
   "nfl_Dallas_Cowboys_New_York_Giants_2027-01-03": {
-    "spreadEdge": 0.0,
-    "vegasSpread": 2.5
+    "spreadEdge": -0.5,
+    "vegasSpread": 3.0
   },
   "nfl_Detroit_Lions_New_York_Giants_2026-12-29": {
     "spreadEdge": 2.9,
@@ -652,20 +732,20 @@
     "vegasSpread": -7.5
   },
   "nfl_Miami_Dolphins_Buffalo_Bills_2027-01-03": {
-    "spreadEdge": 6.8,
-    "vegasSpread": -15.5
+    "spreadEdge": 7.8,
+    "vegasSpread": -16.5
   },
   "nfl_New_England_Patriots_Denver_Broncos_2027-01-04": {
     "spreadEdge": 8.7,
     "vegasSpread": -2.5
   },
   "nfl_New_York_Jets_Minnesota_Vikings_2027-01-03": {
-    "spreadEdge": -1.3,
-    "vegasSpread": -4.5
+    "spreadEdge": -2.3,
+    "vegasSpread": -3.5
   },
   "nfl_San_Francisco_49ers_Philadelphia_Eagles_2027-01-03": {
-    "spreadEdge": -12.3,
-    "vegasSpread": 16.5
+    "spreadEdge": -11.3,
+    "vegasSpread": 15.5
   },
   "nfl_Tennessee_Titans_Pittsburgh_Steelers_2027-01-03": {
     "spreadEdge": -3.4,
