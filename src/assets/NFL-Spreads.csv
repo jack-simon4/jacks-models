@@ -1,8 +1,8 @@
 Team,Spread,Opponent,GameTime,IsHome
 Jacksonville Jaguars,-6.5,Washington Commanders,2027-01-02T21:30Z,true
 Washington Commanders,6.5,Jacksonville Jaguars,2027-01-02T21:30Z,false
-Los Angeles Chargers,7.5,Kansas City Chiefs,2027-01-03T01:00Z,true
-Kansas City Chiefs,-7.5,Los Angeles Chargers,2027-01-03T01:00Z,false
+Los Angeles Chargers,7.0,Kansas City Chiefs,2027-01-03T01:00Z,true
+Kansas City Chiefs,-7.0,Los Angeles Chargers,2027-01-03T01:00Z,false
 Atlanta Falcons,2.5,New Orleans Saints,2027-01-03T18:00Z,true
 New Orleans Saints,-2.5,Atlanta Falcons,2027-01-03T18:00Z,false
 Cleveland Browns,-6.5,Indianapolis Colts,2027-01-03T18:00Z,true
@@ -11,8 +11,8 @@ Dallas Cowboys,-3.0,New York Giants,2027-01-03T18:00Z,true
 New York Giants,3.0,Dallas Cowboys,2027-01-03T18:00Z,false
 Tennessee Titans,2.5,Pittsburgh Steelers,2027-01-03T18:00Z,true
 Pittsburgh Steelers,-2.5,Tennessee Titans,2027-01-03T18:00Z,false
-Miami Dolphins,16.5,Buffalo Bills,2027-01-03T18:00Z,true
-Buffalo Bills,-16.5,Miami Dolphins,2027-01-03T18:00Z,false
+Miami Dolphins,15.5,Buffalo Bills,2027-01-03T18:00Z,true
+Buffalo Bills,-15.5,Miami Dolphins,2027-01-03T18:00Z,false
 New York Jets,3.5,Minnesota Vikings,2027-01-03T18:00Z,true
 Minnesota Vikings,-3.5,New York Jets,2027-01-03T18:00Z,false
 Tampa Bay Buccaneers,3.5,LAR,2027-01-03T18:00Z,true
