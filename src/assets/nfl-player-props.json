@@ -252,18 +252,6 @@
     "gameTime": "2027-01-03T18:00Z"
   },
   {
-    "name": "CeeDee Lamb",
-    "team": "Dallas Cowboys",
-    "opponent": "New York Giants",
-    "position": "WR",
-    "projYards": 91,
-    "projTDs": 0.47,
-    "projRec": 6.8,
-    "statLabel": "Rec Yds",
-    "matchup": "New York Giants @ Dallas Cowboys",
-    "gameTime": "2027-01-03T18:00Z"
-  },
-  {
     "name": "Chris Olave",
     "team": "New Orleans Saints",
     "opponent": "Atlanta Falcons",
@@ -276,18 +264,6 @@
     "gameTime": "2027-01-03T18:00Z"
   },
   {
-    "name": "Carnell Tate",
-    "team": "Tennessee Titans",
-    "opponent": "Pittsburgh Steelers",
-    "position": "WR",
-    "projYards": 85,
-    "projTDs": 0.36,
-    "projRec": 5.4,
-    "statLabel": "Rec Yds",
-    "matchup": "Pittsburgh Steelers @ Tennessee Titans",
-    "gameTime": "2027-01-03T18:00Z"
-  },
-  {
     "name": "Amon-Ra St Brown",
     "team": "Detroit Lions",
     "opponent": "Chicago Bears",
@@ -297,18 +273,6 @@
     "projRec": 6.6,
     "statLabel": "Rec Yds",
     "matchup": "Detroit Lions @ Chicago Bears",
-    "gameTime": "2027-01-03T21:25Z"
-  },
-  {
-    "name": "DeVonta Smith",
-    "team": "Philadelphia Eagles",
-    "opponent": "San Francisco 49ers",
-    "position": "WR",
-    "projYards": 78,
-    "projTDs": 0.43,
-    "projRec": 5.5,
-    "statLabel": "Rec Yds",
-    "matchup": "Philadelphia Eagles @ San Francisco 49ers",
     "gameTime": "2027-01-03T21:25Z"
   },
   {
@@ -358,6 +322,42 @@
     "statLabel": "Rec Yds",
     "matchup": "Houston Texans @ Green Bay Packers",
     "gameTime": "2027-01-05T01:15Z"
+  },
+  {
+    "name": "Justin Jefferson",
+    "team": "Minnesota Vikings",
+    "opponent": "New York Jets",
+    "position": "WR",
+    "projYards": 73,
+    "projTDs": 0.44,
+    "projRec": 6.2,
+    "statLabel": "Rec Yds",
+    "matchup": "Minnesota Vikings @ New York Jets",
+    "gameTime": "2027-01-03T18:00Z"
+  },
+  {
+    "name": "George Pickens",
+    "team": "Dallas Cowboys",
+    "opponent": "New York Giants",
+    "position": "WR",
+    "projYards": 72,
+    "projTDs": 0.4,
+    "projRec": 5.5,
+    "statLabel": "Rec Yds",
+    "matchup": "New York Giants @ Dallas Cowboys",
+    "gameTime": "2027-01-03T18:00Z"
+  },
+  {
+    "name": "Parker Washington",
+    "team": "Jacksonville Jaguars",
+    "opponent": "Washington Commanders",
+    "position": "WR",
+    "projYards": 69,
+    "projTDs": 0.38,
+    "projRec": 4.4,
+    "statLabel": "Rec Yds",
+    "matchup": "Washington Commanders @ Jacksonville Jaguars",
+    "gameTime": "2027-01-02T21:30Z"
   },
   {
     "name": "Brock Bowers",
